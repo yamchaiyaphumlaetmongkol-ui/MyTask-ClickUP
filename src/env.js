@@ -11,9 +11,15 @@ export const env = createEnv({
       process.env.NODE_ENV === "production"
         ? z.string()
         : z.string().optional(),
-    AUTH_DISCORD_ID: z.string(),
-    AUTH_DISCORD_SECRET: z.string(),
+    AUTH_DISCORD_ID: z.string().optional(),
+    AUTH_DISCORD_SECRET: z.string().optional(),
+    AUTH_KEYCLOAK_ID: z.string().optional(),
+    AUTH_KEYCLOAK_SECRET: z.string().optional(),
+    AUTH_KEYCLOAK_ISSUER: z.string().url().optional(),
     DATABASE_URL: z.string().url(),
+    /** ClickUp API — ใช้ใน server เท่านั้น */
+    CLICKUP_API_TOKEN: z.string().optional(),
+    CLICKUP_TEAM_ID: z.string().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -36,7 +42,12 @@ export const env = createEnv({
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_DISCORD_ID: process.env.AUTH_DISCORD_ID,
     AUTH_DISCORD_SECRET: process.env.AUTH_DISCORD_SECRET,
+    AUTH_KEYCLOAK_ID: process.env.AUTH_KEYCLOAK_ID,
+    AUTH_KEYCLOAK_SECRET: process.env.AUTH_KEYCLOAK_SECRET,
+    AUTH_KEYCLOAK_ISSUER: process.env.AUTH_KEYCLOAK_ISSUER,
     DATABASE_URL: process.env.DATABASE_URL,
+    CLICKUP_API_TOKEN: process.env.CLICKUP_API_TOKEN,
+    CLICKUP_TEAM_ID: process.env.CLICKUP_TEAM_ID,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**
