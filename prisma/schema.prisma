@@ -7,12 +7,124 @@ generator client {
 }
 
 datasource db {
-    provider = "sqlite"
+    provider = "postgresql"
     // NOTE: When using mysql or sqlserver, uncomment the @db.Text annotations in model Account below
     // Further reading:
     // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
     // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
     url      = env("DATABASE_URL")
+}
+
+// ===== Domain tables (MST_*) =====
+model MstTeam {
+    id        Int      @id @default(autoincrement())
+    teamName  String
+    ownerName String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    users  MstUser[]
+    spaces MstSpace[]
+
+    @@map("MST_TEAM")
+}
+
+model MstUser {
+    id       String @id
+    name     String
+    role     String?
+    company  String?
+    status   String @default("Active")
+
+    mstTeamId Int?
+    mstTeam   MstTeam? @relation(fields: [mstTeamId], references: [id])
+
+    tasks MstTask[]
+    ints  MstInt[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([mstTeamId])
+    @@index([status])
+    @@map("MST_USER")
+}
+
+model MstSpace {
+    id     String @id
+    name   String
+    key    String?
+    owner  String?
+    status String @default("Active")
+
+    mstTeamId Int?
+    mstTeam   MstTeam? @relation(fields: [mstTeamId], references: [id])
+
+    tasks MstTask[]
+    ints  MstInt[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([mstTeamId])
+    @@index([status])
+    @@map("MST_SPACE")
+}
+
+model MstTask {
+    id            String @id
+    taskName      String
+
+    assignee      String?
+    assigneeId    String?
+    assigneeUser  MstUser? @relation(fields: [assigneeId], references: [id])
+
+    spaceId   String?
+    space     MstSpace? @relation(fields: [spaceId], references: [id])
+
+    startDate DateTime?
+    dueDate   DateTime?
+    priority  String?
+    status    String?
+
+    actualPoint   Float @default(0)
+    estimatePoint Float @default(0)
+    timeTrackedMs Int   @default(0)
+
+    rawJson Json?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([assigneeId])
+    @@index([spaceId])
+    @@index([dueDate])
+    @@index([status])
+    @@map("MST_TASK")
+}
+
+model MstInt {
+    id        Int      @id @default(autoincrement())
+    pulledAt  DateTime @default(now())
+
+    userId   String?
+    user     MstUser? @relation(fields: [userId], references: [id])
+    userName String?
+
+    spaceId   String?
+    space     MstSpace? @relation(fields: [spaceId], references: [id])
+    spaceName String?
+
+    month Int?
+    year  Int?
+
+    recordCount Int?
+    note        String?
+
+    @@index([pulledAt])
+    @@index([userId])
+    @@index([spaceId])
+    @@map("MST_INT")
 }
 
 model Post {

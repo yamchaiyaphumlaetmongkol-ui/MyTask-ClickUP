@@ -1,4 +1,7 @@
+import { clickupRouter } from "~/server/api/routers/clickup";
 import { postRouter } from "~/server/api/routers/post";
+import { taskDashboardRouter } from "~/server/api/routers/taskDashboard";
+import { teamPointsRouter } from "~/server/api/routers/teamPoints";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -8,6 +11,9 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
  */
 export const appRouter = createTRPCRouter({
   post: postRouter,
+  taskDashboard: taskDashboardRouter,
+  teamPoints: teamPointsRouter,
+  clickup: clickupRouter,
 });
 
 // export type definition of API
