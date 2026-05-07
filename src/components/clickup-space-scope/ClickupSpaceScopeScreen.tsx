@@ -23,7 +23,7 @@ export function ClickupSpaceScopeScreen() {
     onSuccess: async (result) => {
       await utils.clickup.getTeamSpaces.invalidate();
       window.alert(
-        `บันทึก MST_SPACE สำเร็จ ${result.saved} Project\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+        `บันทึก MST_SPACE สำเร็จ ${result.saved} Project`
       );
     },
     onError: (err) => {
@@ -34,7 +34,7 @@ export function ClickupSpaceScopeScreen() {
     onSuccess: async (result) => {
       await utils.clickup.getTeamSpaces.invalidate();
       window.alert(
-        `แทนที่ scope ใน MST_SPACE สำเร็จ ${result.replaced} Project\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+        `แทนที่ scope ใน MST_SPACE สำเร็จ ${result.replaced} Project`
       );
     },
     onError: (err) => {
