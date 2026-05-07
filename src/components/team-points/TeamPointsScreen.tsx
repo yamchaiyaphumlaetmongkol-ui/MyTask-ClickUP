@@ -37,9 +37,8 @@ export function TeamPointsScreen() {
   const summary = data?.summary;
 
   const teamOptions = useMemo(() => {
-    const names = data?.members.map((m) => m.name) ?? ["A", "B"];
-    return [{ value: "all", label: "All" }, ...names.map((n) => ({ value: n, label: n }))];
-  }, [data?.members]);
+    return data?.teamOptions ?? [{ value: "all", label: "All" }];
+  }, [data?.teamOptions]);
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
@@ -48,7 +47,7 @@ export function TeamPointsScreen() {
           Team points
         </h1>
         <p className="text-sm text-slate-600">
-          คะแนนรายคาบ 1–12 พร้อมผลรวมและค่าเฉลี่ย — ข้อมูลจาก API (mock)
+          คะแนนรายคาบ 1–12 พร้อมผลรวมและค่าเฉลี่ย — ข้อมูลจากตาราง MST_TASK/MST_USER
         </p>
       </header>
 
@@ -82,14 +81,14 @@ export function TeamPointsScreen() {
           </select>
         </label>
         <div className="ml-auto flex flex-wrap gap-2">
-          <button
+          {/* <button
             type="button"
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
             onClick={() => void refetch()}
             disabled={isFetching}
           >
             {isFetching ? "Loading…" : "load"}
-          </button>
+          </button> */}
           <button
             type="button"
             className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"

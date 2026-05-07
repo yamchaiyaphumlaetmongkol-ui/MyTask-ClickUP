@@ -76,6 +76,70 @@ export type ClickupSyncToDbPayload =
   | { kind: "skipped"; message: string }
   | { kind: "error"; status: number; body: string };
 
+export type ClickupSaveUserScopePayload = {
+  kind: "ok";
+  saved: number;
+  backfill: {
+    users: number;
+    spaces: number;
+    tasks: number;
+    logs: number;
+  };
+  range: {
+    tz: "Asia/Bangkok";
+    startIso: string;
+    endIso: string;
+  };
+};
+
+export type ClickupSaveSpaceScopePayload = {
+  kind: "ok";
+  saved: number;
+  backfill: {
+    users: number;
+    spaces: number;
+    tasks: number;
+    logs: number;
+  };
+  range: {
+    tz: "Asia/Bangkok";
+    startIso: string;
+    endIso: string;
+  };
+};
+
+export type ClickupReplaceUserScopePayload = {
+  kind: "ok";
+  replaced: number;
+  backfill: {
+    users: number;
+    spaces: number;
+    tasks: number;
+    logs: number;
+  };
+  range: {
+    tz: "Asia/Bangkok";
+    startIso: string;
+    endIso: string;
+  };
+};
+
+export type ClickupReplaceSpaceScopePayload = {
+  kind: "ok";
+  replaced: number;
+  backfill: {
+    users: number;
+    spaces: number;
+    tasks: number;
+    logs: number;
+  };
+  range: {
+    tz: "Asia/Bangkok";
+    startIso: string;
+    endIso: string;
+  };
+};
+
 async function fetchClickupTeamJson(): Promise<
   | { ok: true; data: unknown }
   | { ok: false; skipped?: string; status?: number; body?: string }
@@ -334,6 +398,232 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
   return out;
 }
 
+function getBangkokBackfillTwoMonthsRange(now = new Date()) {
+  const tz = "Asia/Bangkok" as const;
+  const offsetMs = 7 * 60 * 60 * 1000;
+  const localNow = new Date(now.getTime() + offsetMs);
+  const localEnd = new Date(localNow);
+  localEnd.setHours(23, 59, 59, 999);
+  const localStart = new Date(localEnd);
+  localStart.setMonth(localStart.getMonth() - 2);
+  localStart.setHours(0, 0, 0, 0);
+
+  const dueDateStart = localStart.getTime() - offsetMs;
+  const dueDateEnd = localEnd.getTime() - offsetMs;
+
+  return {
+    tz,
+    dueDateStart,
+    dueDateEnd,
+    startIso: new Date(dueDateStart).toISOString(),
+    endIso: new Date(dueDateEnd).toISOString(),
+  };
+}
+
+async function syncScopedTasksByWindow(opts: {
+  ctx: {
+    db: {
+      $transaction: Function;
+      $queryRaw: Function;
+      mstUser: {
+        findMany: Function;
+      };
+      mstSpace: {
+        findMany: Function;
+      };
+      mstTask: {
+        create: Function;
+        deleteMany: Function;
+      };
+      mstInt: {
+        create: Function;
+      };
+    };
+  };
+  mstTeamId: number;
+  dueDateStart: number;
+  dueDateEnd: number;
+  maxPagesPerUser?: number;
+  note: string;
+}) {
+  const maxPagesPerUser = opts.maxPagesPerUser ?? 10;
+  const [scopedUsers, scopedSpaces] = await Promise.all([
+    opts.ctx.db.$queryRaw<Array<{ id: string; name: string }>>`
+      SELECT "id", "name"
+      FROM "MST_USER"
+      WHERE "mstTeamId" = ${opts.mstTeamId}
+    `,
+    opts.ctx.db.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "MST_SPACE"
+      WHERE "mstTeamId" = ${opts.mstTeamId}
+    `,
+  ]);
+
+  const scopedSpaceIds = new Set(scopedSpaces.map((s: { id: string }) => s.id));
+  if (scopedUsers.length === 0 || scopedSpaceIds.size === 0) {
+    return {
+      users: scopedUsers.length,
+      spaces: scopedSpaceIds.size,
+      tasks: 0,
+      logs: 0,
+    };
+  }
+
+  const preparedByUser: Array<{
+    user: { id: string; name: string };
+    tasks: Array<{
+      id: string;
+      taskName: string;
+      assignee: string;
+      assigneeId: string;
+      spaceId: string;
+      startDate: Date | null;
+      dueDate: Date | null;
+      priority: string | null;
+      status: string | null;
+      actualPoint: number;
+      estimatePoint: number;
+      timeTrackedMs: number;
+    }>;
+  }> = [];
+
+  for (const u of scopedUsers as Array<{ id: string; name: string }>) {
+    const allRows: Record<string, unknown>[] = [];
+
+    for (let page = 0; page < maxPagesPerUser; page += 1) {
+      const r = await fetchClickupTeamTasksJson({
+        assigneeId: u.id,
+        spaceId: undefined,
+        dueDateStart: opts.dueDateStart,
+        dueDateEnd: opts.dueDateEnd,
+        page,
+      });
+      if (!r.ok) {
+        if (r.skipped) throw new Error(r.skipped);
+        throw new Error(`ClickUp task API failed (HTTP ${r.status ?? 0})`);
+      }
+
+      const data = r.data;
+      if (!data || typeof data !== "object") break;
+      const tasks = (data as { tasks?: unknown }).tasks;
+      if (!Array.isArray(tasks) || tasks.length === 0) break;
+      for (const t of tasks) {
+        if (t && typeof t === "object") allRows.push(t as Record<string, unknown>);
+      }
+    }
+
+    const unique = new Map<string, Record<string, unknown>>();
+    for (const t of allRows) {
+      const id = t.id != null ? String(t.id) : "";
+      if (id) unique.set(id, t);
+    }
+
+    const preparedTasks: Array<{
+      id: string;
+      taskName: string;
+      assignee: string;
+      assigneeId: string;
+      spaceId: string;
+      startDate: Date | null;
+      dueDate: Date | null;
+      priority: string | null;
+      status: string | null;
+      actualPoint: number;
+      estimatePoint: number;
+      timeTrackedMs: number;
+    }> = [];
+
+    for (const t of unique.values()) {
+      const id = t.id != null ? String(t.id) : "";
+      if (!id) continue;
+      const taskName =
+        typeof t.name === "string" && t.name.trim() ? t.name : "Untitled";
+      const spaceObj =
+        t.space && typeof t.space === "object"
+          ? (t.space as Record<string, unknown>)
+          : null;
+      const spaceId = spaceObj?.id != null ? String(spaceObj.id) : null;
+      const statusObj =
+        t.status && typeof t.status === "object"
+          ? (t.status as Record<string, unknown>)
+          : null;
+      const status =
+        statusObj && typeof statusObj.status === "string" ? statusObj.status : null;
+
+      if (!spaceId || !scopedSpaceIds.has(spaceId)) continue;
+
+      preparedTasks.push({
+        id,
+        taskName,
+        assignee: u.name,
+        assigneeId: u.id,
+        spaceId,
+        startDate: pickStartDate(t),
+        dueDate: pickDueDate(t),
+        priority: pickPriority(t),
+        status,
+        actualPoint: extractActualPoint(t),
+        estimatePoint: extractEstimatePoint(t),
+        timeTrackedMs: Math.trunc(toNum(t.time_spent)),
+      });
+    }
+
+    preparedByUser.push({
+      user: u,
+      tasks: preparedTasks,
+    });
+  }
+
+  const taskInserts = preparedByUser.reduce(
+    (sum, entry) => sum + entry.tasks.length,
+    0,
+  );
+  await opts.ctx.db.$transaction(async (tx: {
+    mstTask: { deleteMany: Function; createMany: Function };
+    mstInt: { create: Function };
+  }) => {
+    await tx.mstTask.deleteMany({});
+
+    for (const entry of preparedByUser) {
+      if (entry.tasks.length > 0) {
+        await tx.mstTask.createMany({
+          data: entry.tasks.map((task) => ({
+            id: task.id,
+            taskName: task.taskName,
+            assignee: task.assignee,
+            assigneeId: task.assigneeId,
+            spaceId: task.spaceId,
+            startDate: task.startDate,
+            dueDate: task.dueDate,
+            priority: task.priority,
+            status: task.status,
+            actualPoint: task.actualPoint,
+            estimatePoint: task.estimatePoint,
+            timeTrackedMs: task.timeTrackedMs,
+          })),
+        });
+      }
+
+      await tx.mstInt.create({
+        data: {
+          userId: entry.user.id,
+          userName: entry.user.name,
+          recordCount: entry.tasks.length,
+          note: opts.note,
+        },
+      });
+    }
+  }, { maxWait: 10_000, timeout: 120_000 });
+
+  return {
+    users: scopedUsers.length,
+    spaces: scopedSpaceIds.size,
+    tasks: taskInserts,
+    logs: preparedByUser.length,
+  };
+}
+
 export const clickupRouter = createTRPCRouter({
   getTeamRaw: publicProcedure.query(async (): Promise<ClickupTeamPayload> => {
     const r = await fetchClickupTeamJson();
@@ -395,6 +685,258 @@ export const clickupRouter = createTRPCRouter({
       return { kind: "ok", teamName, spaces };
     },
   ),
+
+  saveUserScope: publicProcedure
+    .input(
+      z.object({
+        users: z
+          .array(
+            z.object({
+              id: z.string().min(1),
+              name: z.string().min(1),
+              role: z.string(),
+              team: z.string(),
+              status: z.string(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }): Promise<ClickupSaveUserScopePayload> => {
+      const teamName = "ClickUp Workspace";
+      const mstTeam = await ctx.db.mstTeam.upsert({
+        where: { id: 1 },
+        create: { teamName },
+        update: {},
+      });
+
+      for (const u of input.users) {
+        await ctx.db.mstUser.upsert({
+          where: { id: u.id },
+          create: {
+            id: u.id,
+            name: u.name,
+            role: u.role || null,
+            company: u.team || null,
+            status: u.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+          update: {
+            name: u.name,
+            role: u.role || null,
+            company: u.team || null,
+            status: u.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+        });
+      }
+      const range = getBangkokBackfillTwoMonthsRange();
+      const backfill = await syncScopedTasksByWindow({
+        ctx,
+        mstTeamId: mstTeam.id,
+        dueDateStart: range.dueDateStart,
+        dueDateEnd: range.dueDateEnd,
+        note: "scope-backfill-2m",
+      });
+
+      return {
+        kind: "ok",
+        saved: input.users.length,
+        backfill,
+        range: { tz: range.tz, startIso: range.startIso, endIso: range.endIso },
+      };
+    }),
+
+  saveSpaceScope: publicProcedure
+    .input(
+      z.object({
+        spaces: z
+          .array(
+            z.object({
+              id: z.string().min(1),
+              name: z.string().min(1),
+              key: z.string(),
+              owner: z.string(),
+              status: z.string(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }): Promise<ClickupSaveSpaceScopePayload> => {
+      const teamName = "ClickUp Workspace";
+      const mstTeam = await ctx.db.mstTeam.upsert({
+        where: { id: 1 },
+        create: { teamName },
+        update: {},
+      });
+
+      for (const s of input.spaces) {
+        await ctx.db.mstSpace.upsert({
+          where: { id: s.id },
+          create: {
+            id: s.id,
+            name: s.name,
+            key: s.key || null,
+            owner: s.owner || null,
+            status: s.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+          update: {
+            name: s.name,
+            key: s.key || null,
+            owner: s.owner || null,
+            status: s.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+        });
+      }
+      const range = getBangkokBackfillTwoMonthsRange();
+      const backfill = await syncScopedTasksByWindow({
+        ctx,
+        mstTeamId: mstTeam.id,
+        dueDateStart: range.dueDateStart,
+        dueDateEnd: range.dueDateEnd,
+        note: "scope-backfill-2m",
+      });
+
+      return {
+        kind: "ok",
+        saved: input.spaces.length,
+        backfill,
+        range: { tz: range.tz, startIso: range.startIso, endIso: range.endIso },
+      };
+    }),
+
+  replaceUserScope: publicProcedure
+    .input(
+      z.object({
+        users: z
+          .array(
+            z.object({
+              id: z.string().min(1),
+              name: z.string().min(1),
+              role: z.string(),
+              team: z.string(),
+              status: z.string(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }): Promise<ClickupReplaceUserScopePayload> => {
+      const teamName = "ClickUp Workspace";
+      const mstTeam = await ctx.db.mstTeam.upsert({
+        where: { id: 1 },
+        create: { teamName },
+        update: {},
+      });
+
+      await ctx.db.mstUser.deleteMany({
+        where: { mstTeamId: mstTeam.id },
+      });
+
+      for (const u of input.users) {
+        await ctx.db.mstUser.upsert({
+          where: { id: u.id },
+          create: {
+            id: u.id,
+            name: u.name,
+            role: u.role || null,
+            company: u.team || null,
+            status: u.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+          update: {
+            name: u.name,
+            role: u.role || null,
+            company: u.team || null,
+            status: u.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+        });
+      }
+      const range = getBangkokBackfillTwoMonthsRange();
+      const backfill = await syncScopedTasksByWindow({
+        ctx,
+        mstTeamId: mstTeam.id,
+        dueDateStart: range.dueDateStart,
+        dueDateEnd: range.dueDateEnd,
+        note: "scope-backfill-2m",
+      });
+
+      return {
+        kind: "ok",
+        replaced: input.users.length,
+        backfill,
+        range: { tz: range.tz, startIso: range.startIso, endIso: range.endIso },
+      };
+    }),
+
+  replaceSpaceScope: publicProcedure
+    .input(
+      z.object({
+        spaces: z
+          .array(
+            z.object({
+              id: z.string().min(1),
+              name: z.string().min(1),
+              key: z.string(),
+              owner: z.string(),
+              status: z.string(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }): Promise<ClickupReplaceSpaceScopePayload> => {
+      const teamName = "ClickUp Workspace";
+      const mstTeam = await ctx.db.mstTeam.upsert({
+        where: { id: 1 },
+        create: { teamName },
+        update: {},
+      });
+
+      await ctx.db.mstSpace.deleteMany({
+        where: { mstTeamId: mstTeam.id },
+      });
+
+      for (const s of input.spaces) {
+        await ctx.db.mstSpace.upsert({
+          where: { id: s.id },
+          create: {
+            id: s.id,
+            name: s.name,
+            key: s.key || null,
+            owner: s.owner || null,
+            status: s.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+          update: {
+            name: s.name,
+            key: s.key || null,
+            owner: s.owner || null,
+            status: s.status || "Active",
+            mstTeamId: mstTeam.id,
+          },
+        });
+      }
+      const range = getBangkokBackfillTwoMonthsRange();
+      const backfill = await syncScopedTasksByWindow({
+        ctx,
+        mstTeamId: mstTeam.id,
+        dueDateStart: range.dueDateStart,
+        dueDateEnd: range.dueDateEnd,
+        note: "scope-backfill-2m",
+      });
+
+      return {
+        kind: "ok",
+        replaced: input.spaces.length,
+        backfill,
+        range: { tz: range.tz, startIso: range.startIso, endIso: range.endIso },
+      };
+    }),
 
   getPersonTaskOverview: publicProcedure
     .input(
@@ -504,8 +1046,30 @@ export const clickupRouter = createTRPCRouter({
         update: { teamName },
       });
 
+      const scopedUsers = await ctx.db.$queryRaw<Array<{ id: string }>>`
+        SELECT "id"
+        FROM "MST_USER"
+        WHERE "mstTeamId" = ${mstTeam.id}
+      `;
+      const scopedUserIds = new Set(scopedUsers.map((u) => u.id));
+      const effectiveMembers =
+        scopedUserIds.size > 0
+          ? members.filter((m) => scopedUserIds.has(m.id))
+          : members;
+
+      const scopedSpaces = await ctx.db.$queryRaw<Array<{ id: string }>>`
+        SELECT "id"
+        FROM "MST_SPACE"
+        WHERE "mstTeamId" = ${mstTeam.id}
+      `;
+      const scopedSpaceIds = new Set(scopedSpaces.map((s) => s.id));
+      const effectiveSpaces =
+        scopedSpaceIds.size > 0
+          ? spaces.filter((s) => scopedSpaceIds.has(s.id))
+          : spaces;
+
       // upsert users
-      for (const u of members) {
+      for (const u of effectiveMembers) {
         await ctx.db.mstUser.upsert({
           where: { id: u.id },
           create: {
@@ -527,7 +1091,7 @@ export const clickupRouter = createTRPCRouter({
       }
 
       // upsert spaces
-      for (const s of spaces) {
+      for (const s of effectiveSpaces) {
         await ctx.db.mstSpace.upsert({
           where: { id: s.id },
           create: {
@@ -564,7 +1128,7 @@ export const clickupRouter = createTRPCRouter({
       let taskUpserts = 0;
       let logRows = 0;
 
-      for (const u of members) {
+      for (const u of effectiveMembers) {
         const allRows: Record<string, unknown>[] = [];
 
         for (let page = 0; page < input.maxPagesPerUser; page += 1) {
@@ -623,6 +1187,10 @@ export const clickupRouter = createTRPCRouter({
           const actualPoint = extractActualPoint(t);
           const timeTrackedMs = toNum(t.time_spent);
 
+          if (spaceId && scopedSpaceIds.size > 0 && !scopedSpaceIds.has(spaceId)) {
+            continue;
+          }
+
           await ctx.db.mstTask.upsert({
             where: { id },
             create: {
@@ -638,7 +1206,6 @@ export const clickupRouter = createTRPCRouter({
               actualPoint,
               estimatePoint,
               timeTrackedMs: Math.trunc(timeTrackedMs),
-              rawJson: t as unknown,
             },
             update: {
               taskName,
@@ -652,7 +1219,6 @@ export const clickupRouter = createTRPCRouter({
               actualPoint,
               estimatePoint,
               timeTrackedMs: Math.trunc(timeTrackedMs),
-              rawJson: t as unknown,
             },
           });
           taskUpserts += 1;
@@ -693,8 +1259,8 @@ export const clickupRouter = createTRPCRouter({
         teamName,
         filters: { month: input.month, year: input.year },
         synced: {
-          users: members.length,
-          spaces: spaces.length,
+          users: effectiveMembers.length,
+          spaces: effectiveSpaces.length,
           tasks: taskUpserts,
           logs: logRows,
         },
