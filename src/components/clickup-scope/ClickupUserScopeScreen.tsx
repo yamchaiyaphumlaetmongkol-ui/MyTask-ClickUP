@@ -26,7 +26,7 @@ export function ClickupUserScopeScreen() {
     onSuccess: async (result) => {
       await utils.clickup.getTeamMembers.invalidate();
       window.alert(
-        `บันทึก MST_USER สำเร็จ ${result.saved} คน\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+        `บันทึก MST_USER สำเร็จ ${result.saved} คน`
       );
     },
     onError: (err) => {
@@ -37,7 +37,7 @@ export function ClickupUserScopeScreen() {
     onSuccess: async (result) => {
       await utils.clickup.getTeamMembers.invalidate();
       window.alert(
-        `แทนที่ scope ใน MST_USER สำเร็จ ${result.replaced} คน\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+        `แทนที่ scope ใน MST_USER สำเร็จ ${result.replaced} คน`
       );
     },
     onError: (err) => {
