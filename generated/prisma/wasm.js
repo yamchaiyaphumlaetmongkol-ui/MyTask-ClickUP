@@ -249,7 +249,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "c:\\Users\\park0\\OneDrive\\Desktop\\Mytask\\my-t3-app\\generated\\prisma",
+      "value": "c:\\SS-MyTask\\sig-job-report\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -263,7 +263,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "c:\\Users\\park0\\OneDrive\\Desktop\\Mytask\\my-t3-app\\prisma\\schema.prisma",
+    "sourceFilePath": "c:\\SS-MyTask\\sig-job-report\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
@@ -277,7 +277,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {

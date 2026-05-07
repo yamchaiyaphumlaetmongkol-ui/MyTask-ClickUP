@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
+import { AppCard, DataTable, StatusPill, type DataTableColumn } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -17,8 +18,34 @@ export function ClickupSpaceScopeScreen() {
 
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const utils = api.useUtils();
+  const saveScope = api.clickup.saveSpaceScope.useMutation({
+    onSuccess: async (result) => {
+      await utils.clickup.getTeamSpaces.invalidate();
+      window.alert(
+        `บันทึก MST_SPACE สำเร็จ ${result.saved} Project\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+      );
+    },
+    onError: (err) => {
+      window.alert(`บันทึกล้มเหลว: ${err.message}`);
+    },
+  });
+  const replaceScope = api.clickup.replaceSpaceScope.useMutation({
+    onSuccess: async (result) => {
+      await utils.clickup.getTeamSpaces.invalidate();
+      window.alert(
+        `แทนที่ scope ใน MST_SPACE สำเร็จ ${result.replaced} Project\nBackfill MST_TASK (2 เดือนย้อนหลัง, ${result.range.tz}) ${result.backfill.tasks} งาน`,
+      );
+    },
+    onError: (err) => {
+      window.alert(`แทนที่ scope ล้มเหลว: ${err.message}`);
+    },
+  });
 
-  const spaces = data?.kind === "ok" ? data.spaces : [];
+  const spaces = useMemo(
+    () => (data?.kind === "ok" ? data.spaces : []),
+    [data],
+  );
   const teamName = data?.kind === "ok" ? data.teamName : "";
 
   const filtered = useMemo(() => {
@@ -70,15 +97,85 @@ export function ClickupSpaceScopeScreen() {
   }, [filtered]);
 
   const confirmSelection = useCallback(() => {
-    const ids = [...selected];
-    // eslint-disable-next-line no-console -- จุดต่อ pipeline ดึงงานภายหลัง
-    console.log("[ClickUp spaces] selected space ids:", ids);
-    window.alert(`เลือกแล้ว ${ids.length} Project (ดูรายละเอียดใน console)`);
-  }, [selected]);
+    const selectedRows = spaces.filter((s) => selected.has(s.id));
+    if (selectedRows.length === 0) return;
+    saveScope.mutate({
+      spaces: selectedRows.map((s) => ({
+        id: s.id,
+        name: s.name,
+        key: s.key,
+        owner: s.owner,
+        status: s.status,
+      })),
+    });
+  }, [saveScope, selected, spaces]);
+
+  const replaceSelection = useCallback(() => {
+    const selectedRows = spaces.filter((s) => selected.has(s.id));
+    if (selectedRows.length === 0) return;
+    replaceScope.mutate({
+      spaces: selectedRows.map((s) => ({
+        id: s.id,
+        name: s.name,
+        key: s.key,
+        owner: s.owner,
+        status: s.status,
+      })),
+    });
+  }, [replaceScope, selected, spaces]);
 
   const selectedInView = useMemo(
     () => filtered.filter((s) => selected.has(s.id)).length,
     [filtered, selected],
+  );
+  const columns = useMemo<DataTableColumn<SpaceRow>[]>(
+    () => [
+      {
+        key: "selector",
+        header: (
+          <input
+            type="checkbox"
+            checked={allInViewSelected}
+            disabled={filtered.length === 0}
+            onChange={toggleSelectAllInView}
+            className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 disabled:opacity-40"
+            aria-label="เลือกทั้งหมดในมุมมองนี้"
+          />
+        ),
+        thClassName: "w-10",
+        render: (row) => (
+          <input
+            type="checkbox"
+            checked={selected.has(row.id)}
+            onChange={() => toggle(row.id)}
+            className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            aria-label={`เลือก ${row.name}`}
+          />
+        ),
+      },
+      {
+        key: "name",
+        header: "Project name",
+        render: (row) => <span className="font-medium text-slate-900">{row.name}</span>,
+      },
+      {
+        key: "key",
+        header: "Key",
+        render: (row) => <span className="font-mono text-sm text-slate-800">{row.key}</span>,
+      },
+      { key: "owner", header: "Owner", render: (row) => <span>{row.owner}</span> },
+      {
+        key: "status",
+        header: "Status",
+        render: (row) => (
+          <StatusPill
+            label={row.status}
+            tone={row.status === "Archived" ? "danger" : "success"}
+          />
+        ),
+      },
+    ],
+    [allInViewSelected, filtered.length, selected, toggle, toggleSelectAllInView],
   );
 
   return (
@@ -92,7 +189,7 @@ export function ClickupSpaceScopeScreen() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+      <AppCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
             ค้นหา
@@ -117,7 +214,7 @@ export function ClickupSpaceScopeScreen() {
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+        {/* <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
           <button
             type="button"
             onClick={selectAllInList}
@@ -134,8 +231,8 @@ export function ClickupSpaceScopeScreen() {
           >
             Apply
           </button>
-        </div>
-      </div>
+        </div> */}
+      </AppCard>
 
       {isLoading && (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
@@ -177,59 +274,7 @@ export function ClickupSpaceScopeScreen() {
 
       {!isLoading && !isError && data?.kind === "ok" && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  <th className="w-10 px-3 py-2.5" scope="col">
-                    <input
-                      type="checkbox"
-                      checked={allInViewSelected}
-                      disabled={filtered.length === 0}
-                      onChange={toggleSelectAllInView}
-                      className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 disabled:opacity-40"
-                      aria-label="เลือกทั้งหมดในมุมมองนี้"
-                    />
-                  </th>
-                  <th className="px-3 py-2.5" scope="col">
-                    Project name
-                  </th>
-                  <th className="px-3 py-2.5" scope="col">
-                    Key
-                  </th>
-                  <th className="px-3 py-2.5" scope="col">
-                    Owner
-                  </th>
-                  <th className="px-3 py-2.5" scope="col">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-3 py-8 text-center text-slate-500"
-                    >
-                      ไม่พบผลตามการค้นหา
-                    </td>
-                  </tr>
-                ) : (
-                  filtered.map((row) => (
-                    <SpaceRowView
-                      key={row.id}
-                      row={row}
-                      checked={selected.has(row.id)}
-                      onToggle={() => toggle(row.id)}
-                    />
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <AppCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">
               Selected:{" "}
               <span className="font-semibold text-slate-900">{selected.size}</span>{" "}
@@ -241,63 +286,44 @@ export function ClickupSpaceScopeScreen() {
                 </span>
               ) : null}
             </p>
-            <button
-              type="button"
-              onClick={confirmSelection}
-              disabled={selected.size === 0}
-              className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Confirm Selection
-            </button>
-          </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={confirmSelection}
+                disabled={
+                  selected.size === 0 ||
+                  saveScope.isPending ||
+                  replaceScope.isPending
+                }
+                className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {saveScope.isPending ? "Saving..." : "Confirm Selection"}
+              </button>
+              <button
+                type="button"
+                onClick={replaceSelection}
+                disabled={
+                  selected.size === 0 ||
+                  saveScope.isPending ||
+                  replaceScope.isPending
+                }
+                className="rounded-lg border border-rose-600 bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {replaceScope.isPending ? "Replacing..." : "Replace Scope"}
+              </button>
+            </div>
+          </AppCard>
+          <DataTable<SpaceRow>
+            columns={columns}
+            rows={filtered}
+            rowKey={(row) => row.id}
+            emptyMessage="ไม่พบผลตามการค้นหา"
+          />
+
+
         </>
       )}
     </div>
-  );
-}
-
-function SpaceRowView({
-  row,
-  checked,
-  onToggle,
-}: {
-  row: SpaceRow;
-  checked: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <tr className="hover:bg-slate-50/80">
-      <td className="px-3 py-2">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={onToggle}
-          className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-          aria-label={`เลือก ${row.name}`}
-        />
-      </td>
-      <td className="px-3 py-2 font-medium text-slate-900">{row.name}</td>
-      <td className="px-3 py-2 font-mono text-sm text-slate-800">{row.key}</td>
-      <td className="px-3 py-2 text-slate-800">{row.owner}</td>
-      <td className="px-3 py-2">
-        <SpaceStatusBadge status={row.status} />
-      </td>
-    </tr>
-  );
-}
-
-function SpaceStatusBadge({ status }: { status: SpaceRow["status"] }) {
-  if (status === "Archived") {
-    return (
-      <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-800 ring-1 ring-inset ring-rose-200">
-        Archived
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200">
-      Active
-    </span>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { RouterOutputs } from "~/utils/api";
+import { AppCard } from "~/components/ui";
 
 import { formatDecimal, formatPeriodCell } from "./format";
 
@@ -12,7 +13,7 @@ export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
   const periodLabels = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <AppCard className="overflow-x-auto">
       <table className="w-full min-w-[960px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -82,6 +83,6 @@ export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
           </tr>
         </tfoot>
       </table>
-    </div>
+    </AppCard>
   );
 }

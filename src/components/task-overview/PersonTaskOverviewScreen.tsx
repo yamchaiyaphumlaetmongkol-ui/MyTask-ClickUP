@@ -11,14 +11,15 @@ export function PersonTaskOverviewScreen() {
   const [month, setMonth] = useState<number | "all">(new Date().getMonth() + 1);
   const [year, setYear] = useState<number | "all">(new Date().getFullYear());
 
-  const membersQ = api.clickup.getTeamMembers.useQuery();
-  const spacesQ = api.clickup.getTeamSpaces.useQuery();
-
-  const members = membersQ.data?.kind === "ok" ? membersQ.data.members : [];
-  const spaces = spacesQ.data?.kind === "ok" ? spacesQ.data.spaces : [];
+  const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+  const members = filtersQ.data?.members ?? [];
+  const spaces = filtersQ.data?.spaces ?? [];
 
   const canQuery = Boolean(assigneeId);
-  const overviewQ = api.clickup.getPersonTaskOverview.useQuery(
+  const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
     { assigneeId, spaceId, month, year },
     { enabled: canQuery, staleTime: 30_000, refetchOnWindowFocus: false },
   );
@@ -35,15 +36,15 @@ export function PersonTaskOverviewScreen() {
           Task overview
         </h1>
         <p className="text-sm text-slate-600">
-          รายงานงานรายคนตามเดือน/ปี พร้อม SUM ของ Sprint points (Estimate) และ
-          Point Actual
+          รายงานงานรายคนตามเดือน/ปี จากตาราง MST_TASK พร้อม SUM ของ Estimate และ
+          Actual
         </p>
       </header>
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <SearchableDropdown
           label="Person"
-          items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role }))}
+          items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role ?? "" }))}
           valueId={assigneeId}
           onChange={setAssigneeId}
         />
@@ -116,19 +117,7 @@ export function PersonTaskOverviewScreen() {
         </p>
       )}
 
-      {overviewQ.data?.kind === "skipped" && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {overviewQ.data.message}
-        </p>
-      )}
-      {overviewQ.data?.kind === "error" && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          HTTP {overviewQ.data.status}: {overviewQ.data.body.slice(0, 400)}
-          {overviewQ.data.body.length > 400 ? "…" : ""}
-        </p>
-      )}
-
-      {overviewQ.data?.kind === "ok" && (
+      {overviewQ.data && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <SummaryCard

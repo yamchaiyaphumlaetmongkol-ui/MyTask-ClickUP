@@ -27,10 +27,20 @@ export const postRouter = createTRPCRouter({
     }),
 
   getLatest: protectedProcedure.query(async ({ ctx }) => {
-    const post = await ctx.db.post.findFirst({
-      orderBy: { createdAt: "desc" },
-      where: { createdBy: { id: ctx.session.user.id } },
-    });
+    const rows = await ctx.db.$queryRaw<Array<{
+      id: number;
+      name: string;
+      createdAt: Date;
+      updatedAt: Date;
+      createdById: string;
+    }>>`
+      SELECT "id", "name", "createdAt", "updatedAt", "createdById"
+      FROM "Post"
+      WHERE "createdById" = ${ctx.session.user.id}
+      ORDER BY "createdAt" DESC
+      LIMIT 1
+    `;
+    const post = rows[0] ?? null;
 
     return post ?? null;
   }),
