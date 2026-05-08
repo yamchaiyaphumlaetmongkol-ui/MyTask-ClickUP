@@ -5467,7 +5467,6 @@ export namespace Prisma {
     actualPoint: number
     estimatePoint: number
     timeTrackedMs: number
-    rawJson: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -5533,7 +5532,6 @@ export namespace Prisma {
     actualPoint?: true
     estimatePoint?: true
     timeTrackedMs?: true
-    rawJson?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -5638,7 +5636,6 @@ export namespace Prisma {
     actualPoint: number
     estimatePoint: number
     timeTrackedMs: number
-    rawJson: JsonValue | null
     createdAt: Date
     updatedAt: Date
     _count: MstTaskCountAggregateOutputType | null
@@ -5675,7 +5672,6 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
-    rawJson?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5695,7 +5691,6 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
-    rawJson?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5715,7 +5710,6 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
-    rawJson?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5735,12 +5729,11 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
-    rawJson?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type MstTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskName" | "assignee" | "assigneeId" | "spaceId" | "startDate" | "dueDate" | "priority" | "status" | "actualPoint" | "estimatePoint" | "timeTrackedMs" | "rawJson" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTask"]>
+  export type MstTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskName" | "assignee" | "assigneeId" | "spaceId" | "startDate" | "dueDate" | "priority" | "status" | "actualPoint" | "estimatePoint" | "timeTrackedMs" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTask"]>
   export type MstTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
     space?: boolean | MstTask$spaceArgs<ExtArgs>
@@ -5773,7 +5766,6 @@ export namespace Prisma {
       actualPoint: number
       estimatePoint: number
       timeTrackedMs: number
-      rawJson: Prisma.JsonValue | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["mstTask"]>
@@ -6213,7 +6205,6 @@ export namespace Prisma {
     readonly actualPoint: FieldRef<"MstTask", 'Float'>
     readonly estimatePoint: FieldRef<"MstTask", 'Float'>
     readonly timeTrackedMs: FieldRef<"MstTask", 'Int'>
-    readonly rawJson: FieldRef<"MstTask", 'Json'>
     readonly createdAt: FieldRef<"MstTask", 'DateTime'>
     readonly updatedAt: FieldRef<"MstTask", 'DateTime'>
   }
@@ -13381,7 +13372,6 @@ export namespace Prisma {
     actualPoint: 'actualPoint',
     estimatePoint: 'estimatePoint',
     timeTrackedMs: 'timeTrackedMs',
-    rawJson: 'rawJson',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -13473,14 +13463,6 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-  export const NullableJsonNullValueInput: {
-    DbNull: typeof DbNull,
-    JsonNull: typeof JsonNull
-  };
-
-  export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
   export const QueryMode: {
     default: 'default',
     insensitive: 'insensitive'
@@ -13495,15 +13477,6 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-  export const JsonNullValueFilter: {
-    DbNull: typeof DbNull,
-    JsonNull: typeof JsonNull,
-    AnyNull: typeof AnyNull
-  };
-
-  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -13564,20 +13537,6 @@ export namespace Prisma {
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Json'
-   */
-  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-  /**
-   * Reference to a field of type 'QueryMode'
-   */
-  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
   /**
    * Deep Input Types
@@ -13816,7 +13775,6 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
-    rawJson?: JsonNullableFilter<"MstTask">
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
@@ -13836,7 +13794,6 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
-    rawJson?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     assigneeUser?: MstUserOrderByWithRelationInput
@@ -13859,7 +13816,6 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
-    rawJson?: JsonNullableFilter<"MstTask">
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
@@ -13879,7 +13835,6 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
-    rawJson?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: MstTaskCountOrderByAggregateInput
@@ -13905,7 +13860,6 @@ export namespace Prisma {
     actualPoint?: FloatWithAggregatesFilter<"MstTask"> | number
     estimatePoint?: FloatWithAggregatesFilter<"MstTask"> | number
     timeTrackedMs?: IntWithAggregatesFilter<"MstTask"> | number
-    rawJson?: JsonNullableWithAggregatesFilter<"MstTask">
     createdAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
   }
@@ -14544,7 +14498,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
@@ -14564,7 +14517,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -14580,7 +14532,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
@@ -14600,7 +14551,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14618,7 +14568,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -14634,7 +14583,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14652,7 +14600,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -15394,29 +15341,6 @@ export namespace Prisma {
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
   }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type MstUserNullableScalarRelationFilter = {
     is?: MstUserWhereInput | null
@@ -15441,7 +15365,6 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
-    rawJson?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -15520,32 +15443,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type MstIntCountOrderByAggregateInput = {
@@ -16558,29 +16455,6 @@ export namespace Prisma {
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
   }
-  export type NestedJsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type MstUserCreateWithoutMstTeamInput = {
     id: string
@@ -16743,7 +16617,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     space?: MstSpaceCreateNestedOneWithoutTasksInput
@@ -16761,7 +16634,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -16869,7 +16741,6 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
-    rawJson?: JsonNullableFilter<"MstTask">
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
   }
@@ -16939,7 +16810,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
@@ -16957,7 +16827,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17762,7 +17631,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17790,7 +17658,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     space?: MstSpaceUpdateOneWithoutTasksNestedInput
@@ -17808,7 +17675,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17825,7 +17691,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17877,7 +17742,6 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17905,7 +17769,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
@@ -17923,7 +17786,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17940,7 +17802,6 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
-    rawJson?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 
 export type NavbarLink = {
@@ -58,11 +58,29 @@ export function AppNavbar({
 function NavbarAuth() {
   const { data: session } = useSession();
 
+  const handleSignIn = () => {
+    try {
+      void signIn("keycloak", { callbackUrl: "/" });
+    } catch (error) {
+      console.error("Keycloak sign-in failed:", error);
+    }
+  };
+
+  const handleSignOut = () => {
+    try {
+      // Local sign-out: ลบ session ของ app แล้วเด้งไปที่หน้า default sign-in
+      // ของ NextAuth (`/api/auth/signin`) — ไม่ผ่าน Keycloak end_session
+      window.location.href = "/auth/signout";
+    } catch (error) {
+      console.error("Sign-out failed:", error);
+    }
+  };
+
   return (
     <button
       type="button"
       className="whitespace-nowrap border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800"
-      onClick={session ? () => void signOut() : () => void signIn("keycloak")}
+      onClick={session ? handleSignOut : handleSignIn}
     >
       {session ? "Sign out" : "Login with Keycloak"}
     </button>
