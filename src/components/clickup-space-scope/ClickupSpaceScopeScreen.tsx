@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -182,29 +182,22 @@ export function ClickupSpaceScopeScreen() {
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
       <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          กำหนด Space (Project) ที่จะดึงงาน
-        </h1>
-        <p className="text-sm text-slate-600">
-          เลือก Space จาก ClickUp API — Key สร้างจากชื่อ (ClickUp ไม่มีรหัสย่อแบบ Jira)
-        </p>
-      </header>
+      <PageHeader
+        title="กำหนด Space (Project) ที่จะดึงงาน"
+        description="เลือก Space จาก ClickUp API — Key สร้างจากชื่อ (ClickUp ไม่มีรหัสย่อแบบ Jira)"
+      />
 
       <AppCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
             ค้นหา
-            <div className="relative mt-1 max-w-md">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                <SearchIcon className="h-4 w-4" />
-              </span>
-              <input
+            <div className="mt-1 max-w-md">
+              <Input
                 type="search"
+                icon={<SearchIcon className="h-4 w-4" />}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="ค้นหา Project..."
-                className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-normal text-slate-900 placeholder:text-slate-400"
                 aria-label="ค้นหา Project"
               />
             </div>
@@ -264,13 +257,15 @@ export function ClickupSpaceScopeScreen() {
             {data.body.slice(0, 500)}
             {data.body.length > 500 ? "…" : ""}
           </p>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => void refetch()}
-            className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+            className="mt-3"
           >
             ลองใหม่
-          </button>
+          </Button>
         </div>
       )}
 
@@ -289,30 +284,30 @@ export function ClickupSpaceScopeScreen() {
               ) : null}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 onClick={confirmSelection}
                 disabled={
                   selected.size === 0 ||
                   saveScope.isPending ||
                   replaceScope.isPending
                 }
-                className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saveScope.isPending ? "Saving..." : "Confirm Selection"}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="danger"
                 onClick={replaceSelection}
                 disabled={
                   selected.size === 0 ||
                   saveScope.isPending ||
                   replaceScope.isPending
                 }
-                className="rounded-lg border border-rose-600 bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {replaceScope.isPending ? "Replacing..." : "Replace Scope"}
-              </button>
+              </Button>
             </div>
           </AppCard>
           <DataTable<SpaceRow>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type Step = 1 | 2 | 3;
@@ -336,12 +336,10 @@ export function TeamSetupScreen() {
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
       <LoadingOverlay isLoading={createTeam.isPending || assignUsers.isPending || removeUsers.isPending} showProgress={true} />
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Team Setup</h1>
-        <p className="text-sm text-slate-600">
-          ตั้งค่าทีมแบบ 3 ขั้นตอน: สร้างทีม เพิ่มผู้ใช้ และเอาผู้ใช้ออกจากทีม
-        </p>
-      </header>
+      <PageHeader
+        title="Team Setup"
+        description="ตั้งค่าทีมแบบ 3 ขั้นตอน: สร้างทีม เพิ่มผู้ใช้ และเอาผู้ใช้ออกจากทีม"
+      />
 
       <AppCard className="flex items-center gap-2 p-3">
         <StepButton label="1) Create Team" active={step === 1} onClick={() => setStep(1)} />
@@ -355,32 +353,29 @@ export function TeamSetupScreen() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1">
               <span className="text-sm font-medium text-slate-700">Team name</span>
-              <input
+              <Input
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
                 placeholder="เช่น Core Platform"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
             </label>
             <label className="space-y-1">
               <span className="text-sm font-medium text-slate-700">Owner name (optional)</span>
-              <input
+              <Input
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder="เช่น Somchai"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
             </label>
           </div>
           <div className="flex justify-end">
-            <button
+            <Button
               type="button"
               onClick={onSubmitCreateTeam}
               disabled={createTeam.isPending}
-              className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"
             >
               {createTeam.isPending ? "Creating..." : "Create Team"}
-            </button>
+            </Button>
           </div>
         </AppCard>
       ) : step === 2 ? (
@@ -403,18 +398,17 @@ export function TeamSetupScreen() {
               />
             </div>
           </div>
-
-          <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Search User
-            <input
-              type="search"
-              value={addQuery}
-              onChange={(e) => setAddQuery(e.target.value)}
-              placeholder="ค้นหาชื่อ/role/id..."
-              className="mt-1 w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </label>
-
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="space-y-1">
+              <span className="text-sm font-medium text-slate-700">Search User</span>
+              <Input
+                type="search"
+                value={addQuery}
+                onChange={(e) => setAddQuery(e.target.value)}
+                placeholder="ค้นหาชื่อ/role/id..."
+              />
+            </label>
+          </div>
           <DataTable
             columns={userColumnsForAdd}
             rows={filteredAddUsers}
@@ -429,7 +423,7 @@ export function TeamSetupScreen() {
               · Selected users:{" "}
               <span className="font-semibold text-slate-900">{selectedAddUserIds.size}</span>
             </p>
-            <button
+            <Button
               type="button"
               onClick={onSubmitAssignUsers}
               disabled={
@@ -438,10 +432,9 @@ export function TeamSetupScreen() {
                 assignUsers.isPending ||
                 removeUsers.isPending
               }
-              className="rounded-lg border border-sky-600 bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {assignUsers.isPending ? "Assigning..." : "Add Users To Team"}
-            </button>
+            </Button>
           </div>
         </AppCard>
       ) : (
@@ -465,16 +458,17 @@ export function TeamSetupScreen() {
             </div>
           </div>
 
-          <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Search User
-            <input
-              type="search"
-              value={removeQuery}
-              onChange={(e) => setRemoveQuery(e.target.value)}
-              placeholder="ค้นหาชื่อ/role/id..."
-              className="mt-1 w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </label>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="space-y-1">
+              <span className="text-sm font-medium text-slate-700">Search User</span>
+              <Input
+                type="search"
+                value={removeQuery}
+                onChange={(e) => setRemoveQuery(e.target.value)}
+                placeholder="ค้นหาชื่อ/role/id..."
+              />
+            </label>
+          </div>
 
           <DataTable
             columns={userColumnsForRemove}
@@ -490,8 +484,9 @@ export function TeamSetupScreen() {
               · Selected users:{" "}
               <span className="font-semibold text-slate-900">{selectedRemoveUserIds.size}</span>
             </p>
-            <button
+            <Button
               type="button"
+              variant="danger"
               onClick={onSubmitRemoveUsers}
               disabled={
                 !selectedTeamId ||
@@ -499,10 +494,9 @@ export function TeamSetupScreen() {
                 assignUsers.isPending ||
                 removeUsers.isPending
               }
-              className="rounded-lg border border-rose-600 bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {removeUsers.isPending ? "Removing..." : "Remove Users From Team"}
-            </button>
+            </Button>
           </div>
         </AppCard>
       )}
@@ -530,15 +524,13 @@ function StepButton({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant={active ? "primary" : "secondary"}
+      size="sm"
       onClick={onClick}
-      className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${active
-        ? "border-sky-700 bg-sky-700 text-white"
-        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-        }`}
     >
       {label}
-    </button>
+    </Button>
   );
 }
