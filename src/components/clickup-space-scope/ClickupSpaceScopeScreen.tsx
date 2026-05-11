@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -10,6 +10,7 @@ type SpacesPayload = RouterOutputs["clickup"]["getTeamSpaces"];
 type SpaceRow = Extract<SpacesPayload, { kind: "ok" }>["spaces"][number];
 
 export function ClickupSpaceScopeScreen() {
+  const { showAlert } = useAlert();
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.clickup.getTeamSpaces.useQuery(undefined, {
       staleTime: 60_000,
@@ -22,23 +23,23 @@ export function ClickupSpaceScopeScreen() {
   const saveScope = api.clickup.saveSpaceScope.useMutation({
     onSuccess: async (result) => {
       await utils.clickup.getTeamSpaces.invalidate();
-      window.alert(
-        `บันทึก MST_SPACE สำเร็จ ${result.saved} Project`
+      showAlert(
+        `บันทึก MST_SPACE สำเร็จ ${result.saved} Project`, "success"
       );
     },
     onError: (err) => {
-      window.alert(`บันทึกล้มเหลว: ${err.message}`);
+      showAlert(`บันทึกล้มเหลว: ${err.message}`, "error");
     },
   });
   const replaceScope = api.clickup.replaceSpaceScope.useMutation({
     onSuccess: async (result) => {
       await utils.clickup.getTeamSpaces.invalidate();
-      window.alert(
-        `แทนที่ scope ใน MST_SPACE สำเร็จ ${result.replaced} Project`
+      showAlert(
+        `แทนที่ scope ใน MST_SPACE สำเร็จ ${result.replaced} Project`, "success"
       );
     },
     onError: (err) => {
-      window.alert(`แทนที่ scope ล้มเหลว: ${err.message}`);
+      showAlert(`แทนที่ scope ล้มเหลว: ${err.message}`, "error");
     },
   });
 
@@ -180,6 +181,7 @@ export function ClickupSpaceScopeScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
+      <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           กำหนด Space (Project) ที่จะดึงงาน

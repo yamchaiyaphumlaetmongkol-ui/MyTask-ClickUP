@@ -54,24 +54,24 @@ export function TeamPointsScreen() {
         </p>
       </header>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <SearchableDropdown
-          label="Team"
-          items={teamOptions.map((o) => ({ id: o.value, label: o.label }))}
-          valueId={team}
-          onChange={setTeam}
-          minWidthClassName="min-w-[10rem]"
-        />
-        <MonthDropdown
-          value={String(month)}
-          onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
-          format="name_number"
-        />
-        <YearDropdown
-          value={String(year)}
-          onChange={(y) => setYear(Number(y))}
-        />
-        <div className="ml-auto flex flex-wrap gap-2">
+      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
+        <div className="w-full sm:w-[250px]">
+          <SearchableDropdown
+            label="Team"
+            items={teamOptions.map((o) => ({ id: o.value, label: o.label }))}
+            valueId={team}
+            onChange={setTeam}
+            minWidthClassName="w-full"
+          />
+        </div>
+        <div className="w-full sm:w-[150px]">
+          <YearDropdown
+            value={String(year)}
+            onChange={(y) => setYear(Number(y))}
+            minWidthClassName="w-full"
+          />
+        </div>
+        <div className="mt-2 flex w-full flex-wrap gap-2 sm:ml-auto sm:mt-0 sm:w-auto">
           {/* <button
             type="button"
             className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
@@ -151,6 +151,7 @@ function buildCsvLines(data: ReportPayload): string[] {
     const t = String(s);
     if (/[",\n]/.test(t)) return `"${t.replace(/"/g, '""')}"`;
     return t;
+  };
   const teamLabel = data.teamOptions.find((o) => o.value === data.filters.team)?.label ?? data.filters.team;
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const mStr = data.filters.month === "all" ? "All" : monthNames[Number(data.filters.month) - 1];
@@ -164,7 +165,7 @@ function buildCsvLines(data: ReportPayload): string[] {
     "",
     header.join(","),
   ];
-  
+
   let rowIndex = 5;
   for (const row of data.members) {
     const r = rowIndex;
@@ -181,18 +182,18 @@ function buildCsvLines(data: ReportPayload): string[] {
   }
 
   const lastRow = rowIndex > 2 ? rowIndex - 1 : 2;
-  const periodCols = ["B","C","D","E","F","G","H","I","J","K","L","M"];
-  const sumCols = periodCols.map(c => `=SUM(${c}2:${c}${lastRow})`);
+  const periodCols = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"];
+  const sumCols = periodCols.map(c => `=SUM(${c}5:${c}${lastRow})`);
 
   lines.push(
     [
       "Total",
       ...sumCols,
-      `=SUM(N2:N${lastRow})`,
-      `=AVERAGE(O2:O${lastRow})`,
-      `=AVERAGE(P2:P${lastRow})`,
+      `=SUM(N5:N${lastRow})`,
+      `=AVERAGE(O5:O${lastRow})`,
+      `=AVERAGE(P5:P${lastRow})`,
     ].join(","),
   );
-  
+
   return lines;
 }

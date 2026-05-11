@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { AppCard, DataTable, type DataTableColumn, SearchableDropdown } from "~/components/ui";
+import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type TableKey = "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt";
@@ -17,6 +17,7 @@ const tableLabels: Record<TableKey, string> = {
 
 export function DataViewerScreen() {
   const utils = api.useUtils();
+  const { showAlert } = useAlert();
   const [activeTable, setActiveTable] = useState<TableKey>("mstUser");
   const [take, setTake] = useState(100);
 
@@ -39,20 +40,26 @@ export function DataViewerScreen() {
       const deletedSummary = Object.entries(result.deleted)
         .map(([k, v]) => `${k}: ${v}`)
         .join(", ");
-      window.alert(`ลบข้อมูลสำเร็จ (${result.target}) -> ${deletedSummary}`);
+      showAlert(`ลบข้อมูลสำเร็จ (${result.target}) -> ${deletedSummary}`, "success");
     },
     onError: (err) => {
-      window.alert(`ลบข้อมูลไม่สำเร็จ: ${err.message}`);
+      showAlert(`ลบข้อมูลไม่สำเร็จ: ${err.message}`, "error");
     },
   });
 
   const syncMutation = api.clickup.syncToDb.useMutation({
     onSuccess: async (result) => {
       await utils.dataViewer.getSnapshot.invalidate();
-      window.alert(`โหลด Task สำเร็จ: พบ ${result.synced.tasks} tasks`);
+      if (result.kind === "ok") {
+        showAlert(`โหลด Task สำเร็จ: พบ ${result.synced.tasks} tasks`, "success");
+      } else if (result.kind === "skipped") {
+        showAlert(`ข้าม: ${result.message}`, "warning");
+      } else {
+        showAlert(`เกิดข้อผิดพลาด [${result.status}]: ${result.body}`, "error");
+      }
     },
     onError: (err) => {
-      window.alert(`โหลด Task ล้มเหลว: ${err.message}`);
+      showAlert(`โหลด Task ล้มเหลว: ${err.message}`, "error");
     },
   });
 
@@ -71,7 +78,21 @@ export function DataViewerScreen() {
         header: column,
         thClassName: "whitespace-nowrap",
         tdClassName: "max-w-[320px] whitespace-nowrap text-slate-800",
-        render: (row) => formatCell(row[column]),
+        render: (row) => {
+          if (column === "url" && typeof row[column] === "string" && row[column]) {
+            return (
+              <a
+                href={row[column] as string}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sky-600 hover:underline"
+              >
+                {row[column] as string}
+              </a>
+            );
+          }
+          return formatCell(row[column]);
+        },
       })),
     [columns],
   );
@@ -87,6 +108,7 @@ export function DataViewerScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-8">
+      <LoadingOverlay isLoading={clearData.isPending || syncMutation.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Table Viewer

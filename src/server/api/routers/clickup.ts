@@ -37,6 +37,7 @@ type ClickupTaskOverviewRow = {
   estimatePoint: number;
   actualPoint: number;
   dueDate: string | null;
+  url: string | null;
 };
 
 export type ClickupPersonTaskOverviewPayload =
@@ -349,6 +350,7 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
       estimatePoint: extractEstimatePoint(task),
       actualPoint: extractActualPoint(task),
       dueDate: pickTaskDateIso(task),
+      url: typeof task.url === "string" ? task.url : null,
     });
   }
   return out;
@@ -848,6 +850,7 @@ export const clickupRouter = createTRPCRouter({
           const estimatePoint = extractEstimatePoint(t);
           const actualPoint = extractActualPoint(t);
           const timeTrackedMs = toNum(t.time_spent);
+          const url = typeof t.url === "string" ? t.url : null;
 
           if (spaceId && scopedSpaceIds.size > 0 && !scopedSpaceIds.has(spaceId)) {
             continue;
@@ -868,6 +871,7 @@ export const clickupRouter = createTRPCRouter({
               actualPoint,
               estimatePoint,
               timeTrackedMs: Math.trunc(timeTrackedMs),
+              url,
             },
             update: {
               taskName,
@@ -881,6 +885,7 @@ export const clickupRouter = createTRPCRouter({
               actualPoint,
               estimatePoint,
               timeTrackedMs: Math.trunc(timeTrackedMs),
+              url,
             },
           });
           taskUpserts += 1;

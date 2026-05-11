@@ -118,3 +118,12 @@
 - เปลี่ยนปุ่มตัวกรองของ Space (Project) ให้ใช้คอมโพเนนต์ `SearchableDropdown` เพื่อง่ายต่อการค้นหา
 - เพิ่ม Prop `includeAll={true}` ให้กับ `YearDropdown` ในไฟล์ `DateDropdowns.tsx` และตั้งค่าในหน้า Task Overview ให้รองรับการเลือกแบบ "All" ได้ด้วย
 - **ไฟล์ที่แก้ไข:** `src/components/ui/DateDropdowns.tsx`, `src/components/task-overview/PersonTaskOverviewScreen.tsx`, `docs/ai-prompt-log.md`
+
+## 13. เปลี่ยน Dropdown ในหน้า Team Setup ให้ใช้ SearchableDropdown
+**Prompt:** เปลี่ยน dropdownlist ใน teamsetup ให้ใช้ components
+**สิ่งที่ AI ทำ:**
+- วิเคราะห์ไฟล์ `src/components/team-setup/TeamSetupScreen.tsx`
+- เปลี่ยนช่องเลือกทีม (`<select>`) ใน 2 ส่วนย่อยคือ "Add Users To Team" และ "Remove Users From Team" ให้ใช้คอมโพเนนต์ `SearchableDropdown` เพื่อให้ค้นหาชื่อทีมได้ง่าย
+- เพิ่มออปชันเผื่อเลือกแบบ `-- Select Team --` ในรายการ (Map กลับเป็น `null` ตอนเกิด Event)
+- บันทึกประวัติการแก้ไขลงในเอกสารนี้
+- **ไฟล์ที่แก้ไข:** `src/components/team-setup/TeamSetupScreen.tsx`, `docs/ai-prompt-log.md`
