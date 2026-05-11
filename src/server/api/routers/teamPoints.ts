@@ -10,12 +10,14 @@ export const teamPointsRouter = createTRPCRouter({
         .object({
           team: z.string().default("all"),
           year: z.number().int().default(2026),
+          month: z.union([z.number().int(), z.literal("all")]).default("all"),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
       const team = input?.team ?? "all";
       const year = input?.year ?? 2026;
+      const month = input?.month ?? "all";
 
       const teams = await ctx.db.$queryRaw<Array<{ id: number; teamName: string }>>`
         SELECT "id", "teamName"
@@ -41,6 +43,13 @@ export const teamPointsRouter = createTRPCRouter({
               ORDER BY "name" ASC
             `;
 
+      let startDate = new Date(Date.UTC(year, 0, 1, 0, 0, 0, 0));
+      let endDate = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0, 0));
+      if (month !== "all") {
+        startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
+        endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+      }
+
       const tasks = await ctx.db.$queryRawUnsafe<
         Array<{ assigneeId: string | null; dueDate: Date | null; actualPoint: number }>
       >(
@@ -52,8 +61,8 @@ export const teamPointsRouter = createTRPCRouter({
           AND "dueDate" < $3::timestamptz
       `,
         users.map((u) => u.id),
-        new Date(Date.UTC(year, 0, 1, 0, 0, 0, 0)),
-        new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0, 0)),
+        startDate,
+        endDate,
       );
 
       const byUserMonth = new Map<string, number[]>();
@@ -92,7 +101,7 @@ export const teamPointsRouter = createTRPCRouter({
       const report = buildTeamPointsReport(members);
 
       return {
-        filters: { team, year },
+        filters: { team, year, month },
         teamOptions,
         ...report,
       };

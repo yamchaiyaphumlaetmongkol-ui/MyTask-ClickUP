@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { AppCard, DataTable, type DataTableColumn } from "~/components/ui";
+import { AppCard, DataTable, type DataTableColumn, SearchableDropdown } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type TableKey = "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt";
@@ -19,6 +19,11 @@ export function DataViewerScreen() {
   const utils = api.useUtils();
   const [activeTable, setActiveTable] = useState<TableKey>("mstUser");
   const [take, setTake] = useState(100);
+
+  const [syncUserId, setSyncUserId] = useState<string>("all");
+  const [syncSpaceId, setSyncSpaceId] = useState<string>("all");
+  const [syncDateFrom, setSyncDateFrom] = useState<string>("");
+  const [syncDateTo, setSyncDateTo] = useState<string>("");
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.dataViewer.getSnapshot.useQuery(
@@ -40,6 +45,19 @@ export function DataViewerScreen() {
       window.alert(`ลบข้อมูลไม่สำเร็จ: ${err.message}`);
     },
   });
+
+  const syncMutation = api.clickup.syncToDb.useMutation({
+    onSuccess: async (result) => {
+      await utils.dataViewer.getSnapshot.invalidate();
+      window.alert(`โหลด Task สำเร็จ: พบ ${result.synced.tasks} tasks`);
+    },
+    onError: (err) => {
+      window.alert(`โหลด Task ล้มเหลว: ${err.message}`);
+    },
+  });
+
+  const users = useMemo(() => data?.rows.mstUser ?? [], [data]);
+  const spaces = useMemo(() => data?.rows.mstSpace ?? [], [data]);
 
   const rows = useMemo(() => data?.rows[activeTable] ?? [], [activeTable, data]);
   const columns = useMemo(() => {
@@ -85,11 +103,10 @@ export function DataViewerScreen() {
               key={key}
               type="button"
               onClick={() => setActiveTable(key)}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
-                key === activeTable
+              className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${key === activeTable
                   ? "border-sky-700 bg-sky-700 text-white"
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
+                }`}
             >
               {tableLabels[key]}{" "}
               <span className="ml-1 text-xs opacity-80">
@@ -129,6 +146,51 @@ export function DataViewerScreen() {
           </button>
         </div>
       </AppCard>
+
+      {activeTable === "mstTask" && (
+        <AppCard className="flex flex-wrap items-center gap-3 p-3 bg-sky-50/50 border-sky-100">
+        <SearchableDropdown
+          label="User"
+          items={[{ id: "all", label: "All" }, ...users.map((u: any) => ({ id: u.id, label: u.name }))]}
+          valueId={syncUserId}
+          onChange={setSyncUserId}
+          minWidthClassName="min-w-[12rem]"
+        />
+        <SearchableDropdown
+          label="Space"
+          items={[{ id: "all", label: "All" }, ...spaces.map((s: any) => ({ id: s.id, label: s.name }))]}
+          valueId={syncSpaceId}
+          onChange={setSyncSpaceId}
+          minWidthClassName="min-w-[12rem]"
+        />
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-semibold text-slate-500 uppercase">Date From</label>
+            <input
+              type="date"
+              value={syncDateFrom}
+              onChange={(e) => setSyncDateFrom(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-semibold text-slate-500 uppercase">Date To</label>
+            <input
+              type="date"
+              value={syncDateTo}
+              onChange={(e) => setSyncDateTo(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => syncMutation.mutate({ userId: syncUserId, spaceId: syncSpaceId, dateFrom: syncDateFrom, dateTo: syncDateTo })}
+            disabled={syncMutation.isPending}
+            className="ml-auto rounded-md bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"
+          >
+            {syncMutation.isPending ? "Loading..." : "Load Task"}
+          </button>
+        </AppCard>
+      )}
 
       {isLoading ? (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">

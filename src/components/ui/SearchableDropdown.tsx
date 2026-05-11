@@ -32,6 +32,7 @@ export function SearchableDropdown({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const blurTimer = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const selected = useMemo(
     () => items.find((i) => i.id === valueId) ?? null,
@@ -53,10 +54,14 @@ export function SearchableDropdown({
       <div
         className={["relative", minWidthClassName].join(" ")}
         onKeyDown={(e) => {
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Escape") {
+            setOpen(false);
+            inputRef.current?.blur();
+          }
         }}
       >
         <input
+          ref={inputRef}
           value={open ? query : (selected?.label ?? "")}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -96,6 +101,7 @@ export function SearchableDropdown({
                     onChange(i.id);
                     setQuery("");
                     setOpen(false);
+                    inputRef.current?.blur();
                   }}
                   className={[
                     "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm",
