@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -13,6 +13,7 @@ type MemberRow = Extract<
 >["members"][number];
 
 export function ClickupUserScopeScreen() {
+  const { showAlert } = useAlert();
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.clickup.getTeamMembers.useQuery(undefined, {
       staleTime: 60_000,
@@ -25,23 +26,23 @@ export function ClickupUserScopeScreen() {
   const saveScope = api.clickup.saveUserScope.useMutation({
     onSuccess: async (result) => {
       await utils.clickup.getTeamMembers.invalidate();
-      window.alert(
-        `บันทึก MST_USER สำเร็จ ${result.saved} คน`
+      showAlert(
+        `บันทึก MST_USER สำเร็จ ${result.saved} คน`, "success"
       );
     },
     onError: (err) => {
-      window.alert(`บันทึกล้มเหลว: ${err.message}`);
+      showAlert(`บันทึกล้มเหลว: ${err.message}`, "error");
     },
   });
   const replaceScope = api.clickup.replaceUserScope.useMutation({
     onSuccess: async (result) => {
       await utils.clickup.getTeamMembers.invalidate();
-      window.alert(
-        `แทนที่ scope ใน MST_USER สำเร็จ ${result.replaced} คน`
+      showAlert(
+        `แทนที่ scope ใน MST_USER สำเร็จ ${result.replaced} คน`, "success"
       );
     },
     onError: (err) => {
-      window.alert(`แทนที่ scope ล้มเหลว: ${err.message}`);
+      showAlert(`แทนที่ scope ล้มเหลว: ${err.message}`, "error");
     },
   });
 
@@ -180,6 +181,7 @@ export function ClickupUserScopeScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
+      <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           กำหนดว่าจะกวาดข้อมูลใครบ้าง

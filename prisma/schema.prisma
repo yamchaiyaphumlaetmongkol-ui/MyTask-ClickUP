@@ -90,6 +90,7 @@ model MstTask {
     actualPoint   Float @default(0)
     estimatePoint Float @default(0)
     timeTrackedMs Int   @default(0)
+    url           String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

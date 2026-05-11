@@ -50,8 +50,10 @@ export const taskDashboardRouter = createTRPCRouter({
           status: string | null;
           estimatePoint: number;
           actualPoint: number;
+          startDate: Date | null;
           dueDate: Date | null;
           spaceName: string | null;
+          url: string | null;
         }>
       >(
         `
@@ -62,7 +64,9 @@ export const taskDashboardRouter = createTRPCRouter({
           t."status",
           t."estimatePoint",
           t."actualPoint",
+          t."startDate",
           t."dueDate",
+          t."url",
           s."name" AS "spaceName"
         FROM "MST_TASK" t
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
@@ -86,7 +90,9 @@ export const taskDashboardRouter = createTRPCRouter({
         assignees: t.assignee ?? "-",
         estimatePoint: t.estimatePoint,
         actualPoint: t.actualPoint,
+        startDate: t.startDate ? t.startDate.toISOString() : null,
         dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+        url: t.url ?? null,
       }));
 
       const totalEstimatePoint = mapped.reduce((sum, t) => sum + t.estimatePoint, 0);

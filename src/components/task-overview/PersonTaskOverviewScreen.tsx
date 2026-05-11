@@ -41,33 +41,44 @@ export function PersonTaskOverviewScreen() {
         </p>
       </header>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <SearchableDropdown
-          label="Person"
-          items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role ?? "" }))}
-          valueId={assigneeId}
-          onChange={setAssigneeId}
-        />
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div className="w-full">
+          <SearchableDropdown
+            label="Person"
+            items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role ?? "" }))}
+            valueId={assigneeId}
+            onChange={setAssigneeId}
+            minWidthClassName="w-full"
+          />
+        </div>
 
-        <MonthDropdown
-          value={String(month)}
-          onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
-          format="name_number"
-        />
+        <div className="w-full">
+          <MonthDropdown
+            value={String(month)}
+            onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+            format="name_number"
+            minWidthClassName="w-full"
+          />
+        </div>
 
-        <YearDropdown
-          value={String(year)}
-          onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
-          includeAll={true}
-        />
+        <div className="w-full">
+          <YearDropdown
+            value={String(year)}
+            onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
+            includeAll={true}
+            minWidthClassName="w-full"
+          />
+        </div>
 
-        <SearchableDropdown
-          label="Space (Project)"
-          items={[{ id: "all", label: "All" }, ...spaces.map((s) => ({ id: s.id, label: s.name }))]}
-          valueId={spaceId}
-          onChange={setSpaceId}
-          minWidthClassName="min-w-[13rem]"
-        />
+        <div className="w-full">
+          <SearchableDropdown
+            label="Space (Project)"
+            items={[{ id: "all", label: "All" }, ...spaces.map((s) => ({ id: s.id, label: s.name }))]}
+            valueId={spaceId}
+            onChange={setSpaceId}
+            minWidthClassName="w-full"
+          />
+        </div>
       </div>
 
       {overviewQ.isLoading && (
@@ -106,13 +117,15 @@ export function PersonTaskOverviewScreen() {
             <table className="w-full min-w-[1080px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  <th className="px-3 py-2.5">Task</th>
                   <th className="px-3 py-2.5">Space</th>
-                  <th className="px-3 py-2.5">Assignees</th>
+                  <th className="px-3 py-2.5">Start date</th>
+                  <th className="px-3 py-2.5">Due date</th>
+                  <th className="px-3 py-2.5">Task</th>
+                  {/* <th className="px-3 py-2.5">Assignees</th> */}
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5 text-right">Estimate</th>
                   <th className="px-3 py-2.5 text-right">Actual</th>
-                  <th className="px-3 py-2.5">Due date</th>
+                  <th className="px-3 py-2.5">URL</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -125,9 +138,15 @@ export function PersonTaskOverviewScreen() {
                 ) : (
                   overviewQ.data.tasks.map((t) => (
                     <tr key={t.id} className="hover:bg-slate-50/80">
-                      <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
                       <td className="px-3 py-2 text-slate-700">{t.spaceName}</td>
-                      <td className="px-3 py-2 text-slate-700">{t.assignees}</td>
+                      <td className="px-3 py-2 text-slate-700">
+                        {formatDate(t.startDate)}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700">
+                        {formatDate(t.dueDate)}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
+                      {/* <td className="px-3 py-2 text-slate-700">{t.assignees}</td> */}
                       <td className="px-3 py-2 text-slate-700">{t.status}</td>
                       <td className="px-3 py-2 text-right tabular-nums text-slate-800">
                         {formatNum(t.estimatePoint)}
@@ -136,7 +155,18 @@ export function PersonTaskOverviewScreen() {
                         {formatNum(t.actualPoint)}
                       </td>
                       <td className="px-3 py-2 text-slate-700">
-                        {formatDate(t.dueDate)}
+                        {t.url ? (
+                          <a
+                            href={t.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sky-600 hover:underline"
+                          >
+                            Link
+                          </a>
+                        ) : (
+                          "-"
+                        )}
                       </td>
                     </tr>
                   ))

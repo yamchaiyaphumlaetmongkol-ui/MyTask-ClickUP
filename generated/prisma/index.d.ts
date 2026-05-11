@@ -5433,6 +5433,7 @@ export namespace Prisma {
     actualPoint: number | null
     estimatePoint: number | null
     timeTrackedMs: number | null
+    url: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5450,6 +5451,7 @@ export namespace Prisma {
     actualPoint: number | null
     estimatePoint: number | null
     timeTrackedMs: number | null
+    url: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5467,6 +5469,7 @@ export namespace Prisma {
     actualPoint: number
     estimatePoint: number
     timeTrackedMs: number
+    url: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -5498,6 +5501,7 @@ export namespace Prisma {
     actualPoint?: true
     estimatePoint?: true
     timeTrackedMs?: true
+    url?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5515,6 +5519,7 @@ export namespace Prisma {
     actualPoint?: true
     estimatePoint?: true
     timeTrackedMs?: true
+    url?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5532,6 +5537,7 @@ export namespace Prisma {
     actualPoint?: true
     estimatePoint?: true
     timeTrackedMs?: true
+    url?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -5636,6 +5642,7 @@ export namespace Prisma {
     actualPoint: number
     estimatePoint: number
     timeTrackedMs: number
+    url: string | null
     createdAt: Date
     updatedAt: Date
     _count: MstTaskCountAggregateOutputType | null
@@ -5672,6 +5679,7 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
+    url?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5691,6 +5699,7 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
+    url?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5710,6 +5719,7 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
+    url?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5729,11 +5739,12 @@ export namespace Prisma {
     actualPoint?: boolean
     estimatePoint?: boolean
     timeTrackedMs?: boolean
+    url?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type MstTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskName" | "assignee" | "assigneeId" | "spaceId" | "startDate" | "dueDate" | "priority" | "status" | "actualPoint" | "estimatePoint" | "timeTrackedMs" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTask"]>
+  export type MstTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskName" | "assignee" | "assigneeId" | "spaceId" | "startDate" | "dueDate" | "priority" | "status" | "actualPoint" | "estimatePoint" | "timeTrackedMs" | "url" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTask"]>
   export type MstTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
     space?: boolean | MstTask$spaceArgs<ExtArgs>
@@ -5766,6 +5777,7 @@ export namespace Prisma {
       actualPoint: number
       estimatePoint: number
       timeTrackedMs: number
+      url: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["mstTask"]>
@@ -6205,6 +6217,7 @@ export namespace Prisma {
     readonly actualPoint: FieldRef<"MstTask", 'Float'>
     readonly estimatePoint: FieldRef<"MstTask", 'Float'>
     readonly timeTrackedMs: FieldRef<"MstTask", 'Int'>
+    readonly url: FieldRef<"MstTask", 'String'>
     readonly createdAt: FieldRef<"MstTask", 'DateTime'>
     readonly updatedAt: FieldRef<"MstTask", 'DateTime'>
   }
@@ -13372,6 +13385,7 @@ export namespace Prisma {
     actualPoint: 'actualPoint',
     estimatePoint: 'estimatePoint',
     timeTrackedMs: 'timeTrackedMs',
+    url: 'url',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -13775,6 +13789,7 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
@@ -13794,6 +13809,7 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
+    url?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     assigneeUser?: MstUserOrderByWithRelationInput
@@ -13816,6 +13832,7 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
@@ -13835,6 +13852,7 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
+    url?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: MstTaskCountOrderByAggregateInput
@@ -13860,6 +13878,7 @@ export namespace Prisma {
     actualPoint?: FloatWithAggregatesFilter<"MstTask"> | number
     estimatePoint?: FloatWithAggregatesFilter<"MstTask"> | number
     timeTrackedMs?: IntWithAggregatesFilter<"MstTask"> | number
+    url?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
   }
@@ -14498,6 +14517,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
@@ -14517,6 +14537,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -14532,6 +14553,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
@@ -14551,6 +14573,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14568,6 +14591,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -14583,6 +14607,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14600,6 +14625,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -15365,6 +15391,7 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
+    url?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -15388,6 +15415,7 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
+    url?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -15405,6 +15433,7 @@ export namespace Prisma {
     actualPoint?: SortOrder
     estimatePoint?: SortOrder
     timeTrackedMs?: SortOrder
+    url?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -16617,6 +16646,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     space?: MstSpaceCreateNestedOneWithoutTasksInput
@@ -16634,6 +16664,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -16741,6 +16772,7 @@ export namespace Prisma {
     actualPoint?: FloatFilter<"MstTask"> | number
     estimatePoint?: FloatFilter<"MstTask"> | number
     timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
     createdAt?: DateTimeFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
   }
@@ -16810,6 +16842,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
@@ -16827,6 +16860,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17631,6 +17665,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17658,6 +17693,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     space?: MstSpaceUpdateOneWithoutTasksNestedInput
@@ -17675,6 +17711,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17691,6 +17728,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17742,6 +17780,7 @@ export namespace Prisma {
     actualPoint?: number
     estimatePoint?: number
     timeTrackedMs?: number
+    url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17769,6 +17808,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
@@ -17786,6 +17826,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17802,6 +17843,7 @@ export namespace Prisma {
     actualPoint?: FloatFieldUpdateOperationsInput | number
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

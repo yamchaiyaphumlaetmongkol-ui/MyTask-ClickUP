@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type Step = 1 | 2 | 3;
 
 export function TeamSetupScreen() {
   const utils = api.useUtils();
+  const { showAlert } = useAlert();
 
   const [step, setStep] = useState<Step>(1);
   const [teamName, setTeamName] = useState("");
@@ -39,9 +40,9 @@ export function TeamSetupScreen() {
       setStep(2);
       setTeamName("");
       setOwnerName("");
-      window.alert(`สร้างทีม "${team.teamName}" สำเร็จ`);
+      showAlert(`สร้างทีม "${team.teamName}" สำเร็จ`, "success");
     },
-    onError: (err) => window.alert(`สร้างทีมไม่สำเร็จ: ${err.message}`),
+    onError: (err) => showAlert(`สร้างทีมไม่สำเร็จ: ${err.message}`, "error"),
   });
 
   const assignUsers = api.teamManagement.assignUsersToTeam.useMutation({
@@ -52,10 +53,10 @@ export function TeamSetupScreen() {
       ]);
       const activeTeamName =
         teamsQuery.data?.find((t) => t.id === selectedTeamId)?.teamName ?? "ทีมที่เลือก";
-      window.alert(`เพิ่ม user เข้า ${activeTeamName} สำเร็จ ${result.assigned} คน`);
+      showAlert(`เพิ่ม user เข้า ${activeTeamName} สำเร็จ ${result.assigned} คน`, "success");
       setSelectedAddUserIds(new Set());
     },
-    onError: (err) => window.alert(`เพิ่ม user เข้าทีมไม่สำเร็จ: ${err.message}`),
+    onError: (err) => showAlert(`เพิ่ม user เข้าทีมไม่สำเร็จ: ${err.message}`, "error"),
   });
   const removeUsers = api.teamManagement.removeUsersFromTeam.useMutation({
     onSuccess: async (result) => {
@@ -65,10 +66,10 @@ export function TeamSetupScreen() {
       ]);
       const activeTeamName =
         teamsQuery.data?.find((t) => t.id === selectedTeamId)?.teamName ?? "ทีมที่เลือก";
-      window.alert(`เอา user ออกจาก ${activeTeamName} สำเร็จ ${result.removed} คน`);
+      showAlert(`เอา user ออกจาก ${activeTeamName} สำเร็จ ${result.removed} คน`, "success");
       setSelectedRemoveUserIds(new Set());
     },
-    onError: (err) => window.alert(`เอา user ออกจากทีมไม่สำเร็จ: ${err.message}`),
+    onError: (err) => showAlert(`เอา user ออกจากทีมไม่สำเร็จ: ${err.message}`, "error"),
   });
 
   const users = usersQuery.data ?? [];
@@ -293,7 +294,7 @@ export function TeamSetupScreen() {
 
   const onSubmitCreateTeam = () => {
     if (!teamName.trim()) {
-      window.alert("กรอกชื่อทีมก่อน");
+      showAlert("กรอกชื่อทีมก่อน", "warning");
       return;
     }
     createTeam.mutate({
@@ -304,11 +305,11 @@ export function TeamSetupScreen() {
 
   const onSubmitAssignUsers = () => {
     if (!selectedTeamId) {
-      window.alert("เลือกทีมก่อน");
+      showAlert("เลือกทีมก่อน", "warning");
       return;
     }
     if (selectedAddUserIds.size === 0) {
-      window.alert("เลือก user อย่างน้อย 1 คน");
+      showAlert("เลือก user อย่างน้อย 1 คน", "warning");
       return;
     }
     assignUsers.mutate({
@@ -319,11 +320,11 @@ export function TeamSetupScreen() {
 
   const onSubmitRemoveUsers = () => {
     if (!selectedTeamId) {
-      window.alert("เลือกทีมก่อน");
+      showAlert("เลือกทีมก่อน", "warning");
       return;
     }
     if (selectedRemoveUserIds.size === 0) {
-      window.alert("เลือก user อย่างน้อย 1 คน");
+      showAlert("เลือก user อย่างน้อย 1 คน", "warning");
       return;
     }
     removeUsers.mutate({
@@ -334,6 +335,7 @@ export function TeamSetupScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
+      <LoadingOverlay isLoading={createTeam.isPending || assignUsers.isPending || removeUsers.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Team Setup</h1>
         <p className="text-sm text-slate-600">
@@ -386,21 +388,19 @@ export function TeamSetupScreen() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-base font-semibold text-slate-900">Add Users To Team</h2>
             <div className="flex items-center gap-2">
-              <label className="text-sm text-slate-600">Team</label>
-              <select
-                value={selectedTeamId ?? ""}
-                onChange={(e) =>
-                  setSelectedTeamId(e.target.value ? Number(e.target.value) : null)
-                }
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              >
-                <option value="">-- Select Team --</option>
-                {teams.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.teamName} ({team._count.users} users)
-                  </option>
-                ))}
-              </select>
+              <SearchableDropdown
+                label="Team"
+                items={[
+                  { id: "", label: " Select Team " },
+                  ...teams.map((team) => ({
+                    id: String(team.id),
+                    label: `${team.teamName} (${team._count.users} users)`,
+                  })),
+                ]}
+                valueId={selectedTeamId ? String(selectedTeamId) : ""}
+                onChange={(val) => setSelectedTeamId(val ? Number(val) : null)}
+                minWidthClassName="min-w-[15rem]"
+              />
             </div>
           </div>
 
@@ -449,21 +449,19 @@ export function TeamSetupScreen() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-base font-semibold text-slate-900">Remove Users From Team</h2>
             <div className="flex items-center gap-2">
-              <label className="text-sm text-slate-600">Team</label>
-              <select
-                value={selectedTeamId ?? ""}
-                onChange={(e) =>
-                  setSelectedTeamId(e.target.value ? Number(e.target.value) : null)
-                }
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              >
-                <option value="">-- Select Team --</option>
-                {teams.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.teamName} ({team._count.users} users)
-                  </option>
-                ))}
-              </select>
+              <SearchableDropdown
+                label="Team"
+                items={[
+                  { id: "", label: " Select Team " },
+                  ...teams.map((team) => ({
+                    id: String(team.id),
+                    label: `${team.teamName} (${team._count.users} users)`,
+                  })),
+                ]}
+                valueId={selectedTeamId ? String(selectedTeamId) : ""}
+                onChange={(val) => setSelectedTeamId(val ? Number(val) : null)}
+                minWidthClassName="min-w-[15rem]"
+              />
             </div>
           </div>
 
@@ -536,8 +534,8 @@ function StepButton({
       type="button"
       onClick={onClick}
       className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${active
-          ? "border-sky-700 bg-sky-700 text-white"
-          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+        ? "border-sky-700 bg-sky-700 text-white"
+        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
         }`}
     >
       {label}

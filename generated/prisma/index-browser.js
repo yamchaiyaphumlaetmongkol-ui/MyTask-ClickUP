@@ -164,6 +164,7 @@ exports.Prisma.MstTaskScalarFieldEnum = {
   actualPoint: 'actualPoint',
   estimatePoint: 'estimatePoint',
   timeTrackedMs: 'timeTrackedMs',
+  url: 'url',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
