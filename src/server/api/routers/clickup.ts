@@ -41,38 +41,38 @@ type ClickupTaskOverviewRow = {
 
 export type ClickupPersonTaskOverviewPayload =
   | {
-      kind: "ok";
-      filters: {
-        assigneeId: string;
-        spaceId: string;
-        month: number | "all";
-        year: number | "all";
-      };
-      summary: {
-        totalEstimatePoint: number;
-        totalActualPoint: number;
-        taskCount: number;
-      };
-      tasks: ClickupTaskOverviewRow[];
-    }
+    kind: "ok";
+    filters: {
+      assigneeId: string;
+      spaceId: string;
+      month: number | "all";
+      year: number | "all";
+    };
+    summary: {
+      totalEstimatePoint: number;
+      totalActualPoint: number;
+      taskCount: number;
+    };
+    tasks: ClickupTaskOverviewRow[];
+  }
   | { kind: "skipped"; message: string }
   | { kind: "error"; status: number; body: string };
 
 export type ClickupSyncToDbPayload =
   | {
-      kind: "ok";
-      teamName: string;
-      synced: {
-        users: number;
-        spaces: number;
-        tasks: number;
-        logs: number;
-      };
-      filters: {
-        month: number | "all";
-        year: number | "all";
-      };
-    }
+    kind: "ok";
+    teamName: string;
+    synced: {
+      users: number;
+      spaces: number;
+      tasks: number;
+      logs: number;
+    };
+    filters: {
+      dateFrom: string;
+      dateTo: string;
+    };
+  }
   | { kind: "skipped"; message: string }
   | { kind: "error"; status: number; body: string };
 
@@ -240,7 +240,7 @@ function extractEstimatePoint(task: Record<string, unknown>): number {
     const f = item as Record<string, unknown>;
     const name =
       typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
-    if (name === "sprint points") {
+    if (name === "sprint points" || name === "estimate mds") {
       return toNum(f.value);
     }
   }
@@ -328,17 +328,17 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
       spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : "-";
     const assignees = Array.isArray(task.assignees)
       ? task.assignees
-          .map((a) => {
-            if (!a || typeof a !== "object") return "";
-            const x = a as Record<string, unknown>;
-            return typeof x.username === "string"
-              ? x.username
-              : typeof x.email === "string"
-                ? x.email
-                : "";
-          })
-          .filter(Boolean)
-          .join(", ")
+        .map((a) => {
+          if (!a || typeof a !== "object") return "";
+          const x = a as Record<string, unknown>;
+          return typeof x.username === "string"
+            ? x.username
+            : typeof x.email === "string"
+              ? x.email
+              : "";
+        })
+        .filter(Boolean)
+        .join(", ")
       : "-";
     out.push({
       id,
@@ -664,8 +664,10 @@ export const clickupRouter = createTRPCRouter({
   syncToDb: publicProcedure
     .input(
       z.object({
-        month: z.union([z.literal("all"), z.number().int().min(1).max(12)]).default("all"),
-        year: z.union([z.literal("all"), z.number().int().min(2000).max(2100)]).default("all"),
+        dateFrom: z.string().default(""),
+        dateTo: z.string().default(""),
+        userId: z.string().default("all"),
+        spaceId: z.string().default("all"),
         maxPagesPerUser: z.number().int().min(1).max(50).default(10),
       }),
     )
@@ -694,8 +696,8 @@ export const clickupRouter = createTRPCRouter({
       const scopedUserIds = new Set(scopedUsers.map((u) => u.id));
       const effectiveMembers =
         scopedUserIds.size > 0
-          ? members.filter((m) => scopedUserIds.has(m.id))
-          : members;
+          ? members.filter((m) => scopedUserIds.has(m.id) && (input.userId === "all" || m.id === input.userId))
+          : members.filter((m) => input.userId === "all" || m.id === input.userId);
 
       const scopedSpaces = await ctx.db.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
@@ -704,8 +706,8 @@ export const clickupRouter = createTRPCRouter({
       const scopedSpaceIds = new Set(scopedSpaces.map((s) => s.id));
       const effectiveSpaces =
         scopedSpaceIds.size > 0
-          ? spaces.filter((s) => scopedSpaceIds.has(s.id))
-          : spaces;
+          ? spaces.filter((s) => scopedSpaceIds.has(s.id) && (input.spaceId === "all" || s.id === input.spaceId))
+          : spaces.filter((s) => input.spaceId === "all" || s.id === input.spaceId);
 
       // upsert users
       for (const u of effectiveMembers) {
@@ -750,15 +752,40 @@ export const clickupRouter = createTRPCRouter({
       // time filter
       let dueDateStart: number | undefined;
       let dueDateEnd: number | undefined;
-      if (input.year !== "all") {
-        if (input.month === "all") {
-          dueDateStart = Date.UTC(input.year, 0, 1, 0, 0, 0, 0);
-          dueDateEnd = Date.UTC(input.year + 1, 0, 1, 0, 0, 0, 0) - 1;
-        } else {
-          dueDateStart = Date.UTC(input.year, input.month - 1, 1, 0, 0, 0, 0);
-          dueDateEnd = Date.UTC(input.year, input.month, 1, 0, 0, 0, 0) - 1;
+      if (input.dateFrom && input.dateFrom.trim() !== "") {
+        const d = new Date(input.dateFrom);
+        if (!isNaN(d.getTime())) {
+          dueDateStart = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
         }
       }
+      if (input.dateTo && input.dateTo.trim() !== "") {
+        const d = new Date(input.dateTo);
+        if (!isNaN(d.getTime())) {
+          dueDateEnd = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        }
+      }
+
+      // Clear existing tasks within the requested range before syncing
+      const deleteWhere: any = {};
+      if (input.userId !== "all") {
+        deleteWhere.assigneeId = input.userId;
+      } else if (effectiveMembers.length > 0) {
+        deleteWhere.assigneeId = { in: effectiveMembers.map((m) => m.id) };
+      }
+
+      if (input.spaceId !== "all") {
+        deleteWhere.spaceId = input.spaceId;
+      } else if (effectiveSpaces.length > 0) {
+        deleteWhere.spaceId = { in: effectiveSpaces.map((s) => s.id) };
+      }
+
+      if (dueDateStart !== undefined || dueDateEnd !== undefined) {
+        deleteWhere.dueDate = {};
+        if (dueDateStart !== undefined) deleteWhere.dueDate.gte = new Date(dueDateStart);
+        if (dueDateEnd !== undefined) deleteWhere.dueDate.lte = new Date(dueDateEnd);
+      }
+      
+      await ctx.db.mstTask.deleteMany({ where: deleteWhere });
 
       let taskUpserts = 0;
       let logRows = 0;
@@ -769,8 +796,8 @@ export const clickupRouter = createTRPCRouter({
         for (let page = 0; page < input.maxPagesPerUser; page += 1) {
           const r = await fetchClickupTeamTasksJson({
             assigneeId: u.id,
-            // ดึงทุก space แล้ว map เอาทีหลัง
-            spaceId: undefined,
+            // ดึง space ตามที่ระบุ (ถ้า all ก็ปล่อย undefined)
+            spaceId: input.spaceId === "all" ? undefined : input.spaceId,
             dueDateStart,
             dueDateEnd,
             page,
@@ -878,10 +905,10 @@ export const clickupRouter = createTRPCRouter({
           data: {
             userId: u.id,
             userName: u.name,
-            month: input.month === "all" ? null : input.month,
-            year: input.year === "all" ? null : input.year,
+            month: null, // deprecated
+            year: null, // deprecated
             recordCount: unique.size,
-            note: "syncToDb",
+            note: `syncToDb (from ${input.dateFrom || 'all'} to ${input.dateTo || 'all'})`,
           },
         });
         logRows += 1;
@@ -890,7 +917,7 @@ export const clickupRouter = createTRPCRouter({
       return {
         kind: "ok",
         teamName,
-        filters: { month: input.month, year: input.year },
+        filters: { dateFrom: input.dateFrom, dateTo: input.dateTo },
         synced: {
           users: effectiveMembers.length,
           spaces: effectiveSpaces.length,

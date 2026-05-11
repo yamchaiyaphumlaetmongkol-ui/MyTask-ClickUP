@@ -8,15 +8,18 @@ import { api } from "~/utils/api";
 import { TeamPointsDataTable } from "./TeamPointsDataTable";
 import { formatDecimal } from "./format";
 
+import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
+
 type ReportPayload = RouterOutputs["teamPoints"]["getReport"];
 
 export function TeamPointsScreen() {
   const [team, setTeam] = useState("all");
   const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState<number | "all">("all");
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.teamPoints.getReport.useQuery(
-      { team, year },
+      { team, year, month },
       { staleTime: 30_000 },
     );
 
@@ -52,34 +55,22 @@ export function TeamPointsScreen() {
       </header>
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-slate-500">
-          Team
-          <select
-            value={team}
-            onChange={(e) => setTeam(e.target.value)}
-            className="min-w-[8rem] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-          >
-            {teamOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-slate-500">
-          Year
-          <select
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="min-w-[6rem] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-          >
-            {[2025, 2026, 2027].map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SearchableDropdown
+          label="Team"
+          items={teamOptions.map((o) => ({ id: o.value, label: o.label }))}
+          valueId={team}
+          onChange={setTeam}
+          minWidthClassName="min-w-[10rem]"
+        />
+        <MonthDropdown
+          value={String(month)}
+          onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+          format="name_number"
+        />
+        <YearDropdown
+          value={String(year)}
+          onChange={(y) => setYear(Number(y))}
+        />
         <div className="ml-auto flex flex-wrap gap-2">
           {/* <button
             type="button"
@@ -160,27 +151,48 @@ function buildCsvLines(data: ReportPayload): string[] {
     const t = String(s);
     if (/[",\n]/.test(t)) return `"${t.replace(/"/g, '""')}"`;
     return t;
-  };
-  const lines: string[] = [header.join(",")];
+  const teamLabel = data.teamOptions.find((o) => o.value === data.filters.team)?.label ?? data.filters.team;
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mStr = data.filters.month === "all" ? "All" : monthNames[Number(data.filters.month) - 1];
+  const yStr = String(data.filters.year).slice(-2);
+  const monthYearStr = data.filters.month === "all" ? "All - All" : `${mStr}-${yStr}`;
+  const teamStr = `Team : ${teamLabel}`;
+
+  const lines: string[] = [
+    `"Month/Year : ${monthYearStr}"`,
+    `"${teamStr}"`,
+    "",
+    header.join(","),
+  ];
+  
+  let rowIndex = 5;
   for (const row of data.members) {
+    const r = rowIndex;
     lines.push(
       [
-        row.name,
+        esc(row.name),
         ...row.periods.map((v) => esc(v)),
-        formatDecimal(row.total, 0),
-        formatDecimal(row.avg1To6),
-        formatDecimal(row.avg7To12),
+        `=SUM(B${r}:M${r})`,
+        `=AVERAGE(B${r}:G${r})`,
+        `=AVERAGE(H${r}:M${r})`,
       ].join(","),
     );
+    rowIndex++;
   }
+
+  const lastRow = rowIndex > 2 ? rowIndex - 1 : 2;
+  const periodCols = ["B","C","D","E","F","G","H","I","J","K","L","M"];
+  const sumCols = periodCols.map(c => `=SUM(${c}2:${c}${lastRow})`);
+
   lines.push(
     [
       "Total",
-      ...data.footer.periodSums.map((v) => esc(v)),
-      formatDecimal(data.footer.total),
-      formatDecimal(data.footer.avg1To6),
-      formatDecimal(data.footer.avg7To12),
+      ...sumCols,
+      `=SUM(N2:N${lastRow})`,
+      `=AVERAGE(O2:O${lastRow})`,
+      `=AVERAGE(P2:P${lastRow})`,
     ].join(","),
   );
+  
   return lines;
 }

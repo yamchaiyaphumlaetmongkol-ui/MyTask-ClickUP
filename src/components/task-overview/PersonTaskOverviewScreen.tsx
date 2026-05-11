@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { api } from "~/utils/api";
-import { SearchableDropdown } from "~/components/ui/SearchableDropdown";
+import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
 
 export function PersonTaskOverviewScreen() {
   const [assigneeId, setAssigneeId] = useState("");
@@ -49,57 +49,25 @@ export function PersonTaskOverviewScreen() {
           onChange={setAssigneeId}
         />
 
-        <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-slate-500">
-          Month
-          <select
-            value={month}
-            onChange={(e) =>
-              setMonth(e.target.value === "all" ? "all" : Number(e.target.value))
-            }
-            className="min-w-[7rem] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-          >
-            <option value="all">All</option>
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </label>
+        <MonthDropdown
+          value={String(month)}
+          onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+          format="name_number"
+        />
 
-        <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-slate-500">
-          Year
-          <select
-            value={year}
-            onChange={(e) =>
-              setYear(e.target.value === "all" ? "all" : Number(e.target.value))
-            }
-            className="min-w-[7rem] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-          >
-            <option value="all">All</option>
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
+        <YearDropdown
+          value={String(year)}
+          onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
+          includeAll={true}
+        />
 
-        <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-slate-500">
-          Space (Project)
-          <select
-            value={spaceId}
-            onChange={(e) => setSpaceId(e.target.value)}
-            className="min-w-[13rem] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-          >
-            <option value="all">All</option>
-            {spaces.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SearchableDropdown
+          label="Space (Project)"
+          items={[{ id: "all", label: "All" }, ...spaces.map((s) => ({ id: s.id, label: s.name }))]}
+          valueId={spaceId}
+          onChange={setSpaceId}
+          minWidthClassName="min-w-[13rem]"
+        />
       </div>
 
       {overviewQ.isLoading && (

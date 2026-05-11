@@ -10,8 +10,8 @@ export type NavbarLink = {
 
 const defaultLinks: NavbarLink[] = [
   { label: "Overview", href: "/" },
-  { label: "Team setup", href: "/team-setup" },
   { label: "Team points", href: "/team-points" },
+  { label: "Team setup", href: "/team-setup" },
   { label: "User scope", href: "/clickup-scope" },
   { label: "Space scope", href: "/clickup-spaces" },
   { label: "Data viewer", href: "/data-viewer" },
