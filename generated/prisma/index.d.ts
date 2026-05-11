@@ -14,6 +14,31 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 
 
 /**
+ * Model MstTeam
+ * 
+ */
+export type MstTeam = $Result.DefaultSelection<Prisma.$MstTeamPayload>
+/**
+ * Model MstUser
+ * 
+ */
+export type MstUser = $Result.DefaultSelection<Prisma.$MstUserPayload>
+/**
+ * Model MstSpace
+ * 
+ */
+export type MstSpace = $Result.DefaultSelection<Prisma.$MstSpacePayload>
+/**
+ * Model MstTask
+ * 
+ */
+export type MstTask = $Result.DefaultSelection<Prisma.$MstTaskPayload>
+/**
+ * Model MstInt
+ * 
+ */
+export type MstInt = $Result.DefaultSelection<Prisma.$MstIntPayload>
+/**
  * Model Post
  * 
  */
@@ -46,8 +71,8 @@ export type VerificationToken = $Result.DefaultSelection<Prisma.$VerificationTok
  * @example
  * ```
  * const prisma = new PrismaClient()
- * // Fetch zero or more Posts
- * const posts = await prisma.post.findMany()
+ * // Fetch zero or more MstTeams
+ * const mstTeams = await prisma.mstTeam.findMany()
  * ```
  *
  *
@@ -67,8 +92,8 @@ export class PrismaClient<
    * @example
    * ```
    * const prisma = new PrismaClient()
-   * // Fetch zero or more Posts
-   * const posts = await prisma.post.findMany()
+   * // Fetch zero or more MstTeams
+   * const mstTeams = await prisma.mstTeam.findMany()
    * ```
    *
    *
@@ -158,6 +183,56 @@ export class PrismaClient<
   }>>
 
       /**
+   * `prisma.mstTeam`: Exposes CRUD operations for the **MstTeam** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstTeams
+    * const mstTeams = await prisma.mstTeam.findMany()
+    * ```
+    */
+  get mstTeam(): Prisma.MstTeamDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mstUser`: Exposes CRUD operations for the **MstUser** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstUsers
+    * const mstUsers = await prisma.mstUser.findMany()
+    * ```
+    */
+  get mstUser(): Prisma.MstUserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mstSpace`: Exposes CRUD operations for the **MstSpace** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstSpaces
+    * const mstSpaces = await prisma.mstSpace.findMany()
+    * ```
+    */
+  get mstSpace(): Prisma.MstSpaceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mstTask`: Exposes CRUD operations for the **MstTask** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstTasks
+    * const mstTasks = await prisma.mstTask.findMany()
+    * ```
+    */
+  get mstTask(): Prisma.MstTaskDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mstInt`: Exposes CRUD operations for the **MstInt** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstInts
+    * const mstInts = await prisma.mstInt.findMany()
+    * ```
+    */
+  get mstInt(): Prisma.MstIntDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.post`: Exposes CRUD operations for the **Post** model.
     * Example usage:
     * ```ts
@@ -647,6 +722,11 @@ export namespace Prisma {
 
 
   export const ModelName: {
+    MstTeam: 'MstTeam',
+    MstUser: 'MstUser',
+    MstSpace: 'MstSpace',
+    MstTask: 'MstTask',
+    MstInt: 'MstInt',
     Post: 'Post',
     Account: 'Account',
     Session: 'Session',
@@ -670,10 +750,380 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "post" | "account" | "session" | "user" | "verificationToken"
+      modelProps: "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt" | "post" | "account" | "session" | "user" | "verificationToken"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
+      MstTeam: {
+        payload: Prisma.$MstTeamPayload<ExtArgs>
+        fields: Prisma.MstTeamFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstTeamFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstTeamFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          findFirst: {
+            args: Prisma.MstTeamFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstTeamFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          findMany: {
+            args: Prisma.MstTeamFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>[]
+          }
+          create: {
+            args: Prisma.MstTeamCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          createMany: {
+            args: Prisma.MstTeamCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstTeamCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>[]
+          }
+          delete: {
+            args: Prisma.MstTeamDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          update: {
+            args: Prisma.MstTeamUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          deleteMany: {
+            args: Prisma.MstTeamDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstTeamUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstTeamUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>[]
+          }
+          upsert: {
+            args: Prisma.MstTeamUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTeamPayload>
+          }
+          aggregate: {
+            args: Prisma.MstTeamAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstTeam>
+          }
+          groupBy: {
+            args: Prisma.MstTeamGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstTeamGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstTeamCountArgs<ExtArgs>
+            result: $Utils.Optional<MstTeamCountAggregateOutputType> | number
+          }
+        }
+      }
+      MstUser: {
+        payload: Prisma.$MstUserPayload<ExtArgs>
+        fields: Prisma.MstUserFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstUserFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstUserFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          findFirst: {
+            args: Prisma.MstUserFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstUserFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          findMany: {
+            args: Prisma.MstUserFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>[]
+          }
+          create: {
+            args: Prisma.MstUserCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          createMany: {
+            args: Prisma.MstUserCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstUserCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>[]
+          }
+          delete: {
+            args: Prisma.MstUserDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          update: {
+            args: Prisma.MstUserUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          deleteMany: {
+            args: Prisma.MstUserDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstUserUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstUserUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>[]
+          }
+          upsert: {
+            args: Prisma.MstUserUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstUserPayload>
+          }
+          aggregate: {
+            args: Prisma.MstUserAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstUser>
+          }
+          groupBy: {
+            args: Prisma.MstUserGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstUserGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstUserCountArgs<ExtArgs>
+            result: $Utils.Optional<MstUserCountAggregateOutputType> | number
+          }
+        }
+      }
+      MstSpace: {
+        payload: Prisma.$MstSpacePayload<ExtArgs>
+        fields: Prisma.MstSpaceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstSpaceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstSpaceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          findFirst: {
+            args: Prisma.MstSpaceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstSpaceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          findMany: {
+            args: Prisma.MstSpaceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>[]
+          }
+          create: {
+            args: Prisma.MstSpaceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          createMany: {
+            args: Prisma.MstSpaceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstSpaceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>[]
+          }
+          delete: {
+            args: Prisma.MstSpaceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          update: {
+            args: Prisma.MstSpaceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          deleteMany: {
+            args: Prisma.MstSpaceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstSpaceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstSpaceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>[]
+          }
+          upsert: {
+            args: Prisma.MstSpaceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstSpacePayload>
+          }
+          aggregate: {
+            args: Prisma.MstSpaceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstSpace>
+          }
+          groupBy: {
+            args: Prisma.MstSpaceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstSpaceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstSpaceCountArgs<ExtArgs>
+            result: $Utils.Optional<MstSpaceCountAggregateOutputType> | number
+          }
+        }
+      }
+      MstTask: {
+        payload: Prisma.$MstTaskPayload<ExtArgs>
+        fields: Prisma.MstTaskFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstTaskFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstTaskFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          findFirst: {
+            args: Prisma.MstTaskFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstTaskFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          findMany: {
+            args: Prisma.MstTaskFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>[]
+          }
+          create: {
+            args: Prisma.MstTaskCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          createMany: {
+            args: Prisma.MstTaskCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstTaskCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>[]
+          }
+          delete: {
+            args: Prisma.MstTaskDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          update: {
+            args: Prisma.MstTaskUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          deleteMany: {
+            args: Prisma.MstTaskDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstTaskUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstTaskUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>[]
+          }
+          upsert: {
+            args: Prisma.MstTaskUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskPayload>
+          }
+          aggregate: {
+            args: Prisma.MstTaskAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstTask>
+          }
+          groupBy: {
+            args: Prisma.MstTaskGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstTaskGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstTaskCountArgs<ExtArgs>
+            result: $Utils.Optional<MstTaskCountAggregateOutputType> | number
+          }
+        }
+      }
+      MstInt: {
+        payload: Prisma.$MstIntPayload<ExtArgs>
+        fields: Prisma.MstIntFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstIntFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstIntFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          findFirst: {
+            args: Prisma.MstIntFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstIntFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          findMany: {
+            args: Prisma.MstIntFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>[]
+          }
+          create: {
+            args: Prisma.MstIntCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          createMany: {
+            args: Prisma.MstIntCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstIntCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>[]
+          }
+          delete: {
+            args: Prisma.MstIntDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          update: {
+            args: Prisma.MstIntUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          deleteMany: {
+            args: Prisma.MstIntDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstIntUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstIntUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>[]
+          }
+          upsert: {
+            args: Prisma.MstIntUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstIntPayload>
+          }
+          aggregate: {
+            args: Prisma.MstIntAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstInt>
+          }
+          groupBy: {
+            args: Prisma.MstIntGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstIntGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstIntCountArgs<ExtArgs>
+            result: $Utils.Optional<MstIntCountAggregateOutputType> | number
+          }
+        }
+      }
       Post: {
         payload: Prisma.$PostPayload<ExtArgs>
         fields: Prisma.PostFieldRefs
@@ -1140,6 +1590,11 @@ export namespace Prisma {
     omit?: Prisma.GlobalOmitConfig
   }
   export type GlobalOmitConfig = {
+    mstTeam?: MstTeamOmit
+    mstUser?: MstUserOmit
+    mstSpace?: MstSpaceOmit
+    mstTask?: MstTaskOmit
+    mstInt?: MstIntOmit
     post?: PostOmit
     account?: AccountOmit
     session?: SessionOmit
@@ -1221,6 +1676,126 @@ export namespace Prisma {
 
 
   /**
+   * Count Type MstTeamCountOutputType
+   */
+
+  export type MstTeamCountOutputType = {
+    users: number
+    spaces: number
+  }
+
+  export type MstTeamCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    users?: boolean | MstTeamCountOutputTypeCountUsersArgs
+    spaces?: boolean | MstTeamCountOutputTypeCountSpacesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MstTeamCountOutputType without action
+   */
+  export type MstTeamCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeamCountOutputType
+     */
+    select?: MstTeamCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MstTeamCountOutputType without action
+   */
+  export type MstTeamCountOutputTypeCountUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstUserWhereInput
+  }
+
+  /**
+   * MstTeamCountOutputType without action
+   */
+  export type MstTeamCountOutputTypeCountSpacesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstSpaceWhereInput
+  }
+
+
+  /**
+   * Count Type MstUserCountOutputType
+   */
+
+  export type MstUserCountOutputType = {
+    tasks: number
+    ints: number
+  }
+
+  export type MstUserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tasks?: boolean | MstUserCountOutputTypeCountTasksArgs
+    ints?: boolean | MstUserCountOutputTypeCountIntsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MstUserCountOutputType without action
+   */
+  export type MstUserCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUserCountOutputType
+     */
+    select?: MstUserCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MstUserCountOutputType without action
+   */
+  export type MstUserCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTaskWhereInput
+  }
+
+  /**
+   * MstUserCountOutputType without action
+   */
+  export type MstUserCountOutputTypeCountIntsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstIntWhereInput
+  }
+
+
+  /**
+   * Count Type MstSpaceCountOutputType
+   */
+
+  export type MstSpaceCountOutputType = {
+    tasks: number
+    ints: number
+  }
+
+  export type MstSpaceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    tasks?: boolean | MstSpaceCountOutputTypeCountTasksArgs
+    ints?: boolean | MstSpaceCountOutputTypeCountIntsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MstSpaceCountOutputType without action
+   */
+  export type MstSpaceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpaceCountOutputType
+     */
+    select?: MstSpaceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MstSpaceCountOutputType without action
+   */
+  export type MstSpaceCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTaskWhereInput
+  }
+
+  /**
+   * MstSpaceCountOutputType without action
+   */
+  export type MstSpaceCountOutputTypeCountIntsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstIntWhereInput
+  }
+
+
+  /**
    * Count Type UserCountOutputType
    */
 
@@ -1272,6 +1847,6045 @@ export namespace Prisma {
   /**
    * Models
    */
+
+  /**
+   * Model MstTeam
+   */
+
+  export type AggregateMstTeam = {
+    _count: MstTeamCountAggregateOutputType | null
+    _avg: MstTeamAvgAggregateOutputType | null
+    _sum: MstTeamSumAggregateOutputType | null
+    _min: MstTeamMinAggregateOutputType | null
+    _max: MstTeamMaxAggregateOutputType | null
+  }
+
+  export type MstTeamAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type MstTeamSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type MstTeamMinAggregateOutputType = {
+    id: number | null
+    teamName: string | null
+    ownerName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTeamMaxAggregateOutputType = {
+    id: number | null
+    teamName: string | null
+    ownerName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTeamCountAggregateOutputType = {
+    id: number
+    teamName: number
+    ownerName: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MstTeamAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type MstTeamSumAggregateInputType = {
+    id?: true
+  }
+
+  export type MstTeamMinAggregateInputType = {
+    id?: true
+    teamName?: true
+    ownerName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTeamMaxAggregateInputType = {
+    id?: true
+    teamName?: true
+    ownerName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTeamCountAggregateInputType = {
+    id?: true
+    teamName?: true
+    ownerName?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MstTeamAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTeam to aggregate.
+     */
+    where?: MstTeamWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTeams to fetch.
+     */
+    orderBy?: MstTeamOrderByWithRelationInput | MstTeamOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstTeamWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTeams from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTeams.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstTeams
+    **/
+    _count?: true | MstTeamCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MstTeamAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MstTeamSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstTeamMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstTeamMaxAggregateInputType
+  }
+
+  export type GetMstTeamAggregateType<T extends MstTeamAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstTeam]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstTeam[P]>
+      : GetScalarType<T[P], AggregateMstTeam[P]>
+  }
+
+
+
+
+  export type MstTeamGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTeamWhereInput
+    orderBy?: MstTeamOrderByWithAggregationInput | MstTeamOrderByWithAggregationInput[]
+    by: MstTeamScalarFieldEnum[] | MstTeamScalarFieldEnum
+    having?: MstTeamScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstTeamCountAggregateInputType | true
+    _avg?: MstTeamAvgAggregateInputType
+    _sum?: MstTeamSumAggregateInputType
+    _min?: MstTeamMinAggregateInputType
+    _max?: MstTeamMaxAggregateInputType
+  }
+
+  export type MstTeamGroupByOutputType = {
+    id: number
+    teamName: string
+    ownerName: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MstTeamCountAggregateOutputType | null
+    _avg: MstTeamAvgAggregateOutputType | null
+    _sum: MstTeamSumAggregateOutputType | null
+    _min: MstTeamMinAggregateOutputType | null
+    _max: MstTeamMaxAggregateOutputType | null
+  }
+
+  type GetMstTeamGroupByPayload<T extends MstTeamGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstTeamGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstTeamGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstTeamGroupByOutputType[P]>
+            : GetScalarType<T[P], MstTeamGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstTeamSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamName?: boolean
+    ownerName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    users?: boolean | MstTeam$usersArgs<ExtArgs>
+    spaces?: boolean | MstTeam$spacesArgs<ExtArgs>
+    _count?: boolean | MstTeamCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTeam"]>
+
+  export type MstTeamSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamName?: boolean
+    ownerName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["mstTeam"]>
+
+  export type MstTeamSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    teamName?: boolean
+    ownerName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["mstTeam"]>
+
+  export type MstTeamSelectScalar = {
+    id?: boolean
+    teamName?: boolean
+    ownerName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MstTeamOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamName" | "ownerName" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTeam"]>
+  export type MstTeamInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    users?: boolean | MstTeam$usersArgs<ExtArgs>
+    spaces?: boolean | MstTeam$spacesArgs<ExtArgs>
+    _count?: boolean | MstTeamCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type MstTeamIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type MstTeamIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $MstTeamPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstTeam"
+    objects: {
+      users: Prisma.$MstUserPayload<ExtArgs>[]
+      spaces: Prisma.$MstSpacePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      teamName: string
+      ownerName: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["mstTeam"]>
+    composites: {}
+  }
+
+  type MstTeamGetPayload<S extends boolean | null | undefined | MstTeamDefaultArgs> = $Result.GetResult<Prisma.$MstTeamPayload, S>
+
+  type MstTeamCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstTeamFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstTeamCountAggregateInputType | true
+    }
+
+  export interface MstTeamDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstTeam'], meta: { name: 'MstTeam' } }
+    /**
+     * Find zero or one MstTeam that matches the filter.
+     * @param {MstTeamFindUniqueArgs} args - Arguments to find a MstTeam
+     * @example
+     * // Get one MstTeam
+     * const mstTeam = await prisma.mstTeam.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstTeamFindUniqueArgs>(args: SelectSubset<T, MstTeamFindUniqueArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstTeam that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstTeamFindUniqueOrThrowArgs} args - Arguments to find a MstTeam
+     * @example
+     * // Get one MstTeam
+     * const mstTeam = await prisma.mstTeam.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstTeamFindUniqueOrThrowArgs>(args: SelectSubset<T, MstTeamFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTeam that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamFindFirstArgs} args - Arguments to find a MstTeam
+     * @example
+     * // Get one MstTeam
+     * const mstTeam = await prisma.mstTeam.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstTeamFindFirstArgs>(args?: SelectSubset<T, MstTeamFindFirstArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTeam that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamFindFirstOrThrowArgs} args - Arguments to find a MstTeam
+     * @example
+     * // Get one MstTeam
+     * const mstTeam = await prisma.mstTeam.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstTeamFindFirstOrThrowArgs>(args?: SelectSubset<T, MstTeamFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstTeams that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstTeams
+     * const mstTeams = await prisma.mstTeam.findMany()
+     * 
+     * // Get first 10 MstTeams
+     * const mstTeams = await prisma.mstTeam.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstTeamWithIdOnly = await prisma.mstTeam.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstTeamFindManyArgs>(args?: SelectSubset<T, MstTeamFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstTeam.
+     * @param {MstTeamCreateArgs} args - Arguments to create a MstTeam.
+     * @example
+     * // Create one MstTeam
+     * const MstTeam = await prisma.mstTeam.create({
+     *   data: {
+     *     // ... data to create a MstTeam
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstTeamCreateArgs>(args: SelectSubset<T, MstTeamCreateArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstTeams.
+     * @param {MstTeamCreateManyArgs} args - Arguments to create many MstTeams.
+     * @example
+     * // Create many MstTeams
+     * const mstTeam = await prisma.mstTeam.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstTeamCreateManyArgs>(args?: SelectSubset<T, MstTeamCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstTeams and returns the data saved in the database.
+     * @param {MstTeamCreateManyAndReturnArgs} args - Arguments to create many MstTeams.
+     * @example
+     * // Create many MstTeams
+     * const mstTeam = await prisma.mstTeam.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstTeams and only return the `id`
+     * const mstTeamWithIdOnly = await prisma.mstTeam.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstTeamCreateManyAndReturnArgs>(args?: SelectSubset<T, MstTeamCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstTeam.
+     * @param {MstTeamDeleteArgs} args - Arguments to delete one MstTeam.
+     * @example
+     * // Delete one MstTeam
+     * const MstTeam = await prisma.mstTeam.delete({
+     *   where: {
+     *     // ... filter to delete one MstTeam
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstTeamDeleteArgs>(args: SelectSubset<T, MstTeamDeleteArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstTeam.
+     * @param {MstTeamUpdateArgs} args - Arguments to update one MstTeam.
+     * @example
+     * // Update one MstTeam
+     * const mstTeam = await prisma.mstTeam.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstTeamUpdateArgs>(args: SelectSubset<T, MstTeamUpdateArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstTeams.
+     * @param {MstTeamDeleteManyArgs} args - Arguments to filter MstTeams to delete.
+     * @example
+     * // Delete a few MstTeams
+     * const { count } = await prisma.mstTeam.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstTeamDeleteManyArgs>(args?: SelectSubset<T, MstTeamDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTeams.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstTeams
+     * const mstTeam = await prisma.mstTeam.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstTeamUpdateManyArgs>(args: SelectSubset<T, MstTeamUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTeams and returns the data updated in the database.
+     * @param {MstTeamUpdateManyAndReturnArgs} args - Arguments to update many MstTeams.
+     * @example
+     * // Update many MstTeams
+     * const mstTeam = await prisma.mstTeam.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstTeams and only return the `id`
+     * const mstTeamWithIdOnly = await prisma.mstTeam.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstTeamUpdateManyAndReturnArgs>(args: SelectSubset<T, MstTeamUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstTeam.
+     * @param {MstTeamUpsertArgs} args - Arguments to update or create a MstTeam.
+     * @example
+     * // Update or create a MstTeam
+     * const mstTeam = await prisma.mstTeam.upsert({
+     *   create: {
+     *     // ... data to create a MstTeam
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstTeam we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstTeamUpsertArgs>(args: SelectSubset<T, MstTeamUpsertArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstTeams.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamCountArgs} args - Arguments to filter MstTeams to count.
+     * @example
+     * // Count the number of MstTeams
+     * const count = await prisma.mstTeam.count({
+     *   where: {
+     *     // ... the filter for the MstTeams we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstTeamCountArgs>(
+      args?: Subset<T, MstTeamCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstTeamCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstTeam.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstTeamAggregateArgs>(args: Subset<T, MstTeamAggregateArgs>): Prisma.PrismaPromise<GetMstTeamAggregateType<T>>
+
+    /**
+     * Group by MstTeam.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTeamGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstTeamGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstTeamGroupByArgs['orderBy'] }
+        : { orderBy?: MstTeamGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstTeamGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstTeamGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstTeam model
+   */
+  readonly fields: MstTeamFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstTeam.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstTeamClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    users<T extends MstTeam$usersArgs<ExtArgs> = {}>(args?: Subset<T, MstTeam$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    spaces<T extends MstTeam$spacesArgs<ExtArgs> = {}>(args?: Subset<T, MstTeam$spacesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstTeam model
+   */
+  interface MstTeamFieldRefs {
+    readonly id: FieldRef<"MstTeam", 'Int'>
+    readonly teamName: FieldRef<"MstTeam", 'String'>
+    readonly ownerName: FieldRef<"MstTeam", 'String'>
+    readonly createdAt: FieldRef<"MstTeam", 'DateTime'>
+    readonly updatedAt: FieldRef<"MstTeam", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstTeam findUnique
+   */
+  export type MstTeamFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTeam to fetch.
+     */
+    where: MstTeamWhereUniqueInput
+  }
+
+  /**
+   * MstTeam findUniqueOrThrow
+   */
+  export type MstTeamFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTeam to fetch.
+     */
+    where: MstTeamWhereUniqueInput
+  }
+
+  /**
+   * MstTeam findFirst
+   */
+  export type MstTeamFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTeam to fetch.
+     */
+    where?: MstTeamWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTeams to fetch.
+     */
+    orderBy?: MstTeamOrderByWithRelationInput | MstTeamOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTeams.
+     */
+    cursor?: MstTeamWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTeams from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTeams.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTeams.
+     */
+    distinct?: MstTeamScalarFieldEnum | MstTeamScalarFieldEnum[]
+  }
+
+  /**
+   * MstTeam findFirstOrThrow
+   */
+  export type MstTeamFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTeam to fetch.
+     */
+    where?: MstTeamWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTeams to fetch.
+     */
+    orderBy?: MstTeamOrderByWithRelationInput | MstTeamOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTeams.
+     */
+    cursor?: MstTeamWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTeams from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTeams.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTeams.
+     */
+    distinct?: MstTeamScalarFieldEnum | MstTeamScalarFieldEnum[]
+  }
+
+  /**
+   * MstTeam findMany
+   */
+  export type MstTeamFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTeams to fetch.
+     */
+    where?: MstTeamWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTeams to fetch.
+     */
+    orderBy?: MstTeamOrderByWithRelationInput | MstTeamOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstTeams.
+     */
+    cursor?: MstTeamWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTeams from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTeams.
+     */
+    skip?: number
+    distinct?: MstTeamScalarFieldEnum | MstTeamScalarFieldEnum[]
+  }
+
+  /**
+   * MstTeam create
+   */
+  export type MstTeamCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstTeam.
+     */
+    data: XOR<MstTeamCreateInput, MstTeamUncheckedCreateInput>
+  }
+
+  /**
+   * MstTeam createMany
+   */
+  export type MstTeamCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstTeams.
+     */
+    data: MstTeamCreateManyInput | MstTeamCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstTeam createManyAndReturn
+   */
+  export type MstTeamCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstTeams.
+     */
+    data: MstTeamCreateManyInput | MstTeamCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstTeam update
+   */
+  export type MstTeamUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstTeam.
+     */
+    data: XOR<MstTeamUpdateInput, MstTeamUncheckedUpdateInput>
+    /**
+     * Choose, which MstTeam to update.
+     */
+    where: MstTeamWhereUniqueInput
+  }
+
+  /**
+   * MstTeam updateMany
+   */
+  export type MstTeamUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstTeams.
+     */
+    data: XOR<MstTeamUpdateManyMutationInput, MstTeamUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTeams to update
+     */
+    where?: MstTeamWhereInput
+    /**
+     * Limit how many MstTeams to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTeam updateManyAndReturn
+   */
+  export type MstTeamUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * The data used to update MstTeams.
+     */
+    data: XOR<MstTeamUpdateManyMutationInput, MstTeamUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTeams to update
+     */
+    where?: MstTeamWhereInput
+    /**
+     * Limit how many MstTeams to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTeam upsert
+   */
+  export type MstTeamUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstTeam to update in case it exists.
+     */
+    where: MstTeamWhereUniqueInput
+    /**
+     * In case the MstTeam found by the `where` argument doesn't exist, create a new MstTeam with this data.
+     */
+    create: XOR<MstTeamCreateInput, MstTeamUncheckedCreateInput>
+    /**
+     * In case the MstTeam was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstTeamUpdateInput, MstTeamUncheckedUpdateInput>
+  }
+
+  /**
+   * MstTeam delete
+   */
+  export type MstTeamDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    /**
+     * Filter which MstTeam to delete.
+     */
+    where: MstTeamWhereUniqueInput
+  }
+
+  /**
+   * MstTeam deleteMany
+   */
+  export type MstTeamDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTeams to delete
+     */
+    where?: MstTeamWhereInput
+    /**
+     * Limit how many MstTeams to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTeam.users
+   */
+  export type MstTeam$usersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    where?: MstUserWhereInput
+    orderBy?: MstUserOrderByWithRelationInput | MstUserOrderByWithRelationInput[]
+    cursor?: MstUserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstUserScalarFieldEnum | MstUserScalarFieldEnum[]
+  }
+
+  /**
+   * MstTeam.spaces
+   */
+  export type MstTeam$spacesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    where?: MstSpaceWhereInput
+    orderBy?: MstSpaceOrderByWithRelationInput | MstSpaceOrderByWithRelationInput[]
+    cursor?: MstSpaceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstSpaceScalarFieldEnum | MstSpaceScalarFieldEnum[]
+  }
+
+  /**
+   * MstTeam without action
+   */
+  export type MstTeamDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model MstUser
+   */
+
+  export type AggregateMstUser = {
+    _count: MstUserCountAggregateOutputType | null
+    _avg: MstUserAvgAggregateOutputType | null
+    _sum: MstUserSumAggregateOutputType | null
+    _min: MstUserMinAggregateOutputType | null
+    _max: MstUserMaxAggregateOutputType | null
+  }
+
+  export type MstUserAvgAggregateOutputType = {
+    mstTeamId: number | null
+  }
+
+  export type MstUserSumAggregateOutputType = {
+    mstTeamId: number | null
+  }
+
+  export type MstUserMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    role: string | null
+    company: string | null
+    status: string | null
+    mstTeamId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstUserMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    role: string | null
+    company: string | null
+    status: string | null
+    mstTeamId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstUserCountAggregateOutputType = {
+    id: number
+    name: number
+    role: number
+    company: number
+    status: number
+    mstTeamId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MstUserAvgAggregateInputType = {
+    mstTeamId?: true
+  }
+
+  export type MstUserSumAggregateInputType = {
+    mstTeamId?: true
+  }
+
+  export type MstUserMinAggregateInputType = {
+    id?: true
+    name?: true
+    role?: true
+    company?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstUserMaxAggregateInputType = {
+    id?: true
+    name?: true
+    role?: true
+    company?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstUserCountAggregateInputType = {
+    id?: true
+    name?: true
+    role?: true
+    company?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MstUserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstUser to aggregate.
+     */
+    where?: MstUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstUsers to fetch.
+     */
+    orderBy?: MstUserOrderByWithRelationInput | MstUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstUsers
+    **/
+    _count?: true | MstUserCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MstUserAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MstUserSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstUserMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstUserMaxAggregateInputType
+  }
+
+  export type GetMstUserAggregateType<T extends MstUserAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstUser]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstUser[P]>
+      : GetScalarType<T[P], AggregateMstUser[P]>
+  }
+
+
+
+
+  export type MstUserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstUserWhereInput
+    orderBy?: MstUserOrderByWithAggregationInput | MstUserOrderByWithAggregationInput[]
+    by: MstUserScalarFieldEnum[] | MstUserScalarFieldEnum
+    having?: MstUserScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstUserCountAggregateInputType | true
+    _avg?: MstUserAvgAggregateInputType
+    _sum?: MstUserSumAggregateInputType
+    _min?: MstUserMinAggregateInputType
+    _max?: MstUserMaxAggregateInputType
+  }
+
+  export type MstUserGroupByOutputType = {
+    id: string
+    name: string
+    role: string | null
+    company: string | null
+    status: string
+    mstTeamId: number | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MstUserCountAggregateOutputType | null
+    _avg: MstUserAvgAggregateOutputType | null
+    _sum: MstUserSumAggregateOutputType | null
+    _min: MstUserMinAggregateOutputType | null
+    _max: MstUserMaxAggregateOutputType | null
+  }
+
+  type GetMstUserGroupByPayload<T extends MstUserGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstUserGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstUserGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstUserGroupByOutputType[P]>
+            : GetScalarType<T[P], MstUserGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstUserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    role?: boolean
+    company?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    tasks?: boolean | MstUser$tasksArgs<ExtArgs>
+    ints?: boolean | MstUser$intsArgs<ExtArgs>
+    _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstUser"]>
+
+  export type MstUserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    role?: boolean
+    company?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+  }, ExtArgs["result"]["mstUser"]>
+
+  export type MstUserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    role?: boolean
+    company?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+  }, ExtArgs["result"]["mstUser"]>
+
+  export type MstUserSelectScalar = {
+    id?: boolean
+    name?: boolean
+    role?: boolean
+    company?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
+  export type MstUserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    tasks?: boolean | MstUser$tasksArgs<ExtArgs>
+    ints?: boolean | MstUser$intsArgs<ExtArgs>
+    _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type MstUserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+  }
+  export type MstUserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+  }
+
+  export type $MstUserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstUser"
+    objects: {
+      mstTeam: Prisma.$MstTeamPayload<ExtArgs> | null
+      tasks: Prisma.$MstTaskPayload<ExtArgs>[]
+      ints: Prisma.$MstIntPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      role: string | null
+      company: string | null
+      status: string
+      mstTeamId: number | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["mstUser"]>
+    composites: {}
+  }
+
+  type MstUserGetPayload<S extends boolean | null | undefined | MstUserDefaultArgs> = $Result.GetResult<Prisma.$MstUserPayload, S>
+
+  type MstUserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstUserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstUserCountAggregateInputType | true
+    }
+
+  export interface MstUserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstUser'], meta: { name: 'MstUser' } }
+    /**
+     * Find zero or one MstUser that matches the filter.
+     * @param {MstUserFindUniqueArgs} args - Arguments to find a MstUser
+     * @example
+     * // Get one MstUser
+     * const mstUser = await prisma.mstUser.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstUserFindUniqueArgs>(args: SelectSubset<T, MstUserFindUniqueArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstUser that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstUserFindUniqueOrThrowArgs} args - Arguments to find a MstUser
+     * @example
+     * // Get one MstUser
+     * const mstUser = await prisma.mstUser.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstUserFindUniqueOrThrowArgs>(args: SelectSubset<T, MstUserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstUser that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserFindFirstArgs} args - Arguments to find a MstUser
+     * @example
+     * // Get one MstUser
+     * const mstUser = await prisma.mstUser.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstUserFindFirstArgs>(args?: SelectSubset<T, MstUserFindFirstArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstUser that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserFindFirstOrThrowArgs} args - Arguments to find a MstUser
+     * @example
+     * // Get one MstUser
+     * const mstUser = await prisma.mstUser.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstUserFindFirstOrThrowArgs>(args?: SelectSubset<T, MstUserFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstUsers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstUsers
+     * const mstUsers = await prisma.mstUser.findMany()
+     * 
+     * // Get first 10 MstUsers
+     * const mstUsers = await prisma.mstUser.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstUserWithIdOnly = await prisma.mstUser.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstUserFindManyArgs>(args?: SelectSubset<T, MstUserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstUser.
+     * @param {MstUserCreateArgs} args - Arguments to create a MstUser.
+     * @example
+     * // Create one MstUser
+     * const MstUser = await prisma.mstUser.create({
+     *   data: {
+     *     // ... data to create a MstUser
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstUserCreateArgs>(args: SelectSubset<T, MstUserCreateArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstUsers.
+     * @param {MstUserCreateManyArgs} args - Arguments to create many MstUsers.
+     * @example
+     * // Create many MstUsers
+     * const mstUser = await prisma.mstUser.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstUserCreateManyArgs>(args?: SelectSubset<T, MstUserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstUsers and returns the data saved in the database.
+     * @param {MstUserCreateManyAndReturnArgs} args - Arguments to create many MstUsers.
+     * @example
+     * // Create many MstUsers
+     * const mstUser = await prisma.mstUser.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstUsers and only return the `id`
+     * const mstUserWithIdOnly = await prisma.mstUser.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstUserCreateManyAndReturnArgs>(args?: SelectSubset<T, MstUserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstUser.
+     * @param {MstUserDeleteArgs} args - Arguments to delete one MstUser.
+     * @example
+     * // Delete one MstUser
+     * const MstUser = await prisma.mstUser.delete({
+     *   where: {
+     *     // ... filter to delete one MstUser
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstUserDeleteArgs>(args: SelectSubset<T, MstUserDeleteArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstUser.
+     * @param {MstUserUpdateArgs} args - Arguments to update one MstUser.
+     * @example
+     * // Update one MstUser
+     * const mstUser = await prisma.mstUser.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstUserUpdateArgs>(args: SelectSubset<T, MstUserUpdateArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstUsers.
+     * @param {MstUserDeleteManyArgs} args - Arguments to filter MstUsers to delete.
+     * @example
+     * // Delete a few MstUsers
+     * const { count } = await prisma.mstUser.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstUserDeleteManyArgs>(args?: SelectSubset<T, MstUserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstUsers
+     * const mstUser = await prisma.mstUser.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstUserUpdateManyArgs>(args: SelectSubset<T, MstUserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstUsers and returns the data updated in the database.
+     * @param {MstUserUpdateManyAndReturnArgs} args - Arguments to update many MstUsers.
+     * @example
+     * // Update many MstUsers
+     * const mstUser = await prisma.mstUser.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstUsers and only return the `id`
+     * const mstUserWithIdOnly = await prisma.mstUser.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstUserUpdateManyAndReturnArgs>(args: SelectSubset<T, MstUserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstUser.
+     * @param {MstUserUpsertArgs} args - Arguments to update or create a MstUser.
+     * @example
+     * // Update or create a MstUser
+     * const mstUser = await prisma.mstUser.upsert({
+     *   create: {
+     *     // ... data to create a MstUser
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstUser we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstUserUpsertArgs>(args: SelectSubset<T, MstUserUpsertArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserCountArgs} args - Arguments to filter MstUsers to count.
+     * @example
+     * // Count the number of MstUsers
+     * const count = await prisma.mstUser.count({
+     *   where: {
+     *     // ... the filter for the MstUsers we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstUserCountArgs>(
+      args?: Subset<T, MstUserCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstUserCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstUserAggregateArgs>(args: Subset<T, MstUserAggregateArgs>): Prisma.PrismaPromise<GetMstUserAggregateType<T>>
+
+    /**
+     * Group by MstUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstUserGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstUserGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstUserGroupByArgs['orderBy'] }
+        : { orderBy?: MstUserGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstUserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstUser model
+   */
+  readonly fields: MstUserFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstUser.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    mstTeam<T extends MstUser$mstTeamArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$mstTeamArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    tasks<T extends MstUser$tasksArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ints<T extends MstUser$intsArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$intsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstUser model
+   */
+  interface MstUserFieldRefs {
+    readonly id: FieldRef<"MstUser", 'String'>
+    readonly name: FieldRef<"MstUser", 'String'>
+    readonly role: FieldRef<"MstUser", 'String'>
+    readonly company: FieldRef<"MstUser", 'String'>
+    readonly status: FieldRef<"MstUser", 'String'>
+    readonly mstTeamId: FieldRef<"MstUser", 'Int'>
+    readonly createdAt: FieldRef<"MstUser", 'DateTime'>
+    readonly updatedAt: FieldRef<"MstUser", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstUser findUnique
+   */
+  export type MstUserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter, which MstUser to fetch.
+     */
+    where: MstUserWhereUniqueInput
+  }
+
+  /**
+   * MstUser findUniqueOrThrow
+   */
+  export type MstUserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter, which MstUser to fetch.
+     */
+    where: MstUserWhereUniqueInput
+  }
+
+  /**
+   * MstUser findFirst
+   */
+  export type MstUserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter, which MstUser to fetch.
+     */
+    where?: MstUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstUsers to fetch.
+     */
+    orderBy?: MstUserOrderByWithRelationInput | MstUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstUsers.
+     */
+    cursor?: MstUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstUsers.
+     */
+    distinct?: MstUserScalarFieldEnum | MstUserScalarFieldEnum[]
+  }
+
+  /**
+   * MstUser findFirstOrThrow
+   */
+  export type MstUserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter, which MstUser to fetch.
+     */
+    where?: MstUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstUsers to fetch.
+     */
+    orderBy?: MstUserOrderByWithRelationInput | MstUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstUsers.
+     */
+    cursor?: MstUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstUsers.
+     */
+    distinct?: MstUserScalarFieldEnum | MstUserScalarFieldEnum[]
+  }
+
+  /**
+   * MstUser findMany
+   */
+  export type MstUserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter, which MstUsers to fetch.
+     */
+    where?: MstUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstUsers to fetch.
+     */
+    orderBy?: MstUserOrderByWithRelationInput | MstUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstUsers.
+     */
+    cursor?: MstUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstUsers.
+     */
+    skip?: number
+    distinct?: MstUserScalarFieldEnum | MstUserScalarFieldEnum[]
+  }
+
+  /**
+   * MstUser create
+   */
+  export type MstUserCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstUser.
+     */
+    data: XOR<MstUserCreateInput, MstUserUncheckedCreateInput>
+  }
+
+  /**
+   * MstUser createMany
+   */
+  export type MstUserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstUsers.
+     */
+    data: MstUserCreateManyInput | MstUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstUser createManyAndReturn
+   */
+  export type MstUserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstUsers.
+     */
+    data: MstUserCreateManyInput | MstUserCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstUser update
+   */
+  export type MstUserUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstUser.
+     */
+    data: XOR<MstUserUpdateInput, MstUserUncheckedUpdateInput>
+    /**
+     * Choose, which MstUser to update.
+     */
+    where: MstUserWhereUniqueInput
+  }
+
+  /**
+   * MstUser updateMany
+   */
+  export type MstUserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstUsers.
+     */
+    data: XOR<MstUserUpdateManyMutationInput, MstUserUncheckedUpdateManyInput>
+    /**
+     * Filter which MstUsers to update
+     */
+    where?: MstUserWhereInput
+    /**
+     * Limit how many MstUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstUser updateManyAndReturn
+   */
+  export type MstUserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * The data used to update MstUsers.
+     */
+    data: XOR<MstUserUpdateManyMutationInput, MstUserUncheckedUpdateManyInput>
+    /**
+     * Filter which MstUsers to update
+     */
+    where?: MstUserWhereInput
+    /**
+     * Limit how many MstUsers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstUser upsert
+   */
+  export type MstUserUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstUser to update in case it exists.
+     */
+    where: MstUserWhereUniqueInput
+    /**
+     * In case the MstUser found by the `where` argument doesn't exist, create a new MstUser with this data.
+     */
+    create: XOR<MstUserCreateInput, MstUserUncheckedCreateInput>
+    /**
+     * In case the MstUser was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstUserUpdateInput, MstUserUncheckedUpdateInput>
+  }
+
+  /**
+   * MstUser delete
+   */
+  export type MstUserDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    /**
+     * Filter which MstUser to delete.
+     */
+    where: MstUserWhereUniqueInput
+  }
+
+  /**
+   * MstUser deleteMany
+   */
+  export type MstUserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstUsers to delete
+     */
+    where?: MstUserWhereInput
+    /**
+     * Limit how many MstUsers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstUser.mstTeam
+   */
+  export type MstUser$mstTeamArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    where?: MstTeamWhereInput
+  }
+
+  /**
+   * MstUser.tasks
+   */
+  export type MstUser$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    where?: MstTaskWhereInput
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    cursor?: MstTaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstTaskScalarFieldEnum | MstTaskScalarFieldEnum[]
+  }
+
+  /**
+   * MstUser.ints
+   */
+  export type MstUser$intsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    where?: MstIntWhereInput
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    cursor?: MstIntWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstIntScalarFieldEnum | MstIntScalarFieldEnum[]
+  }
+
+  /**
+   * MstUser without action
+   */
+  export type MstUserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model MstSpace
+   */
+
+  export type AggregateMstSpace = {
+    _count: MstSpaceCountAggregateOutputType | null
+    _avg: MstSpaceAvgAggregateOutputType | null
+    _sum: MstSpaceSumAggregateOutputType | null
+    _min: MstSpaceMinAggregateOutputType | null
+    _max: MstSpaceMaxAggregateOutputType | null
+  }
+
+  export type MstSpaceAvgAggregateOutputType = {
+    mstTeamId: number | null
+  }
+
+  export type MstSpaceSumAggregateOutputType = {
+    mstTeamId: number | null
+  }
+
+  export type MstSpaceMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    key: string | null
+    owner: string | null
+    status: string | null
+    mstTeamId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstSpaceMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    key: string | null
+    owner: string | null
+    status: string | null
+    mstTeamId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstSpaceCountAggregateOutputType = {
+    id: number
+    name: number
+    key: number
+    owner: number
+    status: number
+    mstTeamId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MstSpaceAvgAggregateInputType = {
+    mstTeamId?: true
+  }
+
+  export type MstSpaceSumAggregateInputType = {
+    mstTeamId?: true
+  }
+
+  export type MstSpaceMinAggregateInputType = {
+    id?: true
+    name?: true
+    key?: true
+    owner?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstSpaceMaxAggregateInputType = {
+    id?: true
+    name?: true
+    key?: true
+    owner?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstSpaceCountAggregateInputType = {
+    id?: true
+    name?: true
+    key?: true
+    owner?: true
+    status?: true
+    mstTeamId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MstSpaceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstSpace to aggregate.
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstSpaces to fetch.
+     */
+    orderBy?: MstSpaceOrderByWithRelationInput | MstSpaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstSpaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstSpaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstSpaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstSpaces
+    **/
+    _count?: true | MstSpaceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MstSpaceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MstSpaceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstSpaceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstSpaceMaxAggregateInputType
+  }
+
+  export type GetMstSpaceAggregateType<T extends MstSpaceAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstSpace]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstSpace[P]>
+      : GetScalarType<T[P], AggregateMstSpace[P]>
+  }
+
+
+
+
+  export type MstSpaceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstSpaceWhereInput
+    orderBy?: MstSpaceOrderByWithAggregationInput | MstSpaceOrderByWithAggregationInput[]
+    by: MstSpaceScalarFieldEnum[] | MstSpaceScalarFieldEnum
+    having?: MstSpaceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstSpaceCountAggregateInputType | true
+    _avg?: MstSpaceAvgAggregateInputType
+    _sum?: MstSpaceSumAggregateInputType
+    _min?: MstSpaceMinAggregateInputType
+    _max?: MstSpaceMaxAggregateInputType
+  }
+
+  export type MstSpaceGroupByOutputType = {
+    id: string
+    name: string
+    key: string | null
+    owner: string | null
+    status: string
+    mstTeamId: number | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MstSpaceCountAggregateOutputType | null
+    _avg: MstSpaceAvgAggregateOutputType | null
+    _sum: MstSpaceSumAggregateOutputType | null
+    _min: MstSpaceMinAggregateOutputType | null
+    _max: MstSpaceMaxAggregateOutputType | null
+  }
+
+  type GetMstSpaceGroupByPayload<T extends MstSpaceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstSpaceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstSpaceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstSpaceGroupByOutputType[P]>
+            : GetScalarType<T[P], MstSpaceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstSpaceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    key?: boolean
+    owner?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+    tasks?: boolean | MstSpace$tasksArgs<ExtArgs>
+    ints?: boolean | MstSpace$intsArgs<ExtArgs>
+    _count?: boolean | MstSpaceCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstSpace"]>
+
+  export type MstSpaceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    key?: boolean
+    owner?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+  }, ExtArgs["result"]["mstSpace"]>
+
+  export type MstSpaceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    key?: boolean
+    owner?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+  }, ExtArgs["result"]["mstSpace"]>
+
+  export type MstSpaceSelectScalar = {
+    id?: boolean
+    name?: boolean
+    key?: boolean
+    owner?: boolean
+    status?: boolean
+    mstTeamId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MstSpaceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "key" | "owner" | "status" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstSpace"]>
+  export type MstSpaceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+    tasks?: boolean | MstSpace$tasksArgs<ExtArgs>
+    ints?: boolean | MstSpace$intsArgs<ExtArgs>
+    _count?: boolean | MstSpaceCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type MstSpaceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+  }
+  export type MstSpaceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstTeam?: boolean | MstSpace$mstTeamArgs<ExtArgs>
+  }
+
+  export type $MstSpacePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstSpace"
+    objects: {
+      mstTeam: Prisma.$MstTeamPayload<ExtArgs> | null
+      tasks: Prisma.$MstTaskPayload<ExtArgs>[]
+      ints: Prisma.$MstIntPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      key: string | null
+      owner: string | null
+      status: string
+      mstTeamId: number | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["mstSpace"]>
+    composites: {}
+  }
+
+  type MstSpaceGetPayload<S extends boolean | null | undefined | MstSpaceDefaultArgs> = $Result.GetResult<Prisma.$MstSpacePayload, S>
+
+  type MstSpaceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstSpaceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstSpaceCountAggregateInputType | true
+    }
+
+  export interface MstSpaceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstSpace'], meta: { name: 'MstSpace' } }
+    /**
+     * Find zero or one MstSpace that matches the filter.
+     * @param {MstSpaceFindUniqueArgs} args - Arguments to find a MstSpace
+     * @example
+     * // Get one MstSpace
+     * const mstSpace = await prisma.mstSpace.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstSpaceFindUniqueArgs>(args: SelectSubset<T, MstSpaceFindUniqueArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstSpace that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstSpaceFindUniqueOrThrowArgs} args - Arguments to find a MstSpace
+     * @example
+     * // Get one MstSpace
+     * const mstSpace = await prisma.mstSpace.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstSpaceFindUniqueOrThrowArgs>(args: SelectSubset<T, MstSpaceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstSpace that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceFindFirstArgs} args - Arguments to find a MstSpace
+     * @example
+     * // Get one MstSpace
+     * const mstSpace = await prisma.mstSpace.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstSpaceFindFirstArgs>(args?: SelectSubset<T, MstSpaceFindFirstArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstSpace that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceFindFirstOrThrowArgs} args - Arguments to find a MstSpace
+     * @example
+     * // Get one MstSpace
+     * const mstSpace = await prisma.mstSpace.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstSpaceFindFirstOrThrowArgs>(args?: SelectSubset<T, MstSpaceFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstSpaces that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstSpaces
+     * const mstSpaces = await prisma.mstSpace.findMany()
+     * 
+     * // Get first 10 MstSpaces
+     * const mstSpaces = await prisma.mstSpace.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstSpaceWithIdOnly = await prisma.mstSpace.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstSpaceFindManyArgs>(args?: SelectSubset<T, MstSpaceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstSpace.
+     * @param {MstSpaceCreateArgs} args - Arguments to create a MstSpace.
+     * @example
+     * // Create one MstSpace
+     * const MstSpace = await prisma.mstSpace.create({
+     *   data: {
+     *     // ... data to create a MstSpace
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstSpaceCreateArgs>(args: SelectSubset<T, MstSpaceCreateArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstSpaces.
+     * @param {MstSpaceCreateManyArgs} args - Arguments to create many MstSpaces.
+     * @example
+     * // Create many MstSpaces
+     * const mstSpace = await prisma.mstSpace.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstSpaceCreateManyArgs>(args?: SelectSubset<T, MstSpaceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstSpaces and returns the data saved in the database.
+     * @param {MstSpaceCreateManyAndReturnArgs} args - Arguments to create many MstSpaces.
+     * @example
+     * // Create many MstSpaces
+     * const mstSpace = await prisma.mstSpace.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstSpaces and only return the `id`
+     * const mstSpaceWithIdOnly = await prisma.mstSpace.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstSpaceCreateManyAndReturnArgs>(args?: SelectSubset<T, MstSpaceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstSpace.
+     * @param {MstSpaceDeleteArgs} args - Arguments to delete one MstSpace.
+     * @example
+     * // Delete one MstSpace
+     * const MstSpace = await prisma.mstSpace.delete({
+     *   where: {
+     *     // ... filter to delete one MstSpace
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstSpaceDeleteArgs>(args: SelectSubset<T, MstSpaceDeleteArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstSpace.
+     * @param {MstSpaceUpdateArgs} args - Arguments to update one MstSpace.
+     * @example
+     * // Update one MstSpace
+     * const mstSpace = await prisma.mstSpace.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstSpaceUpdateArgs>(args: SelectSubset<T, MstSpaceUpdateArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstSpaces.
+     * @param {MstSpaceDeleteManyArgs} args - Arguments to filter MstSpaces to delete.
+     * @example
+     * // Delete a few MstSpaces
+     * const { count } = await prisma.mstSpace.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstSpaceDeleteManyArgs>(args?: SelectSubset<T, MstSpaceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstSpaces.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstSpaces
+     * const mstSpace = await prisma.mstSpace.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstSpaceUpdateManyArgs>(args: SelectSubset<T, MstSpaceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstSpaces and returns the data updated in the database.
+     * @param {MstSpaceUpdateManyAndReturnArgs} args - Arguments to update many MstSpaces.
+     * @example
+     * // Update many MstSpaces
+     * const mstSpace = await prisma.mstSpace.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstSpaces and only return the `id`
+     * const mstSpaceWithIdOnly = await prisma.mstSpace.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstSpaceUpdateManyAndReturnArgs>(args: SelectSubset<T, MstSpaceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstSpace.
+     * @param {MstSpaceUpsertArgs} args - Arguments to update or create a MstSpace.
+     * @example
+     * // Update or create a MstSpace
+     * const mstSpace = await prisma.mstSpace.upsert({
+     *   create: {
+     *     // ... data to create a MstSpace
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstSpace we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstSpaceUpsertArgs>(args: SelectSubset<T, MstSpaceUpsertArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstSpaces.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceCountArgs} args - Arguments to filter MstSpaces to count.
+     * @example
+     * // Count the number of MstSpaces
+     * const count = await prisma.mstSpace.count({
+     *   where: {
+     *     // ... the filter for the MstSpaces we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstSpaceCountArgs>(
+      args?: Subset<T, MstSpaceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstSpaceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstSpace.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstSpaceAggregateArgs>(args: Subset<T, MstSpaceAggregateArgs>): Prisma.PrismaPromise<GetMstSpaceAggregateType<T>>
+
+    /**
+     * Group by MstSpace.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstSpaceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstSpaceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstSpaceGroupByArgs['orderBy'] }
+        : { orderBy?: MstSpaceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstSpaceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstSpaceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstSpace model
+   */
+  readonly fields: MstSpaceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstSpace.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstSpaceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    mstTeam<T extends MstSpace$mstTeamArgs<ExtArgs> = {}>(args?: Subset<T, MstSpace$mstTeamArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    tasks<T extends MstSpace$tasksArgs<ExtArgs> = {}>(args?: Subset<T, MstSpace$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ints<T extends MstSpace$intsArgs<ExtArgs> = {}>(args?: Subset<T, MstSpace$intsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstSpace model
+   */
+  interface MstSpaceFieldRefs {
+    readonly id: FieldRef<"MstSpace", 'String'>
+    readonly name: FieldRef<"MstSpace", 'String'>
+    readonly key: FieldRef<"MstSpace", 'String'>
+    readonly owner: FieldRef<"MstSpace", 'String'>
+    readonly status: FieldRef<"MstSpace", 'String'>
+    readonly mstTeamId: FieldRef<"MstSpace", 'Int'>
+    readonly createdAt: FieldRef<"MstSpace", 'DateTime'>
+    readonly updatedAt: FieldRef<"MstSpace", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstSpace findUnique
+   */
+  export type MstSpaceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter, which MstSpace to fetch.
+     */
+    where: MstSpaceWhereUniqueInput
+  }
+
+  /**
+   * MstSpace findUniqueOrThrow
+   */
+  export type MstSpaceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter, which MstSpace to fetch.
+     */
+    where: MstSpaceWhereUniqueInput
+  }
+
+  /**
+   * MstSpace findFirst
+   */
+  export type MstSpaceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter, which MstSpace to fetch.
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstSpaces to fetch.
+     */
+    orderBy?: MstSpaceOrderByWithRelationInput | MstSpaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstSpaces.
+     */
+    cursor?: MstSpaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstSpaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstSpaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstSpaces.
+     */
+    distinct?: MstSpaceScalarFieldEnum | MstSpaceScalarFieldEnum[]
+  }
+
+  /**
+   * MstSpace findFirstOrThrow
+   */
+  export type MstSpaceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter, which MstSpace to fetch.
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstSpaces to fetch.
+     */
+    orderBy?: MstSpaceOrderByWithRelationInput | MstSpaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstSpaces.
+     */
+    cursor?: MstSpaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstSpaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstSpaces.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstSpaces.
+     */
+    distinct?: MstSpaceScalarFieldEnum | MstSpaceScalarFieldEnum[]
+  }
+
+  /**
+   * MstSpace findMany
+   */
+  export type MstSpaceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter, which MstSpaces to fetch.
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstSpaces to fetch.
+     */
+    orderBy?: MstSpaceOrderByWithRelationInput | MstSpaceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstSpaces.
+     */
+    cursor?: MstSpaceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstSpaces from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstSpaces.
+     */
+    skip?: number
+    distinct?: MstSpaceScalarFieldEnum | MstSpaceScalarFieldEnum[]
+  }
+
+  /**
+   * MstSpace create
+   */
+  export type MstSpaceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstSpace.
+     */
+    data: XOR<MstSpaceCreateInput, MstSpaceUncheckedCreateInput>
+  }
+
+  /**
+   * MstSpace createMany
+   */
+  export type MstSpaceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstSpaces.
+     */
+    data: MstSpaceCreateManyInput | MstSpaceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstSpace createManyAndReturn
+   */
+  export type MstSpaceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstSpaces.
+     */
+    data: MstSpaceCreateManyInput | MstSpaceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstSpace update
+   */
+  export type MstSpaceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstSpace.
+     */
+    data: XOR<MstSpaceUpdateInput, MstSpaceUncheckedUpdateInput>
+    /**
+     * Choose, which MstSpace to update.
+     */
+    where: MstSpaceWhereUniqueInput
+  }
+
+  /**
+   * MstSpace updateMany
+   */
+  export type MstSpaceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstSpaces.
+     */
+    data: XOR<MstSpaceUpdateManyMutationInput, MstSpaceUncheckedUpdateManyInput>
+    /**
+     * Filter which MstSpaces to update
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * Limit how many MstSpaces to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstSpace updateManyAndReturn
+   */
+  export type MstSpaceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * The data used to update MstSpaces.
+     */
+    data: XOR<MstSpaceUpdateManyMutationInput, MstSpaceUncheckedUpdateManyInput>
+    /**
+     * Filter which MstSpaces to update
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * Limit how many MstSpaces to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstSpace upsert
+   */
+  export type MstSpaceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstSpace to update in case it exists.
+     */
+    where: MstSpaceWhereUniqueInput
+    /**
+     * In case the MstSpace found by the `where` argument doesn't exist, create a new MstSpace with this data.
+     */
+    create: XOR<MstSpaceCreateInput, MstSpaceUncheckedCreateInput>
+    /**
+     * In case the MstSpace was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstSpaceUpdateInput, MstSpaceUncheckedUpdateInput>
+  }
+
+  /**
+   * MstSpace delete
+   */
+  export type MstSpaceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    /**
+     * Filter which MstSpace to delete.
+     */
+    where: MstSpaceWhereUniqueInput
+  }
+
+  /**
+   * MstSpace deleteMany
+   */
+  export type MstSpaceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstSpaces to delete
+     */
+    where?: MstSpaceWhereInput
+    /**
+     * Limit how many MstSpaces to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstSpace.mstTeam
+   */
+  export type MstSpace$mstTeamArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTeam
+     */
+    select?: MstTeamSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTeam
+     */
+    omit?: MstTeamOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTeamInclude<ExtArgs> | null
+    where?: MstTeamWhereInput
+  }
+
+  /**
+   * MstSpace.tasks
+   */
+  export type MstSpace$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    where?: MstTaskWhereInput
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    cursor?: MstTaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstTaskScalarFieldEnum | MstTaskScalarFieldEnum[]
+  }
+
+  /**
+   * MstSpace.ints
+   */
+  export type MstSpace$intsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    where?: MstIntWhereInput
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    cursor?: MstIntWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstIntScalarFieldEnum | MstIntScalarFieldEnum[]
+  }
+
+  /**
+   * MstSpace without action
+   */
+  export type MstSpaceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model MstTask
+   */
+
+  export type AggregateMstTask = {
+    _count: MstTaskCountAggregateOutputType | null
+    _avg: MstTaskAvgAggregateOutputType | null
+    _sum: MstTaskSumAggregateOutputType | null
+    _min: MstTaskMinAggregateOutputType | null
+    _max: MstTaskMaxAggregateOutputType | null
+  }
+
+  export type MstTaskAvgAggregateOutputType = {
+    actualPoint: number | null
+    estimatePoint: number | null
+    timeTrackedMs: number | null
+  }
+
+  export type MstTaskSumAggregateOutputType = {
+    actualPoint: number | null
+    estimatePoint: number | null
+    timeTrackedMs: number | null
+  }
+
+  export type MstTaskMinAggregateOutputType = {
+    id: string | null
+    taskName: string | null
+    assignee: string | null
+    assigneeId: string | null
+    spaceId: string | null
+    startDate: Date | null
+    dueDate: Date | null
+    priority: string | null
+    status: string | null
+    actualPoint: number | null
+    estimatePoint: number | null
+    timeTrackedMs: number | null
+    url: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTaskMaxAggregateOutputType = {
+    id: string | null
+    taskName: string | null
+    assignee: string | null
+    assigneeId: string | null
+    spaceId: string | null
+    startDate: Date | null
+    dueDate: Date | null
+    priority: string | null
+    status: string | null
+    actualPoint: number | null
+    estimatePoint: number | null
+    timeTrackedMs: number | null
+    url: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTaskCountAggregateOutputType = {
+    id: number
+    taskName: number
+    assignee: number
+    assigneeId: number
+    spaceId: number
+    startDate: number
+    dueDate: number
+    priority: number
+    status: number
+    actualPoint: number
+    estimatePoint: number
+    timeTrackedMs: number
+    url: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MstTaskAvgAggregateInputType = {
+    actualPoint?: true
+    estimatePoint?: true
+    timeTrackedMs?: true
+  }
+
+  export type MstTaskSumAggregateInputType = {
+    actualPoint?: true
+    estimatePoint?: true
+    timeTrackedMs?: true
+  }
+
+  export type MstTaskMinAggregateInputType = {
+    id?: true
+    taskName?: true
+    assignee?: true
+    assigneeId?: true
+    spaceId?: true
+    startDate?: true
+    dueDate?: true
+    priority?: true
+    status?: true
+    actualPoint?: true
+    estimatePoint?: true
+    timeTrackedMs?: true
+    url?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTaskMaxAggregateInputType = {
+    id?: true
+    taskName?: true
+    assignee?: true
+    assigneeId?: true
+    spaceId?: true
+    startDate?: true
+    dueDate?: true
+    priority?: true
+    status?: true
+    actualPoint?: true
+    estimatePoint?: true
+    timeTrackedMs?: true
+    url?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTaskCountAggregateInputType = {
+    id?: true
+    taskName?: true
+    assignee?: true
+    assigneeId?: true
+    spaceId?: true
+    startDate?: true
+    dueDate?: true
+    priority?: true
+    status?: true
+    actualPoint?: true
+    estimatePoint?: true
+    timeTrackedMs?: true
+    url?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MstTaskAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTask to aggregate.
+     */
+    where?: MstTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTasks to fetch.
+     */
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstTasks
+    **/
+    _count?: true | MstTaskCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MstTaskAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MstTaskSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstTaskMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstTaskMaxAggregateInputType
+  }
+
+  export type GetMstTaskAggregateType<T extends MstTaskAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstTask]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstTask[P]>
+      : GetScalarType<T[P], AggregateMstTask[P]>
+  }
+
+
+
+
+  export type MstTaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTaskWhereInput
+    orderBy?: MstTaskOrderByWithAggregationInput | MstTaskOrderByWithAggregationInput[]
+    by: MstTaskScalarFieldEnum[] | MstTaskScalarFieldEnum
+    having?: MstTaskScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstTaskCountAggregateInputType | true
+    _avg?: MstTaskAvgAggregateInputType
+    _sum?: MstTaskSumAggregateInputType
+    _min?: MstTaskMinAggregateInputType
+    _max?: MstTaskMaxAggregateInputType
+  }
+
+  export type MstTaskGroupByOutputType = {
+    id: string
+    taskName: string
+    assignee: string | null
+    assigneeId: string | null
+    spaceId: string | null
+    startDate: Date | null
+    dueDate: Date | null
+    priority: string | null
+    status: string | null
+    actualPoint: number
+    estimatePoint: number
+    timeTrackedMs: number
+    url: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MstTaskCountAggregateOutputType | null
+    _avg: MstTaskAvgAggregateOutputType | null
+    _sum: MstTaskSumAggregateOutputType | null
+    _min: MstTaskMinAggregateOutputType | null
+    _max: MstTaskMaxAggregateOutputType | null
+  }
+
+  type GetMstTaskGroupByPayload<T extends MstTaskGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstTaskGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstTaskGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstTaskGroupByOutputType[P]>
+            : GetScalarType<T[P], MstTaskGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstTaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskName?: boolean
+    assignee?: boolean
+    assigneeId?: boolean
+    spaceId?: boolean
+    startDate?: boolean
+    dueDate?: boolean
+    priority?: boolean
+    status?: boolean
+    actualPoint?: boolean
+    estimatePoint?: boolean
+    timeTrackedMs?: boolean
+    url?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTask"]>
+
+  export type MstTaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskName?: boolean
+    assignee?: boolean
+    assigneeId?: boolean
+    spaceId?: boolean
+    startDate?: boolean
+    dueDate?: boolean
+    priority?: boolean
+    status?: boolean
+    actualPoint?: boolean
+    estimatePoint?: boolean
+    timeTrackedMs?: boolean
+    url?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTask"]>
+
+  export type MstTaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskName?: boolean
+    assignee?: boolean
+    assigneeId?: boolean
+    spaceId?: boolean
+    startDate?: boolean
+    dueDate?: boolean
+    priority?: boolean
+    status?: boolean
+    actualPoint?: boolean
+    estimatePoint?: boolean
+    timeTrackedMs?: boolean
+    url?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTask"]>
+
+  export type MstTaskSelectScalar = {
+    id?: boolean
+    taskName?: boolean
+    assignee?: boolean
+    assigneeId?: boolean
+    spaceId?: boolean
+    startDate?: boolean
+    dueDate?: boolean
+    priority?: boolean
+    status?: boolean
+    actualPoint?: boolean
+    estimatePoint?: boolean
+    timeTrackedMs?: boolean
+    url?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MstTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskName" | "assignee" | "assigneeId" | "spaceId" | "startDate" | "dueDate" | "priority" | "status" | "actualPoint" | "estimatePoint" | "timeTrackedMs" | "url" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTask"]>
+  export type MstTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }
+  export type MstTaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }
+  export type MstTaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
+    space?: boolean | MstTask$spaceArgs<ExtArgs>
+  }
+
+  export type $MstTaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstTask"
+    objects: {
+      assigneeUser: Prisma.$MstUserPayload<ExtArgs> | null
+      space: Prisma.$MstSpacePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      taskName: string
+      assignee: string | null
+      assigneeId: string | null
+      spaceId: string | null
+      startDate: Date | null
+      dueDate: Date | null
+      priority: string | null
+      status: string | null
+      actualPoint: number
+      estimatePoint: number
+      timeTrackedMs: number
+      url: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["mstTask"]>
+    composites: {}
+  }
+
+  type MstTaskGetPayload<S extends boolean | null | undefined | MstTaskDefaultArgs> = $Result.GetResult<Prisma.$MstTaskPayload, S>
+
+  type MstTaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstTaskFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstTaskCountAggregateInputType | true
+    }
+
+  export interface MstTaskDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstTask'], meta: { name: 'MstTask' } }
+    /**
+     * Find zero or one MstTask that matches the filter.
+     * @param {MstTaskFindUniqueArgs} args - Arguments to find a MstTask
+     * @example
+     * // Get one MstTask
+     * const mstTask = await prisma.mstTask.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstTaskFindUniqueArgs>(args: SelectSubset<T, MstTaskFindUniqueArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstTask that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstTaskFindUniqueOrThrowArgs} args - Arguments to find a MstTask
+     * @example
+     * // Get one MstTask
+     * const mstTask = await prisma.mstTask.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstTaskFindUniqueOrThrowArgs>(args: SelectSubset<T, MstTaskFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTask that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskFindFirstArgs} args - Arguments to find a MstTask
+     * @example
+     * // Get one MstTask
+     * const mstTask = await prisma.mstTask.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstTaskFindFirstArgs>(args?: SelectSubset<T, MstTaskFindFirstArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTask that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskFindFirstOrThrowArgs} args - Arguments to find a MstTask
+     * @example
+     * // Get one MstTask
+     * const mstTask = await prisma.mstTask.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstTaskFindFirstOrThrowArgs>(args?: SelectSubset<T, MstTaskFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstTasks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstTasks
+     * const mstTasks = await prisma.mstTask.findMany()
+     * 
+     * // Get first 10 MstTasks
+     * const mstTasks = await prisma.mstTask.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstTaskWithIdOnly = await prisma.mstTask.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstTaskFindManyArgs>(args?: SelectSubset<T, MstTaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstTask.
+     * @param {MstTaskCreateArgs} args - Arguments to create a MstTask.
+     * @example
+     * // Create one MstTask
+     * const MstTask = await prisma.mstTask.create({
+     *   data: {
+     *     // ... data to create a MstTask
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstTaskCreateArgs>(args: SelectSubset<T, MstTaskCreateArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstTasks.
+     * @param {MstTaskCreateManyArgs} args - Arguments to create many MstTasks.
+     * @example
+     * // Create many MstTasks
+     * const mstTask = await prisma.mstTask.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstTaskCreateManyArgs>(args?: SelectSubset<T, MstTaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstTasks and returns the data saved in the database.
+     * @param {MstTaskCreateManyAndReturnArgs} args - Arguments to create many MstTasks.
+     * @example
+     * // Create many MstTasks
+     * const mstTask = await prisma.mstTask.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstTasks and only return the `id`
+     * const mstTaskWithIdOnly = await prisma.mstTask.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstTaskCreateManyAndReturnArgs>(args?: SelectSubset<T, MstTaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstTask.
+     * @param {MstTaskDeleteArgs} args - Arguments to delete one MstTask.
+     * @example
+     * // Delete one MstTask
+     * const MstTask = await prisma.mstTask.delete({
+     *   where: {
+     *     // ... filter to delete one MstTask
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstTaskDeleteArgs>(args: SelectSubset<T, MstTaskDeleteArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstTask.
+     * @param {MstTaskUpdateArgs} args - Arguments to update one MstTask.
+     * @example
+     * // Update one MstTask
+     * const mstTask = await prisma.mstTask.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstTaskUpdateArgs>(args: SelectSubset<T, MstTaskUpdateArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstTasks.
+     * @param {MstTaskDeleteManyArgs} args - Arguments to filter MstTasks to delete.
+     * @example
+     * // Delete a few MstTasks
+     * const { count } = await prisma.mstTask.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstTaskDeleteManyArgs>(args?: SelectSubset<T, MstTaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstTasks
+     * const mstTask = await prisma.mstTask.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstTaskUpdateManyArgs>(args: SelectSubset<T, MstTaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTasks and returns the data updated in the database.
+     * @param {MstTaskUpdateManyAndReturnArgs} args - Arguments to update many MstTasks.
+     * @example
+     * // Update many MstTasks
+     * const mstTask = await prisma.mstTask.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstTasks and only return the `id`
+     * const mstTaskWithIdOnly = await prisma.mstTask.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstTaskUpdateManyAndReturnArgs>(args: SelectSubset<T, MstTaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstTask.
+     * @param {MstTaskUpsertArgs} args - Arguments to update or create a MstTask.
+     * @example
+     * // Update or create a MstTask
+     * const mstTask = await prisma.mstTask.upsert({
+     *   create: {
+     *     // ... data to create a MstTask
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstTask we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstTaskUpsertArgs>(args: SelectSubset<T, MstTaskUpsertArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskCountArgs} args - Arguments to filter MstTasks to count.
+     * @example
+     * // Count the number of MstTasks
+     * const count = await prisma.mstTask.count({
+     *   where: {
+     *     // ... the filter for the MstTasks we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstTaskCountArgs>(
+      args?: Subset<T, MstTaskCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstTaskCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstTaskAggregateArgs>(args: Subset<T, MstTaskAggregateArgs>): Prisma.PrismaPromise<GetMstTaskAggregateType<T>>
+
+    /**
+     * Group by MstTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstTaskGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstTaskGroupByArgs['orderBy'] }
+        : { orderBy?: MstTaskGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstTaskGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstTask model
+   */
+  readonly fields: MstTaskFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstTask.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstTaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    assigneeUser<T extends MstTask$assigneeUserArgs<ExtArgs> = {}>(args?: Subset<T, MstTask$assigneeUserArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    space<T extends MstTask$spaceArgs<ExtArgs> = {}>(args?: Subset<T, MstTask$spaceArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstTask model
+   */
+  interface MstTaskFieldRefs {
+    readonly id: FieldRef<"MstTask", 'String'>
+    readonly taskName: FieldRef<"MstTask", 'String'>
+    readonly assignee: FieldRef<"MstTask", 'String'>
+    readonly assigneeId: FieldRef<"MstTask", 'String'>
+    readonly spaceId: FieldRef<"MstTask", 'String'>
+    readonly startDate: FieldRef<"MstTask", 'DateTime'>
+    readonly dueDate: FieldRef<"MstTask", 'DateTime'>
+    readonly priority: FieldRef<"MstTask", 'String'>
+    readonly status: FieldRef<"MstTask", 'String'>
+    readonly actualPoint: FieldRef<"MstTask", 'Float'>
+    readonly estimatePoint: FieldRef<"MstTask", 'Float'>
+    readonly timeTrackedMs: FieldRef<"MstTask", 'Int'>
+    readonly url: FieldRef<"MstTask", 'String'>
+    readonly createdAt: FieldRef<"MstTask", 'DateTime'>
+    readonly updatedAt: FieldRef<"MstTask", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstTask findUnique
+   */
+  export type MstTaskFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTask to fetch.
+     */
+    where: MstTaskWhereUniqueInput
+  }
+
+  /**
+   * MstTask findUniqueOrThrow
+   */
+  export type MstTaskFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTask to fetch.
+     */
+    where: MstTaskWhereUniqueInput
+  }
+
+  /**
+   * MstTask findFirst
+   */
+  export type MstTaskFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTask to fetch.
+     */
+    where?: MstTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTasks to fetch.
+     */
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTasks.
+     */
+    cursor?: MstTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTasks.
+     */
+    distinct?: MstTaskScalarFieldEnum | MstTaskScalarFieldEnum[]
+  }
+
+  /**
+   * MstTask findFirstOrThrow
+   */
+  export type MstTaskFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTask to fetch.
+     */
+    where?: MstTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTasks to fetch.
+     */
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTasks.
+     */
+    cursor?: MstTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTasks.
+     */
+    distinct?: MstTaskScalarFieldEnum | MstTaskScalarFieldEnum[]
+  }
+
+  /**
+   * MstTask findMany
+   */
+  export type MstTaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTasks to fetch.
+     */
+    where?: MstTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTasks to fetch.
+     */
+    orderBy?: MstTaskOrderByWithRelationInput | MstTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstTasks.
+     */
+    cursor?: MstTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTasks.
+     */
+    skip?: number
+    distinct?: MstTaskScalarFieldEnum | MstTaskScalarFieldEnum[]
+  }
+
+  /**
+   * MstTask create
+   */
+  export type MstTaskCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstTask.
+     */
+    data: XOR<MstTaskCreateInput, MstTaskUncheckedCreateInput>
+  }
+
+  /**
+   * MstTask createMany
+   */
+  export type MstTaskCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstTasks.
+     */
+    data: MstTaskCreateManyInput | MstTaskCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstTask createManyAndReturn
+   */
+  export type MstTaskCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstTasks.
+     */
+    data: MstTaskCreateManyInput | MstTaskCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstTask update
+   */
+  export type MstTaskUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstTask.
+     */
+    data: XOR<MstTaskUpdateInput, MstTaskUncheckedUpdateInput>
+    /**
+     * Choose, which MstTask to update.
+     */
+    where: MstTaskWhereUniqueInput
+  }
+
+  /**
+   * MstTask updateMany
+   */
+  export type MstTaskUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstTasks.
+     */
+    data: XOR<MstTaskUpdateManyMutationInput, MstTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTasks to update
+     */
+    where?: MstTaskWhereInput
+    /**
+     * Limit how many MstTasks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTask updateManyAndReturn
+   */
+  export type MstTaskUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * The data used to update MstTasks.
+     */
+    data: XOR<MstTaskUpdateManyMutationInput, MstTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTasks to update
+     */
+    where?: MstTaskWhereInput
+    /**
+     * Limit how many MstTasks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstTask upsert
+   */
+  export type MstTaskUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstTask to update in case it exists.
+     */
+    where: MstTaskWhereUniqueInput
+    /**
+     * In case the MstTask found by the `where` argument doesn't exist, create a new MstTask with this data.
+     */
+    create: XOR<MstTaskCreateInput, MstTaskUncheckedCreateInput>
+    /**
+     * In case the MstTask was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstTaskUpdateInput, MstTaskUncheckedUpdateInput>
+  }
+
+  /**
+   * MstTask delete
+   */
+  export type MstTaskDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+    /**
+     * Filter which MstTask to delete.
+     */
+    where: MstTaskWhereUniqueInput
+  }
+
+  /**
+   * MstTask deleteMany
+   */
+  export type MstTaskDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTasks to delete
+     */
+    where?: MstTaskWhereInput
+    /**
+     * Limit how many MstTasks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTask.assigneeUser
+   */
+  export type MstTask$assigneeUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    where?: MstUserWhereInput
+  }
+
+  /**
+   * MstTask.space
+   */
+  export type MstTask$spaceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    where?: MstSpaceWhereInput
+  }
+
+  /**
+   * MstTask without action
+   */
+  export type MstTaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTask
+     */
+    select?: MstTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTask
+     */
+    omit?: MstTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model MstInt
+   */
+
+  export type AggregateMstInt = {
+    _count: MstIntCountAggregateOutputType | null
+    _avg: MstIntAvgAggregateOutputType | null
+    _sum: MstIntSumAggregateOutputType | null
+    _min: MstIntMinAggregateOutputType | null
+    _max: MstIntMaxAggregateOutputType | null
+  }
+
+  export type MstIntAvgAggregateOutputType = {
+    id: number | null
+    month: number | null
+    year: number | null
+    recordCount: number | null
+  }
+
+  export type MstIntSumAggregateOutputType = {
+    id: number | null
+    month: number | null
+    year: number | null
+    recordCount: number | null
+  }
+
+  export type MstIntMinAggregateOutputType = {
+    id: number | null
+    pulledAt: Date | null
+    userId: string | null
+    userName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    month: number | null
+    year: number | null
+    recordCount: number | null
+    note: string | null
+  }
+
+  export type MstIntMaxAggregateOutputType = {
+    id: number | null
+    pulledAt: Date | null
+    userId: string | null
+    userName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    month: number | null
+    year: number | null
+    recordCount: number | null
+    note: string | null
+  }
+
+  export type MstIntCountAggregateOutputType = {
+    id: number
+    pulledAt: number
+    userId: number
+    userName: number
+    spaceId: number
+    spaceName: number
+    month: number
+    year: number
+    recordCount: number
+    note: number
+    _all: number
+  }
+
+
+  export type MstIntAvgAggregateInputType = {
+    id?: true
+    month?: true
+    year?: true
+    recordCount?: true
+  }
+
+  export type MstIntSumAggregateInputType = {
+    id?: true
+    month?: true
+    year?: true
+    recordCount?: true
+  }
+
+  export type MstIntMinAggregateInputType = {
+    id?: true
+    pulledAt?: true
+    userId?: true
+    userName?: true
+    spaceId?: true
+    spaceName?: true
+    month?: true
+    year?: true
+    recordCount?: true
+    note?: true
+  }
+
+  export type MstIntMaxAggregateInputType = {
+    id?: true
+    pulledAt?: true
+    userId?: true
+    userName?: true
+    spaceId?: true
+    spaceName?: true
+    month?: true
+    year?: true
+    recordCount?: true
+    note?: true
+  }
+
+  export type MstIntCountAggregateInputType = {
+    id?: true
+    pulledAt?: true
+    userId?: true
+    userName?: true
+    spaceId?: true
+    spaceName?: true
+    month?: true
+    year?: true
+    recordCount?: true
+    note?: true
+    _all?: true
+  }
+
+  export type MstIntAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstInt to aggregate.
+     */
+    where?: MstIntWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstInts to fetch.
+     */
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstIntWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstInts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstInts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstInts
+    **/
+    _count?: true | MstIntCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: MstIntAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MstIntSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstIntMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstIntMaxAggregateInputType
+  }
+
+  export type GetMstIntAggregateType<T extends MstIntAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstInt]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstInt[P]>
+      : GetScalarType<T[P], AggregateMstInt[P]>
+  }
+
+
+
+
+  export type MstIntGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstIntWhereInput
+    orderBy?: MstIntOrderByWithAggregationInput | MstIntOrderByWithAggregationInput[]
+    by: MstIntScalarFieldEnum[] | MstIntScalarFieldEnum
+    having?: MstIntScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstIntCountAggregateInputType | true
+    _avg?: MstIntAvgAggregateInputType
+    _sum?: MstIntSumAggregateInputType
+    _min?: MstIntMinAggregateInputType
+    _max?: MstIntMaxAggregateInputType
+  }
+
+  export type MstIntGroupByOutputType = {
+    id: number
+    pulledAt: Date
+    userId: string | null
+    userName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    month: number | null
+    year: number | null
+    recordCount: number | null
+    note: string | null
+    _count: MstIntCountAggregateOutputType | null
+    _avg: MstIntAvgAggregateOutputType | null
+    _sum: MstIntSumAggregateOutputType | null
+    _min: MstIntMinAggregateOutputType | null
+    _max: MstIntMaxAggregateOutputType | null
+  }
+
+  type GetMstIntGroupByPayload<T extends MstIntGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstIntGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstIntGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstIntGroupByOutputType[P]>
+            : GetScalarType<T[P], MstIntGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstIntSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    pulledAt?: boolean
+    userId?: boolean
+    userName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    month?: boolean
+    year?: boolean
+    recordCount?: boolean
+    note?: boolean
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstInt"]>
+
+  export type MstIntSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    pulledAt?: boolean
+    userId?: boolean
+    userName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    month?: boolean
+    year?: boolean
+    recordCount?: boolean
+    note?: boolean
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstInt"]>
+
+  export type MstIntSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    pulledAt?: boolean
+    userId?: boolean
+    userName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    month?: boolean
+    year?: boolean
+    recordCount?: boolean
+    note?: boolean
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }, ExtArgs["result"]["mstInt"]>
+
+  export type MstIntSelectScalar = {
+    id?: boolean
+    pulledAt?: boolean
+    userId?: boolean
+    userName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    month?: boolean
+    year?: boolean
+    recordCount?: boolean
+    note?: boolean
+  }
+
+  export type MstIntOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "pulledAt" | "userId" | "userName" | "spaceId" | "spaceName" | "month" | "year" | "recordCount" | "note", ExtArgs["result"]["mstInt"]>
+  export type MstIntInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }
+  export type MstIntIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }
+  export type MstIntIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | MstInt$userArgs<ExtArgs>
+    space?: boolean | MstInt$spaceArgs<ExtArgs>
+  }
+
+  export type $MstIntPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstInt"
+    objects: {
+      user: Prisma.$MstUserPayload<ExtArgs> | null
+      space: Prisma.$MstSpacePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      pulledAt: Date
+      userId: string | null
+      userName: string | null
+      spaceId: string | null
+      spaceName: string | null
+      month: number | null
+      year: number | null
+      recordCount: number | null
+      note: string | null
+    }, ExtArgs["result"]["mstInt"]>
+    composites: {}
+  }
+
+  type MstIntGetPayload<S extends boolean | null | undefined | MstIntDefaultArgs> = $Result.GetResult<Prisma.$MstIntPayload, S>
+
+  type MstIntCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstIntFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstIntCountAggregateInputType | true
+    }
+
+  export interface MstIntDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstInt'], meta: { name: 'MstInt' } }
+    /**
+     * Find zero or one MstInt that matches the filter.
+     * @param {MstIntFindUniqueArgs} args - Arguments to find a MstInt
+     * @example
+     * // Get one MstInt
+     * const mstInt = await prisma.mstInt.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstIntFindUniqueArgs>(args: SelectSubset<T, MstIntFindUniqueArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstInt that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstIntFindUniqueOrThrowArgs} args - Arguments to find a MstInt
+     * @example
+     * // Get one MstInt
+     * const mstInt = await prisma.mstInt.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstIntFindUniqueOrThrowArgs>(args: SelectSubset<T, MstIntFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstInt that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntFindFirstArgs} args - Arguments to find a MstInt
+     * @example
+     * // Get one MstInt
+     * const mstInt = await prisma.mstInt.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstIntFindFirstArgs>(args?: SelectSubset<T, MstIntFindFirstArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstInt that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntFindFirstOrThrowArgs} args - Arguments to find a MstInt
+     * @example
+     * // Get one MstInt
+     * const mstInt = await prisma.mstInt.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstIntFindFirstOrThrowArgs>(args?: SelectSubset<T, MstIntFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstInts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstInts
+     * const mstInts = await prisma.mstInt.findMany()
+     * 
+     * // Get first 10 MstInts
+     * const mstInts = await prisma.mstInt.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstIntWithIdOnly = await prisma.mstInt.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstIntFindManyArgs>(args?: SelectSubset<T, MstIntFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstInt.
+     * @param {MstIntCreateArgs} args - Arguments to create a MstInt.
+     * @example
+     * // Create one MstInt
+     * const MstInt = await prisma.mstInt.create({
+     *   data: {
+     *     // ... data to create a MstInt
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstIntCreateArgs>(args: SelectSubset<T, MstIntCreateArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstInts.
+     * @param {MstIntCreateManyArgs} args - Arguments to create many MstInts.
+     * @example
+     * // Create many MstInts
+     * const mstInt = await prisma.mstInt.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstIntCreateManyArgs>(args?: SelectSubset<T, MstIntCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstInts and returns the data saved in the database.
+     * @param {MstIntCreateManyAndReturnArgs} args - Arguments to create many MstInts.
+     * @example
+     * // Create many MstInts
+     * const mstInt = await prisma.mstInt.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstInts and only return the `id`
+     * const mstIntWithIdOnly = await prisma.mstInt.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstIntCreateManyAndReturnArgs>(args?: SelectSubset<T, MstIntCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstInt.
+     * @param {MstIntDeleteArgs} args - Arguments to delete one MstInt.
+     * @example
+     * // Delete one MstInt
+     * const MstInt = await prisma.mstInt.delete({
+     *   where: {
+     *     // ... filter to delete one MstInt
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstIntDeleteArgs>(args: SelectSubset<T, MstIntDeleteArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstInt.
+     * @param {MstIntUpdateArgs} args - Arguments to update one MstInt.
+     * @example
+     * // Update one MstInt
+     * const mstInt = await prisma.mstInt.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstIntUpdateArgs>(args: SelectSubset<T, MstIntUpdateArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstInts.
+     * @param {MstIntDeleteManyArgs} args - Arguments to filter MstInts to delete.
+     * @example
+     * // Delete a few MstInts
+     * const { count } = await prisma.mstInt.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstIntDeleteManyArgs>(args?: SelectSubset<T, MstIntDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstInts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstInts
+     * const mstInt = await prisma.mstInt.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstIntUpdateManyArgs>(args: SelectSubset<T, MstIntUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstInts and returns the data updated in the database.
+     * @param {MstIntUpdateManyAndReturnArgs} args - Arguments to update many MstInts.
+     * @example
+     * // Update many MstInts
+     * const mstInt = await prisma.mstInt.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstInts and only return the `id`
+     * const mstIntWithIdOnly = await prisma.mstInt.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstIntUpdateManyAndReturnArgs>(args: SelectSubset<T, MstIntUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstInt.
+     * @param {MstIntUpsertArgs} args - Arguments to update or create a MstInt.
+     * @example
+     * // Update or create a MstInt
+     * const mstInt = await prisma.mstInt.upsert({
+     *   create: {
+     *     // ... data to create a MstInt
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstInt we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstIntUpsertArgs>(args: SelectSubset<T, MstIntUpsertArgs<ExtArgs>>): Prisma__MstIntClient<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstInts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntCountArgs} args - Arguments to filter MstInts to count.
+     * @example
+     * // Count the number of MstInts
+     * const count = await prisma.mstInt.count({
+     *   where: {
+     *     // ... the filter for the MstInts we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstIntCountArgs>(
+      args?: Subset<T, MstIntCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstIntCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstInt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstIntAggregateArgs>(args: Subset<T, MstIntAggregateArgs>): Prisma.PrismaPromise<GetMstIntAggregateType<T>>
+
+    /**
+     * Group by MstInt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstIntGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstIntGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstIntGroupByArgs['orderBy'] }
+        : { orderBy?: MstIntGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstIntGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstIntGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstInt model
+   */
+  readonly fields: MstIntFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstInt.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstIntClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends MstInt$userArgs<ExtArgs> = {}>(args?: Subset<T, MstInt$userArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    space<T extends MstInt$spaceArgs<ExtArgs> = {}>(args?: Subset<T, MstInt$spaceArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstInt model
+   */
+  interface MstIntFieldRefs {
+    readonly id: FieldRef<"MstInt", 'Int'>
+    readonly pulledAt: FieldRef<"MstInt", 'DateTime'>
+    readonly userId: FieldRef<"MstInt", 'String'>
+    readonly userName: FieldRef<"MstInt", 'String'>
+    readonly spaceId: FieldRef<"MstInt", 'String'>
+    readonly spaceName: FieldRef<"MstInt", 'String'>
+    readonly month: FieldRef<"MstInt", 'Int'>
+    readonly year: FieldRef<"MstInt", 'Int'>
+    readonly recordCount: FieldRef<"MstInt", 'Int'>
+    readonly note: FieldRef<"MstInt", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstInt findUnique
+   */
+  export type MstIntFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter, which MstInt to fetch.
+     */
+    where: MstIntWhereUniqueInput
+  }
+
+  /**
+   * MstInt findUniqueOrThrow
+   */
+  export type MstIntFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter, which MstInt to fetch.
+     */
+    where: MstIntWhereUniqueInput
+  }
+
+  /**
+   * MstInt findFirst
+   */
+  export type MstIntFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter, which MstInt to fetch.
+     */
+    where?: MstIntWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstInts to fetch.
+     */
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstInts.
+     */
+    cursor?: MstIntWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstInts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstInts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstInts.
+     */
+    distinct?: MstIntScalarFieldEnum | MstIntScalarFieldEnum[]
+  }
+
+  /**
+   * MstInt findFirstOrThrow
+   */
+  export type MstIntFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter, which MstInt to fetch.
+     */
+    where?: MstIntWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstInts to fetch.
+     */
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstInts.
+     */
+    cursor?: MstIntWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstInts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstInts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstInts.
+     */
+    distinct?: MstIntScalarFieldEnum | MstIntScalarFieldEnum[]
+  }
+
+  /**
+   * MstInt findMany
+   */
+  export type MstIntFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter, which MstInts to fetch.
+     */
+    where?: MstIntWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstInts to fetch.
+     */
+    orderBy?: MstIntOrderByWithRelationInput | MstIntOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstInts.
+     */
+    cursor?: MstIntWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstInts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstInts.
+     */
+    skip?: number
+    distinct?: MstIntScalarFieldEnum | MstIntScalarFieldEnum[]
+  }
+
+  /**
+   * MstInt create
+   */
+  export type MstIntCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstInt.
+     */
+    data?: XOR<MstIntCreateInput, MstIntUncheckedCreateInput>
+  }
+
+  /**
+   * MstInt createMany
+   */
+  export type MstIntCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstInts.
+     */
+    data: MstIntCreateManyInput | MstIntCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstInt createManyAndReturn
+   */
+  export type MstIntCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstInts.
+     */
+    data: MstIntCreateManyInput | MstIntCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstInt update
+   */
+  export type MstIntUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstInt.
+     */
+    data: XOR<MstIntUpdateInput, MstIntUncheckedUpdateInput>
+    /**
+     * Choose, which MstInt to update.
+     */
+    where: MstIntWhereUniqueInput
+  }
+
+  /**
+   * MstInt updateMany
+   */
+  export type MstIntUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstInts.
+     */
+    data: XOR<MstIntUpdateManyMutationInput, MstIntUncheckedUpdateManyInput>
+    /**
+     * Filter which MstInts to update
+     */
+    where?: MstIntWhereInput
+    /**
+     * Limit how many MstInts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstInt updateManyAndReturn
+   */
+  export type MstIntUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * The data used to update MstInts.
+     */
+    data: XOR<MstIntUpdateManyMutationInput, MstIntUncheckedUpdateManyInput>
+    /**
+     * Filter which MstInts to update
+     */
+    where?: MstIntWhereInput
+    /**
+     * Limit how many MstInts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstInt upsert
+   */
+  export type MstIntUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstInt to update in case it exists.
+     */
+    where: MstIntWhereUniqueInput
+    /**
+     * In case the MstInt found by the `where` argument doesn't exist, create a new MstInt with this data.
+     */
+    create: XOR<MstIntCreateInput, MstIntUncheckedCreateInput>
+    /**
+     * In case the MstInt was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstIntUpdateInput, MstIntUncheckedUpdateInput>
+  }
+
+  /**
+   * MstInt delete
+   */
+  export type MstIntDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+    /**
+     * Filter which MstInt to delete.
+     */
+    where: MstIntWhereUniqueInput
+  }
+
+  /**
+   * MstInt deleteMany
+   */
+  export type MstIntDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstInts to delete
+     */
+    where?: MstIntWhereInput
+    /**
+     * Limit how many MstInts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstInt.user
+   */
+  export type MstInt$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    where?: MstUserWhereInput
+  }
+
+  /**
+   * MstInt.space
+   */
+  export type MstInt$spaceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstSpace
+     */
+    select?: MstSpaceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstSpace
+     */
+    omit?: MstSpaceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstSpaceInclude<ExtArgs> | null
+    where?: MstSpaceWhereInput
+  }
+
+  /**
+   * MstInt without action
+   */
+  export type MstIntDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstInt
+     */
+    select?: MstIntSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstInt
+     */
+    omit?: MstIntOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstIntInclude<ExtArgs> | null
+  }
+
 
   /**
    * Model Post
@@ -2180,6 +8794,7 @@ export namespace Prisma {
      * The data used to create many Posts.
      */
     data: PostCreateManyInput | PostCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -2198,6 +8813,7 @@ export namespace Prisma {
      * The data used to create many Posts.
      */
     data: PostCreateManyInput | PostCreateManyInput[]
+    skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -3378,6 +9994,7 @@ export namespace Prisma {
      * The data used to create many Accounts.
      */
     data: AccountCreateManyInput | AccountCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -3396,6 +10013,7 @@ export namespace Prisma {
      * The data used to create many Accounts.
      */
     data: AccountCreateManyInput | AccountCreateManyInput[]
+    skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -4421,6 +11039,7 @@ export namespace Prisma {
      * The data used to create many Sessions.
      */
     data: SessionCreateManyInput | SessionCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -4439,6 +11058,7 @@ export namespace Prisma {
      * The data used to create many Sessions.
      */
     data: SessionCreateManyInput | SessionCreateManyInput[]
+    skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
@@ -5481,6 +12101,7 @@ export namespace Prisma {
      * The data used to create many Users.
      */
     data: UserCreateManyInput | UserCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -5499,6 +12120,7 @@ export namespace Prisma {
      * The data used to create many Users.
      */
     data: UserCreateManyInput | UserCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -6536,6 +13158,7 @@ export namespace Prisma {
      * The data used to create many VerificationTokens.
      */
     data: VerificationTokenCreateManyInput | VerificationTokenCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -6554,6 +13177,7 @@ export namespace Prisma {
      * The data used to create many VerificationTokens.
      */
     data: VerificationTokenCreateManyInput | VerificationTokenCreateManyInput[]
+    skipDuplicates?: boolean
   }
 
   /**
@@ -6700,10 +13324,89 @@ export namespace Prisma {
    */
 
   export const TransactionIsolationLevel: {
+    ReadUncommitted: 'ReadUncommitted',
+    ReadCommitted: 'ReadCommitted',
+    RepeatableRead: 'RepeatableRead',
     Serializable: 'Serializable'
   };
 
   export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+  export const MstTeamScalarFieldEnum: {
+    id: 'id',
+    teamName: 'teamName',
+    ownerName: 'ownerName',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MstTeamScalarFieldEnum = (typeof MstTeamScalarFieldEnum)[keyof typeof MstTeamScalarFieldEnum]
+
+
+  export const MstUserScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    role: 'role',
+    company: 'company',
+    status: 'status',
+    mstTeamId: 'mstTeamId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MstUserScalarFieldEnum = (typeof MstUserScalarFieldEnum)[keyof typeof MstUserScalarFieldEnum]
+
+
+  export const MstSpaceScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    key: 'key',
+    owner: 'owner',
+    status: 'status',
+    mstTeamId: 'mstTeamId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MstSpaceScalarFieldEnum = (typeof MstSpaceScalarFieldEnum)[keyof typeof MstSpaceScalarFieldEnum]
+
+
+  export const MstTaskScalarFieldEnum: {
+    id: 'id',
+    taskName: 'taskName',
+    assignee: 'assignee',
+    assigneeId: 'assigneeId',
+    spaceId: 'spaceId',
+    startDate: 'startDate',
+    dueDate: 'dueDate',
+    priority: 'priority',
+    status: 'status',
+    actualPoint: 'actualPoint',
+    estimatePoint: 'estimatePoint',
+    timeTrackedMs: 'timeTrackedMs',
+    url: 'url',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MstTaskScalarFieldEnum = (typeof MstTaskScalarFieldEnum)[keyof typeof MstTaskScalarFieldEnum]
+
+
+  export const MstIntScalarFieldEnum: {
+    id: 'id',
+    pulledAt: 'pulledAt',
+    userId: 'userId',
+    userName: 'userName',
+    spaceId: 'spaceId',
+    spaceName: 'spaceName',
+    month: 'month',
+    year: 'year',
+    recordCount: 'recordCount',
+    note: 'note'
+  };
+
+  export type MstIntScalarFieldEnum = (typeof MstIntScalarFieldEnum)[keyof typeof MstIntScalarFieldEnum]
 
 
   export const PostScalarFieldEnum: {
@@ -6774,6 +13477,14 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+  export const QueryMode: {
+    default: 'default',
+    insensitive: 'insensitive'
+  };
+
+  export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
   export const NullsOrder: {
     first: 'first',
     last: 'last'
@@ -6795,9 +13506,23 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'String'
    */
   export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
+    
+
+
+  /**
+   * Reference to a field of type 'String[]'
+   */
+  export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
     
 
 
@@ -6809,14 +13534,439 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'DateTime[]'
+   */
+  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float[]'
+   */
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
   /**
    * Deep Input Types
    */
 
+
+  export type MstTeamWhereInput = {
+    AND?: MstTeamWhereInput | MstTeamWhereInput[]
+    OR?: MstTeamWhereInput[]
+    NOT?: MstTeamWhereInput | MstTeamWhereInput[]
+    id?: IntFilter<"MstTeam"> | number
+    teamName?: StringFilter<"MstTeam"> | string
+    ownerName?: StringNullableFilter<"MstTeam"> | string | null
+    createdAt?: DateTimeFilter<"MstTeam"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTeam"> | Date | string
+    users?: MstUserListRelationFilter
+    spaces?: MstSpaceListRelationFilter
+  }
+
+  export type MstTeamOrderByWithRelationInput = {
+    id?: SortOrder
+    teamName?: SortOrder
+    ownerName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    users?: MstUserOrderByRelationAggregateInput
+    spaces?: MstSpaceOrderByRelationAggregateInput
+  }
+
+  export type MstTeamWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: MstTeamWhereInput | MstTeamWhereInput[]
+    OR?: MstTeamWhereInput[]
+    NOT?: MstTeamWhereInput | MstTeamWhereInput[]
+    teamName?: StringFilter<"MstTeam"> | string
+    ownerName?: StringNullableFilter<"MstTeam"> | string | null
+    createdAt?: DateTimeFilter<"MstTeam"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTeam"> | Date | string
+    users?: MstUserListRelationFilter
+    spaces?: MstSpaceListRelationFilter
+  }, "id">
+
+  export type MstTeamOrderByWithAggregationInput = {
+    id?: SortOrder
+    teamName?: SortOrder
+    ownerName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MstTeamCountOrderByAggregateInput
+    _avg?: MstTeamAvgOrderByAggregateInput
+    _max?: MstTeamMaxOrderByAggregateInput
+    _min?: MstTeamMinOrderByAggregateInput
+    _sum?: MstTeamSumOrderByAggregateInput
+  }
+
+  export type MstTeamScalarWhereWithAggregatesInput = {
+    AND?: MstTeamScalarWhereWithAggregatesInput | MstTeamScalarWhereWithAggregatesInput[]
+    OR?: MstTeamScalarWhereWithAggregatesInput[]
+    NOT?: MstTeamScalarWhereWithAggregatesInput | MstTeamScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"MstTeam"> | number
+    teamName?: StringWithAggregatesFilter<"MstTeam"> | string
+    ownerName?: StringNullableWithAggregatesFilter<"MstTeam"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"MstTeam"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MstTeam"> | Date | string
+  }
+
+  export type MstUserWhereInput = {
+    AND?: MstUserWhereInput | MstUserWhereInput[]
+    OR?: MstUserWhereInput[]
+    NOT?: MstUserWhereInput | MstUserWhereInput[]
+    id?: StringFilter<"MstUser"> | string
+    name?: StringFilter<"MstUser"> | string
+    role?: StringNullableFilter<"MstUser"> | string | null
+    company?: StringNullableFilter<"MstUser"> | string | null
+    status?: StringFilter<"MstUser"> | string
+    mstTeamId?: IntNullableFilter<"MstUser"> | number | null
+    createdAt?: DateTimeFilter<"MstUser"> | Date | string
+    updatedAt?: DateTimeFilter<"MstUser"> | Date | string
+    mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    tasks?: MstTaskListRelationFilter
+    ints?: MstIntListRelationFilter
+  }
+
+  export type MstUserOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    role?: SortOrderInput | SortOrder
+    company?: SortOrderInput | SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    mstTeam?: MstTeamOrderByWithRelationInput
+    tasks?: MstTaskOrderByRelationAggregateInput
+    ints?: MstIntOrderByRelationAggregateInput
+  }
+
+  export type MstUserWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: MstUserWhereInput | MstUserWhereInput[]
+    OR?: MstUserWhereInput[]
+    NOT?: MstUserWhereInput | MstUserWhereInput[]
+    name?: StringFilter<"MstUser"> | string
+    role?: StringNullableFilter<"MstUser"> | string | null
+    company?: StringNullableFilter<"MstUser"> | string | null
+    status?: StringFilter<"MstUser"> | string
+    mstTeamId?: IntNullableFilter<"MstUser"> | number | null
+    createdAt?: DateTimeFilter<"MstUser"> | Date | string
+    updatedAt?: DateTimeFilter<"MstUser"> | Date | string
+    mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    tasks?: MstTaskListRelationFilter
+    ints?: MstIntListRelationFilter
+  }, "id">
+
+  export type MstUserOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    role?: SortOrderInput | SortOrder
+    company?: SortOrderInput | SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MstUserCountOrderByAggregateInput
+    _avg?: MstUserAvgOrderByAggregateInput
+    _max?: MstUserMaxOrderByAggregateInput
+    _min?: MstUserMinOrderByAggregateInput
+    _sum?: MstUserSumOrderByAggregateInput
+  }
+
+  export type MstUserScalarWhereWithAggregatesInput = {
+    AND?: MstUserScalarWhereWithAggregatesInput | MstUserScalarWhereWithAggregatesInput[]
+    OR?: MstUserScalarWhereWithAggregatesInput[]
+    NOT?: MstUserScalarWhereWithAggregatesInput | MstUserScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MstUser"> | string
+    name?: StringWithAggregatesFilter<"MstUser"> | string
+    role?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
+    company?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
+    status?: StringWithAggregatesFilter<"MstUser"> | string
+    mstTeamId?: IntNullableWithAggregatesFilter<"MstUser"> | number | null
+    createdAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
+  }
+
+  export type MstSpaceWhereInput = {
+    AND?: MstSpaceWhereInput | MstSpaceWhereInput[]
+    OR?: MstSpaceWhereInput[]
+    NOT?: MstSpaceWhereInput | MstSpaceWhereInput[]
+    id?: StringFilter<"MstSpace"> | string
+    name?: StringFilter<"MstSpace"> | string
+    key?: StringNullableFilter<"MstSpace"> | string | null
+    owner?: StringNullableFilter<"MstSpace"> | string | null
+    status?: StringFilter<"MstSpace"> | string
+    mstTeamId?: IntNullableFilter<"MstSpace"> | number | null
+    createdAt?: DateTimeFilter<"MstSpace"> | Date | string
+    updatedAt?: DateTimeFilter<"MstSpace"> | Date | string
+    mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    tasks?: MstTaskListRelationFilter
+    ints?: MstIntListRelationFilter
+  }
+
+  export type MstSpaceOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    key?: SortOrderInput | SortOrder
+    owner?: SortOrderInput | SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    mstTeam?: MstTeamOrderByWithRelationInput
+    tasks?: MstTaskOrderByRelationAggregateInput
+    ints?: MstIntOrderByRelationAggregateInput
+  }
+
+  export type MstSpaceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: MstSpaceWhereInput | MstSpaceWhereInput[]
+    OR?: MstSpaceWhereInput[]
+    NOT?: MstSpaceWhereInput | MstSpaceWhereInput[]
+    name?: StringFilter<"MstSpace"> | string
+    key?: StringNullableFilter<"MstSpace"> | string | null
+    owner?: StringNullableFilter<"MstSpace"> | string | null
+    status?: StringFilter<"MstSpace"> | string
+    mstTeamId?: IntNullableFilter<"MstSpace"> | number | null
+    createdAt?: DateTimeFilter<"MstSpace"> | Date | string
+    updatedAt?: DateTimeFilter<"MstSpace"> | Date | string
+    mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    tasks?: MstTaskListRelationFilter
+    ints?: MstIntListRelationFilter
+  }, "id">
+
+  export type MstSpaceOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    key?: SortOrderInput | SortOrder
+    owner?: SortOrderInput | SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MstSpaceCountOrderByAggregateInput
+    _avg?: MstSpaceAvgOrderByAggregateInput
+    _max?: MstSpaceMaxOrderByAggregateInput
+    _min?: MstSpaceMinOrderByAggregateInput
+    _sum?: MstSpaceSumOrderByAggregateInput
+  }
+
+  export type MstSpaceScalarWhereWithAggregatesInput = {
+    AND?: MstSpaceScalarWhereWithAggregatesInput | MstSpaceScalarWhereWithAggregatesInput[]
+    OR?: MstSpaceScalarWhereWithAggregatesInput[]
+    NOT?: MstSpaceScalarWhereWithAggregatesInput | MstSpaceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MstSpace"> | string
+    name?: StringWithAggregatesFilter<"MstSpace"> | string
+    key?: StringNullableWithAggregatesFilter<"MstSpace"> | string | null
+    owner?: StringNullableWithAggregatesFilter<"MstSpace"> | string | null
+    status?: StringWithAggregatesFilter<"MstSpace"> | string
+    mstTeamId?: IntNullableWithAggregatesFilter<"MstSpace"> | number | null
+    createdAt?: DateTimeWithAggregatesFilter<"MstSpace"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MstSpace"> | Date | string
+  }
+
+  export type MstTaskWhereInput = {
+    AND?: MstTaskWhereInput | MstTaskWhereInput[]
+    OR?: MstTaskWhereInput[]
+    NOT?: MstTaskWhereInput | MstTaskWhereInput[]
+    id?: StringFilter<"MstTask"> | string
+    taskName?: StringFilter<"MstTask"> | string
+    assignee?: StringNullableFilter<"MstTask"> | string | null
+    assigneeId?: StringNullableFilter<"MstTask"> | string | null
+    spaceId?: StringNullableFilter<"MstTask"> | string | null
+    startDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    dueDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    priority?: StringNullableFilter<"MstTask"> | string | null
+    status?: StringNullableFilter<"MstTask"> | string | null
+    actualPoint?: FloatFilter<"MstTask"> | number
+    estimatePoint?: FloatFilter<"MstTask"> | number
+    timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
+    createdAt?: DateTimeFilter<"MstTask"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTask"> | Date | string
+    assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
+    space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+  }
+
+  export type MstTaskOrderByWithRelationInput = {
+    id?: SortOrder
+    taskName?: SortOrder
+    assignee?: SortOrderInput | SortOrder
+    assigneeId?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    startDate?: SortOrderInput | SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    priority?: SortOrderInput | SortOrder
+    status?: SortOrderInput | SortOrder
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+    url?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    assigneeUser?: MstUserOrderByWithRelationInput
+    space?: MstSpaceOrderByWithRelationInput
+  }
+
+  export type MstTaskWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: MstTaskWhereInput | MstTaskWhereInput[]
+    OR?: MstTaskWhereInput[]
+    NOT?: MstTaskWhereInput | MstTaskWhereInput[]
+    taskName?: StringFilter<"MstTask"> | string
+    assignee?: StringNullableFilter<"MstTask"> | string | null
+    assigneeId?: StringNullableFilter<"MstTask"> | string | null
+    spaceId?: StringNullableFilter<"MstTask"> | string | null
+    startDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    dueDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    priority?: StringNullableFilter<"MstTask"> | string | null
+    status?: StringNullableFilter<"MstTask"> | string | null
+    actualPoint?: FloatFilter<"MstTask"> | number
+    estimatePoint?: FloatFilter<"MstTask"> | number
+    timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
+    createdAt?: DateTimeFilter<"MstTask"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTask"> | Date | string
+    assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
+    space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+  }, "id">
+
+  export type MstTaskOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskName?: SortOrder
+    assignee?: SortOrderInput | SortOrder
+    assigneeId?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    startDate?: SortOrderInput | SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    priority?: SortOrderInput | SortOrder
+    status?: SortOrderInput | SortOrder
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+    url?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MstTaskCountOrderByAggregateInput
+    _avg?: MstTaskAvgOrderByAggregateInput
+    _max?: MstTaskMaxOrderByAggregateInput
+    _min?: MstTaskMinOrderByAggregateInput
+    _sum?: MstTaskSumOrderByAggregateInput
+  }
+
+  export type MstTaskScalarWhereWithAggregatesInput = {
+    AND?: MstTaskScalarWhereWithAggregatesInput | MstTaskScalarWhereWithAggregatesInput[]
+    OR?: MstTaskScalarWhereWithAggregatesInput[]
+    NOT?: MstTaskScalarWhereWithAggregatesInput | MstTaskScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MstTask"> | string
+    taskName?: StringWithAggregatesFilter<"MstTask"> | string
+    assignee?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    assigneeId?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    spaceId?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    startDate?: DateTimeNullableWithAggregatesFilter<"MstTask"> | Date | string | null
+    dueDate?: DateTimeNullableWithAggregatesFilter<"MstTask"> | Date | string | null
+    priority?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    status?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    actualPoint?: FloatWithAggregatesFilter<"MstTask"> | number
+    estimatePoint?: FloatWithAggregatesFilter<"MstTask"> | number
+    timeTrackedMs?: IntWithAggregatesFilter<"MstTask"> | number
+    url?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
+  }
+
+  export type MstIntWhereInput = {
+    AND?: MstIntWhereInput | MstIntWhereInput[]
+    OR?: MstIntWhereInput[]
+    NOT?: MstIntWhereInput | MstIntWhereInput[]
+    id?: IntFilter<"MstInt"> | number
+    pulledAt?: DateTimeFilter<"MstInt"> | Date | string
+    userId?: StringNullableFilter<"MstInt"> | string | null
+    userName?: StringNullableFilter<"MstInt"> | string | null
+    spaceId?: StringNullableFilter<"MstInt"> | string | null
+    spaceName?: StringNullableFilter<"MstInt"> | string | null
+    month?: IntNullableFilter<"MstInt"> | number | null
+    year?: IntNullableFilter<"MstInt"> | number | null
+    recordCount?: IntNullableFilter<"MstInt"> | number | null
+    note?: StringNullableFilter<"MstInt"> | string | null
+    user?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
+    space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+  }
+
+  export type MstIntOrderByWithRelationInput = {
+    id?: SortOrder
+    pulledAt?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    spaceName?: SortOrderInput | SortOrder
+    month?: SortOrderInput | SortOrder
+    year?: SortOrderInput | SortOrder
+    recordCount?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    user?: MstUserOrderByWithRelationInput
+    space?: MstSpaceOrderByWithRelationInput
+  }
+
+  export type MstIntWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: MstIntWhereInput | MstIntWhereInput[]
+    OR?: MstIntWhereInput[]
+    NOT?: MstIntWhereInput | MstIntWhereInput[]
+    pulledAt?: DateTimeFilter<"MstInt"> | Date | string
+    userId?: StringNullableFilter<"MstInt"> | string | null
+    userName?: StringNullableFilter<"MstInt"> | string | null
+    spaceId?: StringNullableFilter<"MstInt"> | string | null
+    spaceName?: StringNullableFilter<"MstInt"> | string | null
+    month?: IntNullableFilter<"MstInt"> | number | null
+    year?: IntNullableFilter<"MstInt"> | number | null
+    recordCount?: IntNullableFilter<"MstInt"> | number | null
+    note?: StringNullableFilter<"MstInt"> | string | null
+    user?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
+    space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+  }, "id">
+
+  export type MstIntOrderByWithAggregationInput = {
+    id?: SortOrder
+    pulledAt?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    spaceName?: SortOrderInput | SortOrder
+    month?: SortOrderInput | SortOrder
+    year?: SortOrderInput | SortOrder
+    recordCount?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    _count?: MstIntCountOrderByAggregateInput
+    _avg?: MstIntAvgOrderByAggregateInput
+    _max?: MstIntMaxOrderByAggregateInput
+    _min?: MstIntMinOrderByAggregateInput
+    _sum?: MstIntSumOrderByAggregateInput
+  }
+
+  export type MstIntScalarWhereWithAggregatesInput = {
+    AND?: MstIntScalarWhereWithAggregatesInput | MstIntScalarWhereWithAggregatesInput[]
+    OR?: MstIntScalarWhereWithAggregatesInput[]
+    NOT?: MstIntScalarWhereWithAggregatesInput | MstIntScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"MstInt"> | number
+    pulledAt?: DateTimeWithAggregatesFilter<"MstInt"> | Date | string
+    userId?: StringNullableWithAggregatesFilter<"MstInt"> | string | null
+    userName?: StringNullableWithAggregatesFilter<"MstInt"> | string | null
+    spaceId?: StringNullableWithAggregatesFilter<"MstInt"> | string | null
+    spaceName?: StringNullableWithAggregatesFilter<"MstInt"> | string | null
+    month?: IntNullableWithAggregatesFilter<"MstInt"> | number | null
+    year?: IntNullableWithAggregatesFilter<"MstInt"> | number | null
+    recordCount?: IntNullableWithAggregatesFilter<"MstInt"> | number | null
+    note?: StringNullableWithAggregatesFilter<"MstInt"> | string | null
+  }
 
   export type PostWhereInput = {
     AND?: PostWhereInput | PostWhereInput[]
@@ -7125,6 +14275,445 @@ export namespace Prisma {
     identifier?: StringWithAggregatesFilter<"VerificationToken"> | string
     token?: StringWithAggregatesFilter<"VerificationToken"> | string
     expires?: DateTimeWithAggregatesFilter<"VerificationToken"> | Date | string
+  }
+
+  export type MstTeamCreateInput = {
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: MstUserCreateNestedManyWithoutMstTeamInput
+    spaces?: MstSpaceCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamUncheckedCreateInput = {
+    id?: number
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: MstUserUncheckedCreateNestedManyWithoutMstTeamInput
+    spaces?: MstSpaceUncheckedCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamUpdateInput = {
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: MstUserUpdateManyWithoutMstTeamNestedInput
+    spaces?: MstSpaceUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTeamUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: MstUserUncheckedUpdateManyWithoutMstTeamNestedInput
+    spaces?: MstSpaceUncheckedUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTeamCreateManyInput = {
+    id?: number
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTeamUpdateManyMutationInput = {
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTeamUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstUserCreateInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUncheckedCreateInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserCreateManyInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstUserUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstUserUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstSpaceCreateInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutSpacesInput
+    tasks?: MstTaskCreateNestedManyWithoutSpaceInput
+    ints?: MstIntCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceUncheckedCreateInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutSpaceInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutSpacesNestedInput
+    tasks?: MstTaskUpdateManyWithoutSpaceNestedInput
+    ints?: MstIntUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutSpaceNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceCreateManyInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstSpaceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstSpaceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskCreateInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
+    space?: MstSpaceCreateNestedOneWithoutTasksInput
+  }
+
+  export type MstTaskUncheckedCreateInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    assigneeId?: string | null
+    spaceId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
+    space?: MstSpaceUpdateOneWithoutTasksNestedInput
+  }
+
+  export type MstTaskUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskCreateManyInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    assigneeId?: string | null
+    spaceId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstIntCreateInput = {
+    pulledAt?: Date | string
+    userName?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+    user?: MstUserCreateNestedOneWithoutIntsInput
+    space?: MstSpaceCreateNestedOneWithoutIntsInput
+  }
+
+  export type MstIntUncheckedCreateInput = {
+    id?: number
+    pulledAt?: Date | string
+    userId?: string | null
+    userName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstIntUpdateInput = {
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: MstUserUpdateOneWithoutIntsNestedInput
+    space?: MstSpaceUpdateOneWithoutIntsNestedInput
+  }
+
+  export type MstIntUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstIntCreateManyInput = {
+    id?: number
+    pulledAt?: Date | string
+    userId?: string | null
+    userName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstIntUpdateManyMutationInput = {
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstIntUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PostCreateInput = {
@@ -7450,8 +15039,8 @@ export namespace Prisma {
 
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -7461,8 +15050,8 @@ export namespace Prisma {
 
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -7470,18 +15059,472 @@ export namespace Prisma {
     contains?: string | StringFieldRefInput<$PrismaModel>
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
     not?: NestedStringFilter<$PrismaModel> | string
+  }
+
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type MstUserListRelationFilter = {
+    every?: MstUserWhereInput
+    some?: MstUserWhereInput
+    none?: MstUserWhereInput
+  }
+
+  export type MstSpaceListRelationFilter = {
+    every?: MstSpaceWhereInput
+    some?: MstSpaceWhereInput
+    none?: MstSpaceWhereInput
+  }
+
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
+  export type MstUserOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MstSpaceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MstTeamCountOrderByAggregateInput = {
+    id?: SortOrder
+    teamName?: SortOrder
+    ownerName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTeamAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type MstTeamMaxOrderByAggregateInput = {
+    id?: SortOrder
+    teamName?: SortOrder
+    ownerName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTeamMinOrderByAggregateInput = {
+    id?: SortOrder
+    teamName?: SortOrder
+    ownerName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTeamSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type StringWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type MstTeamNullableScalarRelationFilter = {
+    is?: MstTeamWhereInput | null
+    isNot?: MstTeamWhereInput | null
+  }
+
+  export type MstTaskListRelationFilter = {
+    every?: MstTaskWhereInput
+    some?: MstTaskWhereInput
+    none?: MstTaskWhereInput
+  }
+
+  export type MstIntListRelationFilter = {
+    every?: MstIntWhereInput
+    some?: MstIntWhereInput
+    none?: MstIntWhereInput
+  }
+
+  export type MstTaskOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MstIntOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type MstUserCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    role?: SortOrder
+    company?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstUserAvgOrderByAggregateInput = {
+    mstTeamId?: SortOrder
+  }
+
+  export type MstUserMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    role?: SortOrder
+    company?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstUserMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    role?: SortOrder
+    company?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstUserSumOrderByAggregateInput = {
+    mstTeamId?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type MstSpaceCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    key?: SortOrder
+    owner?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstSpaceAvgOrderByAggregateInput = {
+    mstTeamId?: SortOrder
+  }
+
+  export type MstSpaceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    key?: SortOrder
+    owner?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstSpaceMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    key?: SortOrder
+    owner?: SortOrder
+    status?: SortOrder
+    mstTeamId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstSpaceSumOrderByAggregateInput = {
+    mstTeamId?: SortOrder
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type FloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type MstUserNullableScalarRelationFilter = {
+    is?: MstUserWhereInput | null
+    isNot?: MstUserWhereInput | null
+  }
+
+  export type MstSpaceNullableScalarRelationFilter = {
+    is?: MstSpaceWhereInput | null
+    isNot?: MstSpaceWhereInput | null
+  }
+
+  export type MstTaskCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskName?: SortOrder
+    assignee?: SortOrder
+    assigneeId?: SortOrder
+    spaceId?: SortOrder
+    startDate?: SortOrder
+    dueDate?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+    url?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTaskAvgOrderByAggregateInput = {
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+  }
+
+  export type MstTaskMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskName?: SortOrder
+    assignee?: SortOrder
+    assigneeId?: SortOrder
+    spaceId?: SortOrder
+    startDate?: SortOrder
+    dueDate?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+    url?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTaskMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskName?: SortOrder
+    assignee?: SortOrder
+    assigneeId?: SortOrder
+    spaceId?: SortOrder
+    startDate?: SortOrder
+    dueDate?: SortOrder
+    priority?: SortOrder
+    status?: SortOrder
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+    url?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTaskSumOrderByAggregateInput = {
+    actualPoint?: SortOrder
+    estimatePoint?: SortOrder
+    timeTrackedMs?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type MstIntCountOrderByAggregateInput = {
+    id?: SortOrder
+    pulledAt?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    month?: SortOrder
+    year?: SortOrder
+    recordCount?: SortOrder
+    note?: SortOrder
+  }
+
+  export type MstIntAvgOrderByAggregateInput = {
+    id?: SortOrder
+    month?: SortOrder
+    year?: SortOrder
+    recordCount?: SortOrder
+  }
+
+  export type MstIntMaxOrderByAggregateInput = {
+    id?: SortOrder
+    pulledAt?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    month?: SortOrder
+    year?: SortOrder
+    recordCount?: SortOrder
+    note?: SortOrder
+  }
+
+  export type MstIntMinOrderByAggregateInput = {
+    id?: SortOrder
+    pulledAt?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    month?: SortOrder
+    year?: SortOrder
+    recordCount?: SortOrder
+    note?: SortOrder
+  }
+
+  export type MstIntSumOrderByAggregateInput = {
+    id?: SortOrder
+    month?: SortOrder
+    year?: SortOrder
+    recordCount?: SortOrder
   }
 
   export type UserScalarRelationFilter = {
@@ -7519,83 +15562,6 @@ export namespace Prisma {
 
   export type PostSumOrderByAggregateInput = {
     id?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type StringWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedStringFilter<$PrismaModel>
-    _max?: NestedStringFilter<$PrismaModel>
-  }
-
-  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type StringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type SortOrderInput = {
-    sort: SortOrder
-    nulls?: NullsOrder
   }
 
   export type AccountProviderProviderAccountIdCompoundUniqueInput = {
@@ -7661,39 +15627,6 @@ export namespace Prisma {
     refresh_token_expires_in?: SortOrder
   }
 
-  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
   export type SessionCountOrderByAggregateInput = {
     id?: SortOrder
     sessionToken?: SortOrder
@@ -7713,17 +15646,6 @@ export namespace Prisma {
     sessionToken?: SortOrder
     userId?: SortOrder
     expires?: SortOrder
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type AccountListRelationFilter = {
@@ -7780,20 +15702,6 @@ export namespace Prisma {
     image?: SortOrder
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type VerificationTokenIdentifierTokenCompoundUniqueInput = {
     identifier: string
     token: string
@@ -7817,26 +15725,72 @@ export namespace Prisma {
     expires?: SortOrder
   }
 
-  export type UserCreateNestedOneWithoutPostsInput = {
-    create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutPostsInput
-    connect?: UserWhereUniqueInput
+  export type MstUserCreateNestedManyWithoutMstTeamInput = {
+    create?: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput> | MstUserCreateWithoutMstTeamInput[] | MstUserUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstUserCreateOrConnectWithoutMstTeamInput | MstUserCreateOrConnectWithoutMstTeamInput[]
+    createMany?: MstUserCreateManyMstTeamInputEnvelope
+    connect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+  }
+
+  export type MstSpaceCreateNestedManyWithoutMstTeamInput = {
+    create?: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput> | MstSpaceCreateWithoutMstTeamInput[] | MstSpaceUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutMstTeamInput | MstSpaceCreateOrConnectWithoutMstTeamInput[]
+    createMany?: MstSpaceCreateManyMstTeamInputEnvelope
+    connect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+  }
+
+  export type MstUserUncheckedCreateNestedManyWithoutMstTeamInput = {
+    create?: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput> | MstUserCreateWithoutMstTeamInput[] | MstUserUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstUserCreateOrConnectWithoutMstTeamInput | MstUserCreateOrConnectWithoutMstTeamInput[]
+    createMany?: MstUserCreateManyMstTeamInputEnvelope
+    connect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+  }
+
+  export type MstSpaceUncheckedCreateNestedManyWithoutMstTeamInput = {
+    create?: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput> | MstSpaceCreateWithoutMstTeamInput[] | MstSpaceUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutMstTeamInput | MstSpaceCreateOrConnectWithoutMstTeamInput[]
+    createMany?: MstSpaceCreateManyMstTeamInputEnvelope
+    connect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
 
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
 
-  export type UserUpdateOneRequiredWithoutPostsNestedInput = {
-    create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutPostsInput
-    upsert?: UserUpsertWithoutPostsInput
-    connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPostsInput, UserUpdateWithoutPostsInput>, UserUncheckedUpdateWithoutPostsInput>
+  export type MstUserUpdateManyWithoutMstTeamNestedInput = {
+    create?: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput> | MstUserCreateWithoutMstTeamInput[] | MstUserUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstUserCreateOrConnectWithoutMstTeamInput | MstUserCreateOrConnectWithoutMstTeamInput[]
+    upsert?: MstUserUpsertWithWhereUniqueWithoutMstTeamInput | MstUserUpsertWithWhereUniqueWithoutMstTeamInput[]
+    createMany?: MstUserCreateManyMstTeamInputEnvelope
+    set?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    disconnect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    delete?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    connect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    update?: MstUserUpdateWithWhereUniqueWithoutMstTeamInput | MstUserUpdateWithWhereUniqueWithoutMstTeamInput[]
+    updateMany?: MstUserUpdateManyWithWhereWithoutMstTeamInput | MstUserUpdateManyWithWhereWithoutMstTeamInput[]
+    deleteMany?: MstUserScalarWhereInput | MstUserScalarWhereInput[]
+  }
+
+  export type MstSpaceUpdateManyWithoutMstTeamNestedInput = {
+    create?: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput> | MstSpaceCreateWithoutMstTeamInput[] | MstSpaceUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutMstTeamInput | MstSpaceCreateOrConnectWithoutMstTeamInput[]
+    upsert?: MstSpaceUpsertWithWhereUniqueWithoutMstTeamInput | MstSpaceUpsertWithWhereUniqueWithoutMstTeamInput[]
+    createMany?: MstSpaceCreateManyMstTeamInputEnvelope
+    set?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    disconnect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    delete?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    connect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    update?: MstSpaceUpdateWithWhereUniqueWithoutMstTeamInput | MstSpaceUpdateWithWhereUniqueWithoutMstTeamInput[]
+    updateMany?: MstSpaceUpdateManyWithWhereWithoutMstTeamInput | MstSpaceUpdateManyWithWhereWithoutMstTeamInput[]
+    deleteMany?: MstSpaceScalarWhereInput | MstSpaceScalarWhereInput[]
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -7847,14 +15801,104 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type UserCreateNestedOneWithoutAccountsInput = {
-    create?: XOR<UserCreateWithoutAccountsInput, UserUncheckedCreateWithoutAccountsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutAccountsInput
-    connect?: UserWhereUniqueInput
+  export type MstUserUncheckedUpdateManyWithoutMstTeamNestedInput = {
+    create?: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput> | MstUserCreateWithoutMstTeamInput[] | MstUserUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstUserCreateOrConnectWithoutMstTeamInput | MstUserCreateOrConnectWithoutMstTeamInput[]
+    upsert?: MstUserUpsertWithWhereUniqueWithoutMstTeamInput | MstUserUpsertWithWhereUniqueWithoutMstTeamInput[]
+    createMany?: MstUserCreateManyMstTeamInputEnvelope
+    set?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    disconnect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    delete?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    connect?: MstUserWhereUniqueInput | MstUserWhereUniqueInput[]
+    update?: MstUserUpdateWithWhereUniqueWithoutMstTeamInput | MstUserUpdateWithWhereUniqueWithoutMstTeamInput[]
+    updateMany?: MstUserUpdateManyWithWhereWithoutMstTeamInput | MstUserUpdateManyWithWhereWithoutMstTeamInput[]
+    deleteMany?: MstUserScalarWhereInput | MstUserScalarWhereInput[]
   }
 
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
+  export type MstSpaceUncheckedUpdateManyWithoutMstTeamNestedInput = {
+    create?: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput> | MstSpaceCreateWithoutMstTeamInput[] | MstSpaceUncheckedCreateWithoutMstTeamInput[]
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutMstTeamInput | MstSpaceCreateOrConnectWithoutMstTeamInput[]
+    upsert?: MstSpaceUpsertWithWhereUniqueWithoutMstTeamInput | MstSpaceUpsertWithWhereUniqueWithoutMstTeamInput[]
+    createMany?: MstSpaceCreateManyMstTeamInputEnvelope
+    set?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    disconnect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    delete?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    connect?: MstSpaceWhereUniqueInput | MstSpaceWhereUniqueInput[]
+    update?: MstSpaceUpdateWithWhereUniqueWithoutMstTeamInput | MstSpaceUpdateWithWhereUniqueWithoutMstTeamInput[]
+    updateMany?: MstSpaceUpdateManyWithWhereWithoutMstTeamInput | MstSpaceUpdateManyWithWhereWithoutMstTeamInput[]
+    deleteMany?: MstSpaceScalarWhereInput | MstSpaceScalarWhereInput[]
+  }
+
+  export type MstTeamCreateNestedOneWithoutUsersInput = {
+    create?: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
+    connectOrCreate?: MstTeamCreateOrConnectWithoutUsersInput
+    connect?: MstTeamWhereUniqueInput
+  }
+
+  export type MstTaskCreateNestedManyWithoutAssigneeUserInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
+    createMany?: MstTaskCreateManyAssigneeUserInputEnvelope
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+  }
+
+  export type MstIntCreateNestedManyWithoutUserInput = {
+    create?: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput> | MstIntCreateWithoutUserInput[] | MstIntUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
+    createMany?: MstIntCreateManyUserInputEnvelope
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
+    createMany?: MstTaskCreateManyAssigneeUserInputEnvelope
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+  }
+
+  export type MstIntUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput> | MstIntCreateWithoutUserInput[] | MstIntUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
+    createMany?: MstIntCreateManyUserInputEnvelope
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type MstTeamUpdateOneWithoutUsersNestedInput = {
+    create?: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
+    connectOrCreate?: MstTeamCreateOrConnectWithoutUsersInput
+    upsert?: MstTeamUpsertWithoutUsersInput
+    disconnect?: MstTeamWhereInput | boolean
+    delete?: MstTeamWhereInput | boolean
+    connect?: MstTeamWhereUniqueInput
+    update?: XOR<XOR<MstTeamUpdateToOneWithWhereWithoutUsersInput, MstTeamUpdateWithoutUsersInput>, MstTeamUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type MstTaskUpdateManyWithoutAssigneeUserNestedInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
+    upsert?: MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput | MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput[]
+    createMany?: MstTaskCreateManyAssigneeUserInputEnvelope
+    set?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    disconnect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    delete?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    update?: MstTaskUpdateWithWhereUniqueWithoutAssigneeUserInput | MstTaskUpdateWithWhereUniqueWithoutAssigneeUserInput[]
+    updateMany?: MstTaskUpdateManyWithWhereWithoutAssigneeUserInput | MstTaskUpdateManyWithWhereWithoutAssigneeUserInput[]
+    deleteMany?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+  }
+
+  export type MstIntUpdateManyWithoutUserNestedInput = {
+    create?: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput> | MstIntCreateWithoutUserInput[] | MstIntUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
+    upsert?: MstIntUpsertWithWhereUniqueWithoutUserInput | MstIntUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: MstIntCreateManyUserInputEnvelope
+    set?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    disconnect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    delete?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    update?: MstIntUpdateWithWhereUniqueWithoutUserInput | MstIntUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: MstIntUpdateManyWithWhereWithoutUserInput | MstIntUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
   }
 
   export type NullableIntFieldUpdateOperationsInput = {
@@ -7863,6 +15907,230 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
+    upsert?: MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput | MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput[]
+    createMany?: MstTaskCreateManyAssigneeUserInputEnvelope
+    set?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    disconnect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    delete?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    update?: MstTaskUpdateWithWhereUniqueWithoutAssigneeUserInput | MstTaskUpdateWithWhereUniqueWithoutAssigneeUserInput[]
+    updateMany?: MstTaskUpdateManyWithWhereWithoutAssigneeUserInput | MstTaskUpdateManyWithWhereWithoutAssigneeUserInput[]
+    deleteMany?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+  }
+
+  export type MstIntUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput> | MstIntCreateWithoutUserInput[] | MstIntUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
+    upsert?: MstIntUpsertWithWhereUniqueWithoutUserInput | MstIntUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: MstIntCreateManyUserInputEnvelope
+    set?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    disconnect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    delete?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    update?: MstIntUpdateWithWhereUniqueWithoutUserInput | MstIntUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: MstIntUpdateManyWithWhereWithoutUserInput | MstIntUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
+  }
+
+  export type MstTeamCreateNestedOneWithoutSpacesInput = {
+    create?: XOR<MstTeamCreateWithoutSpacesInput, MstTeamUncheckedCreateWithoutSpacesInput>
+    connectOrCreate?: MstTeamCreateOrConnectWithoutSpacesInput
+    connect?: MstTeamWhereUniqueInput
+  }
+
+  export type MstTaskCreateNestedManyWithoutSpaceInput = {
+    create?: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput> | MstTaskCreateWithoutSpaceInput[] | MstTaskUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutSpaceInput | MstTaskCreateOrConnectWithoutSpaceInput[]
+    createMany?: MstTaskCreateManySpaceInputEnvelope
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+  }
+
+  export type MstIntCreateNestedManyWithoutSpaceInput = {
+    create?: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput> | MstIntCreateWithoutSpaceInput[] | MstIntUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutSpaceInput | MstIntCreateOrConnectWithoutSpaceInput[]
+    createMany?: MstIntCreateManySpaceInputEnvelope
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type MstTaskUncheckedCreateNestedManyWithoutSpaceInput = {
+    create?: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput> | MstTaskCreateWithoutSpaceInput[] | MstTaskUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutSpaceInput | MstTaskCreateOrConnectWithoutSpaceInput[]
+    createMany?: MstTaskCreateManySpaceInputEnvelope
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+  }
+
+  export type MstIntUncheckedCreateNestedManyWithoutSpaceInput = {
+    create?: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput> | MstIntCreateWithoutSpaceInput[] | MstIntUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutSpaceInput | MstIntCreateOrConnectWithoutSpaceInput[]
+    createMany?: MstIntCreateManySpaceInputEnvelope
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type MstTeamUpdateOneWithoutSpacesNestedInput = {
+    create?: XOR<MstTeamCreateWithoutSpacesInput, MstTeamUncheckedCreateWithoutSpacesInput>
+    connectOrCreate?: MstTeamCreateOrConnectWithoutSpacesInput
+    upsert?: MstTeamUpsertWithoutSpacesInput
+    disconnect?: MstTeamWhereInput | boolean
+    delete?: MstTeamWhereInput | boolean
+    connect?: MstTeamWhereUniqueInput
+    update?: XOR<XOR<MstTeamUpdateToOneWithWhereWithoutSpacesInput, MstTeamUpdateWithoutSpacesInput>, MstTeamUncheckedUpdateWithoutSpacesInput>
+  }
+
+  export type MstTaskUpdateManyWithoutSpaceNestedInput = {
+    create?: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput> | MstTaskCreateWithoutSpaceInput[] | MstTaskUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutSpaceInput | MstTaskCreateOrConnectWithoutSpaceInput[]
+    upsert?: MstTaskUpsertWithWhereUniqueWithoutSpaceInput | MstTaskUpsertWithWhereUniqueWithoutSpaceInput[]
+    createMany?: MstTaskCreateManySpaceInputEnvelope
+    set?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    disconnect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    delete?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    update?: MstTaskUpdateWithWhereUniqueWithoutSpaceInput | MstTaskUpdateWithWhereUniqueWithoutSpaceInput[]
+    updateMany?: MstTaskUpdateManyWithWhereWithoutSpaceInput | MstTaskUpdateManyWithWhereWithoutSpaceInput[]
+    deleteMany?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+  }
+
+  export type MstIntUpdateManyWithoutSpaceNestedInput = {
+    create?: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput> | MstIntCreateWithoutSpaceInput[] | MstIntUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutSpaceInput | MstIntCreateOrConnectWithoutSpaceInput[]
+    upsert?: MstIntUpsertWithWhereUniqueWithoutSpaceInput | MstIntUpsertWithWhereUniqueWithoutSpaceInput[]
+    createMany?: MstIntCreateManySpaceInputEnvelope
+    set?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    disconnect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    delete?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    update?: MstIntUpdateWithWhereUniqueWithoutSpaceInput | MstIntUpdateWithWhereUniqueWithoutSpaceInput[]
+    updateMany?: MstIntUpdateManyWithWhereWithoutSpaceInput | MstIntUpdateManyWithWhereWithoutSpaceInput[]
+    deleteMany?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
+  }
+
+  export type MstTaskUncheckedUpdateManyWithoutSpaceNestedInput = {
+    create?: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput> | MstTaskCreateWithoutSpaceInput[] | MstTaskUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstTaskCreateOrConnectWithoutSpaceInput | MstTaskCreateOrConnectWithoutSpaceInput[]
+    upsert?: MstTaskUpsertWithWhereUniqueWithoutSpaceInput | MstTaskUpsertWithWhereUniqueWithoutSpaceInput[]
+    createMany?: MstTaskCreateManySpaceInputEnvelope
+    set?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    disconnect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    delete?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    connect?: MstTaskWhereUniqueInput | MstTaskWhereUniqueInput[]
+    update?: MstTaskUpdateWithWhereUniqueWithoutSpaceInput | MstTaskUpdateWithWhereUniqueWithoutSpaceInput[]
+    updateMany?: MstTaskUpdateManyWithWhereWithoutSpaceInput | MstTaskUpdateManyWithWhereWithoutSpaceInput[]
+    deleteMany?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+  }
+
+  export type MstIntUncheckedUpdateManyWithoutSpaceNestedInput = {
+    create?: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput> | MstIntCreateWithoutSpaceInput[] | MstIntUncheckedCreateWithoutSpaceInput[]
+    connectOrCreate?: MstIntCreateOrConnectWithoutSpaceInput | MstIntCreateOrConnectWithoutSpaceInput[]
+    upsert?: MstIntUpsertWithWhereUniqueWithoutSpaceInput | MstIntUpsertWithWhereUniqueWithoutSpaceInput[]
+    createMany?: MstIntCreateManySpaceInputEnvelope
+    set?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    disconnect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    delete?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+    update?: MstIntUpdateWithWhereUniqueWithoutSpaceInput | MstIntUpdateWithWhereUniqueWithoutSpaceInput[]
+    updateMany?: MstIntUpdateManyWithWhereWithoutSpaceInput | MstIntUpdateManyWithWhereWithoutSpaceInput[]
+    deleteMany?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
+  }
+
+  export type MstUserCreateNestedOneWithoutTasksInput = {
+    create?: XOR<MstUserCreateWithoutTasksInput, MstUserUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutTasksInput
+    connect?: MstUserWhereUniqueInput
+  }
+
+  export type MstSpaceCreateNestedOneWithoutTasksInput = {
+    create?: XOR<MstSpaceCreateWithoutTasksInput, MstSpaceUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutTasksInput
+    connect?: MstSpaceWhereUniqueInput
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type MstUserUpdateOneWithoutTasksNestedInput = {
+    create?: XOR<MstUserCreateWithoutTasksInput, MstUserUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutTasksInput
+    upsert?: MstUserUpsertWithoutTasksInput
+    disconnect?: MstUserWhereInput | boolean
+    delete?: MstUserWhereInput | boolean
+    connect?: MstUserWhereUniqueInput
+    update?: XOR<XOR<MstUserUpdateToOneWithWhereWithoutTasksInput, MstUserUpdateWithoutTasksInput>, MstUserUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type MstSpaceUpdateOneWithoutTasksNestedInput = {
+    create?: XOR<MstSpaceCreateWithoutTasksInput, MstSpaceUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutTasksInput
+    upsert?: MstSpaceUpsertWithoutTasksInput
+    disconnect?: MstSpaceWhereInput | boolean
+    delete?: MstSpaceWhereInput | boolean
+    connect?: MstSpaceWhereUniqueInput
+    update?: XOR<XOR<MstSpaceUpdateToOneWithWhereWithoutTasksInput, MstSpaceUpdateWithoutTasksInput>, MstSpaceUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type MstUserCreateNestedOneWithoutIntsInput = {
+    create?: XOR<MstUserCreateWithoutIntsInput, MstUserUncheckedCreateWithoutIntsInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutIntsInput
+    connect?: MstUserWhereUniqueInput
+  }
+
+  export type MstSpaceCreateNestedOneWithoutIntsInput = {
+    create?: XOR<MstSpaceCreateWithoutIntsInput, MstSpaceUncheckedCreateWithoutIntsInput>
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutIntsInput
+    connect?: MstSpaceWhereUniqueInput
+  }
+
+  export type MstUserUpdateOneWithoutIntsNestedInput = {
+    create?: XOR<MstUserCreateWithoutIntsInput, MstUserUncheckedCreateWithoutIntsInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutIntsInput
+    upsert?: MstUserUpsertWithoutIntsInput
+    disconnect?: MstUserWhereInput | boolean
+    delete?: MstUserWhereInput | boolean
+    connect?: MstUserWhereUniqueInput
+    update?: XOR<XOR<MstUserUpdateToOneWithWhereWithoutIntsInput, MstUserUpdateWithoutIntsInput>, MstUserUncheckedUpdateWithoutIntsInput>
+  }
+
+  export type MstSpaceUpdateOneWithoutIntsNestedInput = {
+    create?: XOR<MstSpaceCreateWithoutIntsInput, MstSpaceUncheckedCreateWithoutIntsInput>
+    connectOrCreate?: MstSpaceCreateOrConnectWithoutIntsInput
+    upsert?: MstSpaceUpsertWithoutIntsInput
+    disconnect?: MstSpaceWhereInput | boolean
+    delete?: MstSpaceWhereInput | boolean
+    connect?: MstSpaceWhereUniqueInput
+    update?: XOR<XOR<MstSpaceUpdateToOneWithWhereWithoutIntsInput, MstSpaceUpdateWithoutIntsInput>, MstSpaceUncheckedUpdateWithoutIntsInput>
+  }
+
+  export type UserCreateNestedOneWithoutPostsInput = {
+    create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPostsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutPostsNestedInput = {
+    create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPostsInput
+    upsert?: UserUpsertWithoutPostsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPostsInput, UserUpdateWithoutPostsInput>, UserUncheckedUpdateWithoutPostsInput>
+  }
+
+  export type UserCreateNestedOneWithoutAccountsInput = {
+    create?: XOR<UserCreateWithoutAccountsInput, UserUncheckedCreateWithoutAccountsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAccountsInput
+    connect?: UserWhereUniqueInput
   }
 
   export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
@@ -7927,10 +16195,6 @@ export namespace Prisma {
     connectOrCreate?: PostCreateOrConnectWithoutCreatedByInput | PostCreateOrConnectWithoutCreatedByInput[]
     createMany?: PostCreateManyCreatedByInputEnvelope
     connect?: PostWhereUniqueInput | PostWhereUniqueInput[]
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type AccountUpdateManyWithoutUserNestedInput = {
@@ -8019,8 +16283,8 @@ export namespace Prisma {
 
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -8030,8 +16294,8 @@ export namespace Prisma {
 
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -8042,10 +16306,24 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -8055,8 +16333,8 @@ export namespace Prisma {
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -8071,8 +16349,8 @@ export namespace Prisma {
 
   export type NestedFloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
     lt?: number | FloatFieldRefInput<$PrismaModel>
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
@@ -8082,8 +16360,8 @@ export namespace Prisma {
 
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -8097,49 +16375,10 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type NestedStringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     lt?: string | StringFieldRefInput<$PrismaModel>
     lte?: string | StringFieldRefInput<$PrismaModel>
     gt?: string | StringFieldRefInput<$PrismaModel>
@@ -8153,10 +16392,35 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     lt?: number | IntFieldRefInput<$PrismaModel>
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
@@ -8171,8 +16435,8 @@ export namespace Prisma {
 
   export type NestedFloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
     lt?: number | FloatFieldRefInput<$PrismaModel>
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
@@ -8182,8 +16446,8 @@ export namespace Prisma {
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -8193,8 +16457,8 @@ export namespace Prisma {
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | null
-    notIn?: Date[] | string[] | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
     lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
@@ -8203,6 +16467,761 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type MstUserCreateWithoutMstTeamInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUncheckedCreateWithoutMstTeamInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserCreateOrConnectWithoutMstTeamInput = {
+    where: MstUserWhereUniqueInput
+    create: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput>
+  }
+
+  export type MstUserCreateManyMstTeamInputEnvelope = {
+    data: MstUserCreateManyMstTeamInput | MstUserCreateManyMstTeamInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstSpaceCreateWithoutMstTeamInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskCreateNestedManyWithoutSpaceInput
+    ints?: MstIntCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceUncheckedCreateWithoutMstTeamInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutSpaceInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceCreateOrConnectWithoutMstTeamInput = {
+    where: MstSpaceWhereUniqueInput
+    create: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput>
+  }
+
+  export type MstSpaceCreateManyMstTeamInputEnvelope = {
+    data: MstSpaceCreateManyMstTeamInput | MstSpaceCreateManyMstTeamInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstUserUpsertWithWhereUniqueWithoutMstTeamInput = {
+    where: MstUserWhereUniqueInput
+    update: XOR<MstUserUpdateWithoutMstTeamInput, MstUserUncheckedUpdateWithoutMstTeamInput>
+    create: XOR<MstUserCreateWithoutMstTeamInput, MstUserUncheckedCreateWithoutMstTeamInput>
+  }
+
+  export type MstUserUpdateWithWhereUniqueWithoutMstTeamInput = {
+    where: MstUserWhereUniqueInput
+    data: XOR<MstUserUpdateWithoutMstTeamInput, MstUserUncheckedUpdateWithoutMstTeamInput>
+  }
+
+  export type MstUserUpdateManyWithWhereWithoutMstTeamInput = {
+    where: MstUserScalarWhereInput
+    data: XOR<MstUserUpdateManyMutationInput, MstUserUncheckedUpdateManyWithoutMstTeamInput>
+  }
+
+  export type MstUserScalarWhereInput = {
+    AND?: MstUserScalarWhereInput | MstUserScalarWhereInput[]
+    OR?: MstUserScalarWhereInput[]
+    NOT?: MstUserScalarWhereInput | MstUserScalarWhereInput[]
+    id?: StringFilter<"MstUser"> | string
+    name?: StringFilter<"MstUser"> | string
+    role?: StringNullableFilter<"MstUser"> | string | null
+    company?: StringNullableFilter<"MstUser"> | string | null
+    status?: StringFilter<"MstUser"> | string
+    mstTeamId?: IntNullableFilter<"MstUser"> | number | null
+    createdAt?: DateTimeFilter<"MstUser"> | Date | string
+    updatedAt?: DateTimeFilter<"MstUser"> | Date | string
+  }
+
+  export type MstSpaceUpsertWithWhereUniqueWithoutMstTeamInput = {
+    where: MstSpaceWhereUniqueInput
+    update: XOR<MstSpaceUpdateWithoutMstTeamInput, MstSpaceUncheckedUpdateWithoutMstTeamInput>
+    create: XOR<MstSpaceCreateWithoutMstTeamInput, MstSpaceUncheckedCreateWithoutMstTeamInput>
+  }
+
+  export type MstSpaceUpdateWithWhereUniqueWithoutMstTeamInput = {
+    where: MstSpaceWhereUniqueInput
+    data: XOR<MstSpaceUpdateWithoutMstTeamInput, MstSpaceUncheckedUpdateWithoutMstTeamInput>
+  }
+
+  export type MstSpaceUpdateManyWithWhereWithoutMstTeamInput = {
+    where: MstSpaceScalarWhereInput
+    data: XOR<MstSpaceUpdateManyMutationInput, MstSpaceUncheckedUpdateManyWithoutMstTeamInput>
+  }
+
+  export type MstSpaceScalarWhereInput = {
+    AND?: MstSpaceScalarWhereInput | MstSpaceScalarWhereInput[]
+    OR?: MstSpaceScalarWhereInput[]
+    NOT?: MstSpaceScalarWhereInput | MstSpaceScalarWhereInput[]
+    id?: StringFilter<"MstSpace"> | string
+    name?: StringFilter<"MstSpace"> | string
+    key?: StringNullableFilter<"MstSpace"> | string | null
+    owner?: StringNullableFilter<"MstSpace"> | string | null
+    status?: StringFilter<"MstSpace"> | string
+    mstTeamId?: IntNullableFilter<"MstSpace"> | number | null
+    createdAt?: DateTimeFilter<"MstSpace"> | Date | string
+    updatedAt?: DateTimeFilter<"MstSpace"> | Date | string
+  }
+
+  export type MstTeamCreateWithoutUsersInput = {
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    spaces?: MstSpaceCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamUncheckedCreateWithoutUsersInput = {
+    id?: number
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    spaces?: MstSpaceUncheckedCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamCreateOrConnectWithoutUsersInput = {
+    where: MstTeamWhereUniqueInput
+    create: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
+  }
+
+  export type MstTaskCreateWithoutAssigneeUserInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    space?: MstSpaceCreateNestedOneWithoutTasksInput
+  }
+
+  export type MstTaskUncheckedCreateWithoutAssigneeUserInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    spaceId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskCreateOrConnectWithoutAssigneeUserInput = {
+    where: MstTaskWhereUniqueInput
+    create: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput>
+  }
+
+  export type MstTaskCreateManyAssigneeUserInputEnvelope = {
+    data: MstTaskCreateManyAssigneeUserInput | MstTaskCreateManyAssigneeUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstIntCreateWithoutUserInput = {
+    pulledAt?: Date | string
+    userName?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+    space?: MstSpaceCreateNestedOneWithoutIntsInput
+  }
+
+  export type MstIntUncheckedCreateWithoutUserInput = {
+    id?: number
+    pulledAt?: Date | string
+    userName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstIntCreateOrConnectWithoutUserInput = {
+    where: MstIntWhereUniqueInput
+    create: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput>
+  }
+
+  export type MstIntCreateManyUserInputEnvelope = {
+    data: MstIntCreateManyUserInput | MstIntCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstTeamUpsertWithoutUsersInput = {
+    update: XOR<MstTeamUpdateWithoutUsersInput, MstTeamUncheckedUpdateWithoutUsersInput>
+    create: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
+    where?: MstTeamWhereInput
+  }
+
+  export type MstTeamUpdateToOneWithWhereWithoutUsersInput = {
+    where?: MstTeamWhereInput
+    data: XOR<MstTeamUpdateWithoutUsersInput, MstTeamUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type MstTeamUpdateWithoutUsersInput = {
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    spaces?: MstSpaceUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTeamUncheckedUpdateWithoutUsersInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    spaces?: MstSpaceUncheckedUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput = {
+    where: MstTaskWhereUniqueInput
+    update: XOR<MstTaskUpdateWithoutAssigneeUserInput, MstTaskUncheckedUpdateWithoutAssigneeUserInput>
+    create: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput>
+  }
+
+  export type MstTaskUpdateWithWhereUniqueWithoutAssigneeUserInput = {
+    where: MstTaskWhereUniqueInput
+    data: XOR<MstTaskUpdateWithoutAssigneeUserInput, MstTaskUncheckedUpdateWithoutAssigneeUserInput>
+  }
+
+  export type MstTaskUpdateManyWithWhereWithoutAssigneeUserInput = {
+    where: MstTaskScalarWhereInput
+    data: XOR<MstTaskUpdateManyMutationInput, MstTaskUncheckedUpdateManyWithoutAssigneeUserInput>
+  }
+
+  export type MstTaskScalarWhereInput = {
+    AND?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+    OR?: MstTaskScalarWhereInput[]
+    NOT?: MstTaskScalarWhereInput | MstTaskScalarWhereInput[]
+    id?: StringFilter<"MstTask"> | string
+    taskName?: StringFilter<"MstTask"> | string
+    assignee?: StringNullableFilter<"MstTask"> | string | null
+    assigneeId?: StringNullableFilter<"MstTask"> | string | null
+    spaceId?: StringNullableFilter<"MstTask"> | string | null
+    startDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    dueDate?: DateTimeNullableFilter<"MstTask"> | Date | string | null
+    priority?: StringNullableFilter<"MstTask"> | string | null
+    status?: StringNullableFilter<"MstTask"> | string | null
+    actualPoint?: FloatFilter<"MstTask"> | number
+    estimatePoint?: FloatFilter<"MstTask"> | number
+    timeTrackedMs?: IntFilter<"MstTask"> | number
+    url?: StringNullableFilter<"MstTask"> | string | null
+    createdAt?: DateTimeFilter<"MstTask"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTask"> | Date | string
+  }
+
+  export type MstIntUpsertWithWhereUniqueWithoutUserInput = {
+    where: MstIntWhereUniqueInput
+    update: XOR<MstIntUpdateWithoutUserInput, MstIntUncheckedUpdateWithoutUserInput>
+    create: XOR<MstIntCreateWithoutUserInput, MstIntUncheckedCreateWithoutUserInput>
+  }
+
+  export type MstIntUpdateWithWhereUniqueWithoutUserInput = {
+    where: MstIntWhereUniqueInput
+    data: XOR<MstIntUpdateWithoutUserInput, MstIntUncheckedUpdateWithoutUserInput>
+  }
+
+  export type MstIntUpdateManyWithWhereWithoutUserInput = {
+    where: MstIntScalarWhereInput
+    data: XOR<MstIntUpdateManyMutationInput, MstIntUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type MstIntScalarWhereInput = {
+    AND?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
+    OR?: MstIntScalarWhereInput[]
+    NOT?: MstIntScalarWhereInput | MstIntScalarWhereInput[]
+    id?: IntFilter<"MstInt"> | number
+    pulledAt?: DateTimeFilter<"MstInt"> | Date | string
+    userId?: StringNullableFilter<"MstInt"> | string | null
+    userName?: StringNullableFilter<"MstInt"> | string | null
+    spaceId?: StringNullableFilter<"MstInt"> | string | null
+    spaceName?: StringNullableFilter<"MstInt"> | string | null
+    month?: IntNullableFilter<"MstInt"> | number | null
+    year?: IntNullableFilter<"MstInt"> | number | null
+    recordCount?: IntNullableFilter<"MstInt"> | number | null
+    note?: StringNullableFilter<"MstInt"> | string | null
+  }
+
+  export type MstTeamCreateWithoutSpacesInput = {
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: MstUserCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamUncheckedCreateWithoutSpacesInput = {
+    id?: number
+    teamName: string
+    ownerName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: MstUserUncheckedCreateNestedManyWithoutMstTeamInput
+  }
+
+  export type MstTeamCreateOrConnectWithoutSpacesInput = {
+    where: MstTeamWhereUniqueInput
+    create: XOR<MstTeamCreateWithoutSpacesInput, MstTeamUncheckedCreateWithoutSpacesInput>
+  }
+
+  export type MstTaskCreateWithoutSpaceInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
+  }
+
+  export type MstTaskUncheckedCreateWithoutSpaceInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    assigneeId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskCreateOrConnectWithoutSpaceInput = {
+    where: MstTaskWhereUniqueInput
+    create: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput>
+  }
+
+  export type MstTaskCreateManySpaceInputEnvelope = {
+    data: MstTaskCreateManySpaceInput | MstTaskCreateManySpaceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstIntCreateWithoutSpaceInput = {
+    pulledAt?: Date | string
+    userName?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+    user?: MstUserCreateNestedOneWithoutIntsInput
+  }
+
+  export type MstIntUncheckedCreateWithoutSpaceInput = {
+    id?: number
+    pulledAt?: Date | string
+    userId?: string | null
+    userName?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstIntCreateOrConnectWithoutSpaceInput = {
+    where: MstIntWhereUniqueInput
+    create: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput>
+  }
+
+  export type MstIntCreateManySpaceInputEnvelope = {
+    data: MstIntCreateManySpaceInput | MstIntCreateManySpaceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type MstTeamUpsertWithoutSpacesInput = {
+    update: XOR<MstTeamUpdateWithoutSpacesInput, MstTeamUncheckedUpdateWithoutSpacesInput>
+    create: XOR<MstTeamCreateWithoutSpacesInput, MstTeamUncheckedCreateWithoutSpacesInput>
+    where?: MstTeamWhereInput
+  }
+
+  export type MstTeamUpdateToOneWithWhereWithoutSpacesInput = {
+    where?: MstTeamWhereInput
+    data: XOR<MstTeamUpdateWithoutSpacesInput, MstTeamUncheckedUpdateWithoutSpacesInput>
+  }
+
+  export type MstTeamUpdateWithoutSpacesInput = {
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: MstUserUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTeamUncheckedUpdateWithoutSpacesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    teamName?: StringFieldUpdateOperationsInput | string
+    ownerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: MstUserUncheckedUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type MstTaskUpsertWithWhereUniqueWithoutSpaceInput = {
+    where: MstTaskWhereUniqueInput
+    update: XOR<MstTaskUpdateWithoutSpaceInput, MstTaskUncheckedUpdateWithoutSpaceInput>
+    create: XOR<MstTaskCreateWithoutSpaceInput, MstTaskUncheckedCreateWithoutSpaceInput>
+  }
+
+  export type MstTaskUpdateWithWhereUniqueWithoutSpaceInput = {
+    where: MstTaskWhereUniqueInput
+    data: XOR<MstTaskUpdateWithoutSpaceInput, MstTaskUncheckedUpdateWithoutSpaceInput>
+  }
+
+  export type MstTaskUpdateManyWithWhereWithoutSpaceInput = {
+    where: MstTaskScalarWhereInput
+    data: XOR<MstTaskUpdateManyMutationInput, MstTaskUncheckedUpdateManyWithoutSpaceInput>
+  }
+
+  export type MstIntUpsertWithWhereUniqueWithoutSpaceInput = {
+    where: MstIntWhereUniqueInput
+    update: XOR<MstIntUpdateWithoutSpaceInput, MstIntUncheckedUpdateWithoutSpaceInput>
+    create: XOR<MstIntCreateWithoutSpaceInput, MstIntUncheckedCreateWithoutSpaceInput>
+  }
+
+  export type MstIntUpdateWithWhereUniqueWithoutSpaceInput = {
+    where: MstIntWhereUniqueInput
+    data: XOR<MstIntUpdateWithoutSpaceInput, MstIntUncheckedUpdateWithoutSpaceInput>
+  }
+
+  export type MstIntUpdateManyWithWhereWithoutSpaceInput = {
+    where: MstIntScalarWhereInput
+    data: XOR<MstIntUpdateManyMutationInput, MstIntUncheckedUpdateManyWithoutSpaceInput>
+  }
+
+  export type MstUserCreateWithoutTasksInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    ints?: MstIntCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUncheckedCreateWithoutTasksInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserCreateOrConnectWithoutTasksInput = {
+    where: MstUserWhereUniqueInput
+    create: XOR<MstUserCreateWithoutTasksInput, MstUserUncheckedCreateWithoutTasksInput>
+  }
+
+  export type MstSpaceCreateWithoutTasksInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutSpacesInput
+    ints?: MstIntCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceUncheckedCreateWithoutTasksInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ints?: MstIntUncheckedCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceCreateOrConnectWithoutTasksInput = {
+    where: MstSpaceWhereUniqueInput
+    create: XOR<MstSpaceCreateWithoutTasksInput, MstSpaceUncheckedCreateWithoutTasksInput>
+  }
+
+  export type MstUserUpsertWithoutTasksInput = {
+    update: XOR<MstUserUpdateWithoutTasksInput, MstUserUncheckedUpdateWithoutTasksInput>
+    create: XOR<MstUserCreateWithoutTasksInput, MstUserUncheckedCreateWithoutTasksInput>
+    where?: MstUserWhereInput
+  }
+
+  export type MstUserUpdateToOneWithWhereWithoutTasksInput = {
+    where?: MstUserWhereInput
+    data: XOR<MstUserUpdateWithoutTasksInput, MstUserUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type MstUserUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    ints?: MstIntUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstSpaceUpsertWithoutTasksInput = {
+    update: XOR<MstSpaceUpdateWithoutTasksInput, MstSpaceUncheckedUpdateWithoutTasksInput>
+    create: XOR<MstSpaceCreateWithoutTasksInput, MstSpaceUncheckedCreateWithoutTasksInput>
+    where?: MstSpaceWhereInput
+  }
+
+  export type MstSpaceUpdateToOneWithWhereWithoutTasksInput = {
+    where?: MstSpaceWhereInput
+    data: XOR<MstSpaceUpdateWithoutTasksInput, MstSpaceUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type MstSpaceUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutSpacesNestedInput
+    ints?: MstIntUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceUncheckedUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ints?: MstIntUncheckedUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstUserCreateWithoutIntsInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
+  }
+
+  export type MstUserUncheckedCreateWithoutIntsInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+  }
+
+  export type MstUserCreateOrConnectWithoutIntsInput = {
+    where: MstUserWhereUniqueInput
+    create: XOR<MstUserCreateWithoutIntsInput, MstUserUncheckedCreateWithoutIntsInput>
+  }
+
+  export type MstSpaceCreateWithoutIntsInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutSpacesInput
+    tasks?: MstTaskCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceUncheckedCreateWithoutIntsInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutSpaceInput
+  }
+
+  export type MstSpaceCreateOrConnectWithoutIntsInput = {
+    where: MstSpaceWhereUniqueInput
+    create: XOR<MstSpaceCreateWithoutIntsInput, MstSpaceUncheckedCreateWithoutIntsInput>
+  }
+
+  export type MstUserUpsertWithoutIntsInput = {
+    update: XOR<MstUserUpdateWithoutIntsInput, MstUserUncheckedUpdateWithoutIntsInput>
+    create: XOR<MstUserCreateWithoutIntsInput, MstUserUncheckedCreateWithoutIntsInput>
+    where?: MstUserWhereInput
+  }
+
+  export type MstUserUpdateToOneWithWhereWithoutIntsInput = {
+    where?: MstUserWhereInput
+    data: XOR<MstUserUpdateWithoutIntsInput, MstUserUncheckedUpdateWithoutIntsInput>
+  }
+
+  export type MstUserUpdateWithoutIntsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateWithoutIntsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+  }
+
+  export type MstSpaceUpsertWithoutIntsInput = {
+    update: XOR<MstSpaceUpdateWithoutIntsInput, MstSpaceUncheckedUpdateWithoutIntsInput>
+    create: XOR<MstSpaceCreateWithoutIntsInput, MstSpaceUncheckedCreateWithoutIntsInput>
+    where?: MstSpaceWhereInput
+  }
+
+  export type MstSpaceUpdateToOneWithWhereWithoutIntsInput = {
+    where?: MstSpaceWhereInput
+    data: XOR<MstSpaceUpdateWithoutIntsInput, MstSpaceUncheckedUpdateWithoutIntsInput>
+  }
+
+  export type MstSpaceUpdateWithoutIntsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutSpacesNestedInput
+    tasks?: MstTaskUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceUncheckedUpdateWithoutIntsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutSpaceNestedInput
   }
 
   export type UserCreateWithoutPostsInput = {
@@ -8410,6 +17429,7 @@ export namespace Prisma {
 
   export type AccountCreateManyUserInputEnvelope = {
     data: AccountCreateManyUserInput | AccountCreateManyUserInput[]
+    skipDuplicates?: boolean
   }
 
   export type SessionCreateWithoutUserInput = {
@@ -8431,6 +17451,7 @@ export namespace Prisma {
 
   export type SessionCreateManyUserInputEnvelope = {
     data: SessionCreateManyUserInput | SessionCreateManyUserInput[]
+    skipDuplicates?: boolean
   }
 
   export type PostCreateWithoutCreatedByInput = {
@@ -8453,6 +17474,7 @@ export namespace Prisma {
 
   export type PostCreateManyCreatedByInputEnvelope = {
     data: PostCreateManyCreatedByInput | PostCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
   }
 
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
@@ -8541,6 +17563,324 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
     createdById?: StringFilter<"Post"> | string
+  }
+
+  export type MstUserCreateManyMstTeamInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstSpaceCreateManyMstTeamInput = {
+    id: string
+    name: string
+    key?: string | null
+    owner?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstUserUpdateWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateManyWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstSpaceUpdateWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUpdateManyWithoutSpaceNestedInput
+    ints?: MstIntUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceUncheckedUpdateWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutSpaceNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutSpaceNestedInput
+  }
+
+  export type MstSpaceUncheckedUpdateManyWithoutMstTeamInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    key?: NullableStringFieldUpdateOperationsInput | string | null
+    owner?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskCreateManyAssigneeUserInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    spaceId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstIntCreateManyUserInput = {
+    id?: number
+    pulledAt?: Date | string
+    userName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstTaskUpdateWithoutAssigneeUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    space?: MstSpaceUpdateOneWithoutTasksNestedInput
+  }
+
+  export type MstTaskUncheckedUpdateWithoutAssigneeUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskUncheckedUpdateManyWithoutAssigneeUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstIntUpdateWithoutUserInput = {
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    space?: MstSpaceUpdateOneWithoutIntsNestedInput
+  }
+
+  export type MstIntUncheckedUpdateWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstIntUncheckedUpdateManyWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstTaskCreateManySpaceInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    assigneeId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstIntCreateManySpaceInput = {
+    id?: number
+    pulledAt?: Date | string
+    userId?: string | null
+    userName?: string | null
+    spaceName?: string | null
+    month?: number | null
+    year?: number | null
+    recordCount?: number | null
+    note?: string | null
+  }
+
+  export type MstTaskUpdateWithoutSpaceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
+  }
+
+  export type MstTaskUncheckedUpdateWithoutSpaceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskUncheckedUpdateManyWithoutSpaceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstIntUpdateWithoutSpaceInput = {
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: MstUserUpdateOneWithoutIntsNestedInput
+  }
+
+  export type MstIntUncheckedUpdateWithoutSpaceInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstIntUncheckedUpdateManyWithoutSpaceInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    pulledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    month?: NullableIntFieldUpdateOperationsInput | number | null
+    year?: NullableIntFieldUpdateOperationsInput | number | null
+    recordCount?: NullableIntFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccountCreateManyUserInput = {

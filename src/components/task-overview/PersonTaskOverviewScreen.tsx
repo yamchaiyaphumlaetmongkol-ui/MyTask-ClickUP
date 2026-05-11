@@ -1,0 +1,205 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import { api } from "~/utils/api";
+import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
+
+export function PersonTaskOverviewScreen() {
+  const [assigneeId, setAssigneeId] = useState("");
+  const [spaceId, setSpaceId] = useState("all");
+  const [month, setMonth] = useState<number | "all">(new Date().getMonth() + 1);
+  const [year, setYear] = useState<number | "all">(new Date().getFullYear());
+
+  const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+  const members = filtersQ.data?.members ?? [];
+  const spaces = filtersQ.data?.spaces ?? [];
+
+  const canQuery = Boolean(assigneeId);
+  const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
+    { assigneeId, spaceId, month, year },
+    { enabled: canQuery, staleTime: 30_000, refetchOnWindowFocus: false },
+  );
+
+  const yearOptions = useMemo(() => {
+    const now = new Date().getFullYear();
+    return [now - 1, now, now + 1];
+  }, []);
+
+  return (
+    <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Task overview
+        </h1>
+        <p className="text-sm text-slate-600">
+          รายงานงานรายคนตามเดือน/ปี จากตาราง MST_TASK พร้อม SUM ของ Estimate และ
+          Actual
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div className="w-full">
+          <SearchableDropdown
+            label="Person"
+            items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role ?? "" }))}
+            valueId={assigneeId}
+            onChange={setAssigneeId}
+            minWidthClassName="w-full"
+          />
+        </div>
+
+        <div className="w-full">
+          <MonthDropdown
+            value={String(month)}
+            onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+            format="name_number"
+            minWidthClassName="w-full"
+          />
+        </div>
+
+        <div className="w-full">
+          <YearDropdown
+            value={String(year)}
+            onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
+            includeAll={true}
+            minWidthClassName="w-full"
+          />
+        </div>
+
+        <div className="w-full">
+          <SearchableDropdown
+            label="Space (Project)"
+            items={[{ id: "all", label: "All" }, ...spaces.map((s) => ({ id: s.id, label: s.name }))]}
+            valueId={spaceId}
+            onChange={setSpaceId}
+            minWidthClassName="w-full"
+          />
+        </div>
+      </div>
+
+      {overviewQ.isLoading && (
+        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+          Loading…
+        </p>
+      )}
+
+      {overviewQ.isError && (
+        <p
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          role="alert"
+        >
+          {overviewQ.error.message}
+        </p>
+      )}
+
+      {overviewQ.data && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <SummaryCard
+              title="SUM Point Estimate"
+              value={formatNum(overviewQ.data.summary.totalEstimatePoint)}
+            />
+            <SummaryCard
+              title="Point Actual"
+              value={formatNum(overviewQ.data.summary.totalActualPoint)}
+            />
+            <SummaryCard
+              title="Task Count"
+              value={String(overviewQ.data.summary.taskCount)}
+            />
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[1080px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  <th className="px-3 py-2.5">Space</th>
+                  <th className="px-3 py-2.5">Start date</th>
+                  <th className="px-3 py-2.5">Due date</th>
+                  <th className="px-3 py-2.5">Task</th>
+                  {/* <th className="px-3 py-2.5">Assignees</th> */}
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5 text-right">Estimate</th>
+                  <th className="px-3 py-2.5 text-right">Actual</th>
+                  <th className="px-3 py-2.5">URL</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {overviewQ.data.tasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
+                      ไม่พบ task ของเงื่อนไขนี้
+                    </td>
+                  </tr>
+                ) : (
+                  overviewQ.data.tasks.map((t) => (
+                    <tr key={t.id} className="hover:bg-slate-50/80">
+                      <td className="px-3 py-2 text-slate-700">{t.spaceName}</td>
+                      <td className="px-3 py-2 text-slate-700">
+                        {formatDate(t.startDate)}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700">
+                        {formatDate(t.dueDate)}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
+                      {/* <td className="px-3 py-2 text-slate-700">{t.assignees}</td> */}
+                      <td className="px-3 py-2 text-slate-700">{t.status}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-800">
+                        {formatNum(t.estimatePoint)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums text-slate-800">
+                        {formatNum(t.actualPoint)}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700">
+                        {t.url ? (
+                          <a
+                            href={t.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sky-600 hover:underline"
+                          >
+                            Link
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SummaryCard(props: { title: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 px-4 py-3 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        {props.title}
+      </p>
+      <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+        {props.value}
+      </p>
+    </div>
+  );
+}
+
+function formatNum(n: number) {
+  return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "0";
+}
+
+function formatDate(iso: string | null) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleDateString();
+}

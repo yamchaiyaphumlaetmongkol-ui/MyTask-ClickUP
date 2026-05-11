@@ -115,8 +115,72 @@ Prisma.NullTypes = {
  */
 
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
+
+exports.Prisma.MstTeamScalarFieldEnum = {
+  id: 'id',
+  teamName: 'teamName',
+  ownerName: 'ownerName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MstUserScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  role: 'role',
+  company: 'company',
+  status: 'status',
+  mstTeamId: 'mstTeamId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MstSpaceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  key: 'key',
+  owner: 'owner',
+  status: 'status',
+  mstTeamId: 'mstTeamId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MstTaskScalarFieldEnum = {
+  id: 'id',
+  taskName: 'taskName',
+  assignee: 'assignee',
+  assigneeId: 'assigneeId',
+  spaceId: 'spaceId',
+  startDate: 'startDate',
+  dueDate: 'dueDate',
+  priority: 'priority',
+  status: 'status',
+  actualPoint: 'actualPoint',
+  estimatePoint: 'estimatePoint',
+  timeTrackedMs: 'timeTrackedMs',
+  url: 'url',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MstIntScalarFieldEnum = {
+  id: 'id',
+  pulledAt: 'pulledAt',
+  userId: 'userId',
+  userName: 'userName',
+  spaceId: 'spaceId',
+  spaceName: 'spaceName',
+  month: 'month',
+  year: 'year',
+  recordCount: 'recordCount',
+  note: 'note'
+};
 
 exports.Prisma.PostScalarFieldEnum = {
   id: 'id',
@@ -168,6 +232,11 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
@@ -175,6 +244,11 @@ exports.Prisma.NullsOrder = {
 
 
 exports.Prisma.ModelName = {
+  MstTeam: 'MstTeam',
+  MstUser: 'MstUser',
+  MstSpace: 'MstSpace',
+  MstTask: 'MstTask',
+  MstInt: 'MstInt',
   Post: 'Post',
   Account: 'Account',
   Session: 'Session',

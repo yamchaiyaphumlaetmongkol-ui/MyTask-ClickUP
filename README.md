@@ -1,49 +1,82 @@
-# Create T3 App
+# SIG Job Report & Task Management
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+A full-stack application built for managing tasks, tracking team performance, and generating job reports. It features automated background synchronization with ClickUp to consolidate project management data into a single source of truth.
 
-## What's next? How do I make an app with this?
+## 🚀 Tech Stack
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+This project is built using the [T3 Stack](https://create.t3.gg/):
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+- **Framework:** [Next.js](https://nextjs.org)
+- **API Layer:** [tRPC](https://trpc.io) (v11)
+- **Database ORM:** [Prisma](https://prisma.io)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com)
+- **Authentication:** [NextAuth.js](https://next-auth.js.org)
+- **API Documentation:** [tRPC UI](https://github.com/aidansunbury/trpc-ui)
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+## 📋 Prerequisites
 
-## Learn More
+Ensure you have the following installed on your machine:
+- [Node.js](https://nodejs.org/en/) (v18 or higher)
+- [npm](https://www.npmjs.com/) (v10+ recommended)
+- [Docker](https://www.docker.com/) & Docker Compose (for the local PostgreSQL database)
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+## 🛠️ Getting Started
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+Follow these steps to run the project locally.
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+### 1. Install Dependencies
 
-## How do I deploy this?
+```bash
+npm install
+```
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+### 2. Set up Environment Variables
 
-## Local PostgreSQL (Docker, Postgres 18)
+Ensure you have a `.env` file in the root directory. It must contain the database connection string and authentication secrets.
 
-Start PostgreSQL:
+By default for local development, the database URL should look like this:
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/myt3app?schema=public"
+```
+
+### 3. Start the Local Database
+
+Spin up the local PostgreSQL database using Docker Compose:
 
 ```bash
 docker compose up -d
 ```
+*(To stop the database later, you can run `docker compose down`)*
 
-Stop PostgreSQL:
+### 4. Initialize the Database
+
+Sync your Prisma schema with the database and generate the TypeScript client:
 
 ```bash
-docker compose down
+npm run db:push
+npm run db:generate
 ```
 
-The app expects this local DB connection string:
+### 5. Start the Development Server
 
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/myt3app?schema=public"
+Start the Next.js application in development mode:
+
+```bash
+npm run dev
 ```
+
+The application will be available at [http://localhost:3000](http://localhost:3000).
+
+## 🗺️ Important URLs & Tools
+
+When the development server is running, you can access the following helpful development tools:
+
+- **Main Application:** [http://localhost:3000](http://localhost:3000)
+- **API Documentation (Swagger UI):** [http://localhost:3000/api/panel](http://localhost:3000/api/panel) — Use this to view, test, and explore all backend tRPC endpoints.
+- **Database Studio:** Run `npm run db:studio` in your terminal to open the Prisma UI at [http://localhost:5555](http://localhost:5555). This allows you to easily view, add, and modify database records.
+
+## ⚙️ Core Features
+- **Task Dashboard:** View, filter, and manage tasks.
+- **Team Management:** Administer users, spaces, and system access.
+- **ClickUp Sync:** Automated fetching of tasks from ClickUp workspaces over a configurable rolling timeframe.
+- **Reporting & Points:** Analyze team productivity and generate actionable job reports.
