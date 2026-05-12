@@ -49,18 +49,41 @@ export const teamPointsRouter = createTRPCRouter({
         startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
         endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
       }
+      // Adjust for Asia/Bangkok (UTC+7): 00:00 BKK is 17:00 Previous Day UTC
+      startDate.setUTCHours(startDate.getUTCHours() - 7);
+      endDate.setUTCHours(endDate.getUTCHours() - 7);
+
+      const userIds = users.map((u) => u.id);
 
       const tasks = await ctx.db.$queryRawUnsafe<
-        Array<{ assigneeId: string | null; dueDate: Date | null; actualPoint: number }>
+        Array<{ assigneeId: string | null; startDate: Date | null; actualPoint: number }>
       >(
         `
-        SELECT "assigneeId", "dueDate", "actualPoint"
-        FROM "MST_TASK"
-        WHERE "assigneeId" = ANY($1::text[])
-          AND "dueDate" >= $2::timestamptz
-          AND "dueDate" < $3::timestamptz
+        SELECT a."ASSIGNEE_ID" AS "assigneeId", t."startDate", t."actualPoint"
+        FROM "MST_TASK" t
+        INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
+        WHERE a."ASSIGNEE_ID" = ANY($1::text[])
+          AND t."startDate" >= $2::timestamptz
+          AND t."startDate" < $3::timestamptz
       `,
-        users.map((u) => u.id),
+        userIds,
+        startDate,
+        endDate,
+      );
+
+      const distinctTasks = await ctx.db.$queryRawUnsafe<
+        Array<{ id: string; startDate: Date | null; actualPoint: number }>
+      >(
+        `
+        SELECT DISTINCT ON (t."id") t."id", t."startDate", t."actualPoint"
+        FROM "MST_TASK" t
+        INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
+        WHERE a."ASSIGNEE_ID" = ANY($1::text[])
+          AND t."startDate" >= $2::timestamptz
+          AND t."startDate" < $3::timestamptz
+        ORDER BY t."id"
+      `,
+        userIds,
         startDate,
         endDate,
       );
@@ -70,11 +93,13 @@ export const teamPointsRouter = createTRPCRouter({
         byUserMonth.set(u.id, Array.from({ length: 12 }, () => 0));
       }
       for (const t of tasks) {
-        if (!t.assigneeId || !t.dueDate) continue;
+        if (!t.assigneeId || !t.startDate) continue;
         const periods = byUserMonth.get(t.assigneeId);
         if (!periods) continue;
-        const month = t.dueDate.getUTCMonth();
-        periods[month] = (periods[month] ?? 0) + t.actualPoint;
+        // Shift +7 hours to get the correct month in Asia/Bangkok
+        const bkkTime = new Date(t.startDate.getTime() + 7 * 60 * 60 * 1000);
+        const monthIndex = bkkTime.getUTCMonth();
+        periods[monthIndex] = (periods[monthIndex] ?? 0) + t.actualPoint;
       }
 
       const members = users.map((u) => {
@@ -100,10 +125,29 @@ export const teamPointsRouter = createTRPCRouter({
 
       const report = buildTeamPointsReport(members);
 
+      const periodSumsTeam = Array.from({ length: 12 }, () => 0);
+      for (const t of distinctTasks) {
+        if (!t.startDate) continue;
+        const bkkTime = new Date(t.startDate.getTime() + 7 * 60 * 60 * 1000);
+        const monthIndex = bkkTime.getUTCMonth();
+        periodSumsTeam[monthIndex] =
+          (periodSumsTeam[monthIndex] ?? 0) + t.actualPoint;
+      }
+      const totalTeamDistinct = periodSumsTeam.reduce((a, b) => a + b, 0);
+
       return {
         filters: { team, year, month },
         teamOptions,
-        ...report,
+        members: report.members,
+        summary: {
+          ...report.summary,
+          totalPoint1To12: totalTeamDistinct,
+        },
+        footer: {
+          ...report.footer,
+          periodSums: periodSumsTeam,
+          total: totalTeamDistinct,
+        },
       };
     }),
 });

@@ -23,7 +23,7 @@ cron.schedule(SCHEDULE_TIME, async () => {
     const result = await ClickupSyncService.runFullSync();
     if (result.success) {
       console.log(
-        `>>> [Success] Upserted ${result.insertedCount} tasks (deleted ${result.deletedCount} in scope first).`,
+        `>>> [Success] Sync completed: ${result.insertedCount} inserted, ${result.updatedCount} updated (deleted ${result.deletedCount} in scope first).`,
       );
       if (result.stats) {
         console.log(">>> [Stats]", JSON.stringify(result.stats));
