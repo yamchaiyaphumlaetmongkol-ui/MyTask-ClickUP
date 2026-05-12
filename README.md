@@ -66,6 +66,12 @@ npm run dev
 ```
 
 The application will be available at [http://localhost:3000](http://localhost:3000).
+6. Run the Background Scheduler
+To start the automated ClickUp synchronization task, open a new terminal and run:
+```bash
+npm run scheduler
+```
+This will start the cron job based on the schedule configured in `src/scripts/scheduler.ts`.
 
 ## 🗺️ Important URLs & Tools
 
