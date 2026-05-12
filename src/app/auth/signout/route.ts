@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-
+//sign out
 const SESSION_COOKIE_NAMES = [
   "authjs.session-token",
   "__Secure-authjs.session-token",
