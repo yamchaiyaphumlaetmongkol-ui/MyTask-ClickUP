@@ -57,7 +57,6 @@ export function PersonTaskOverviewScreen() {
             value={String(month)}
             onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
             format="name_number"
-            minWidthClassName="w-full"
           />
         </div>
 
@@ -66,7 +65,6 @@ export function PersonTaskOverviewScreen() {
             value={String(year)}
             onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
             includeAll={true}
-            minWidthClassName="w-full"
           />
         </div>
 

@@ -20,6 +20,8 @@ export const env = createEnv({
     /** ClickUp API — ใช้ใน server เท่านั้น */
     CLICKUP_API_TOKEN: z.string().optional(),
     CLICKUP_TEAM_ID: z.string().optional(),
+    /** Cron ClickUp sync: `per-user` = MST_INT ต่อ user (ค่าเริ่มต้น), `aggregate` = MST_INT แถวเดียว */
+    CRON_MST_INT_MODE: z.enum(["per-user", "aggregate"]).optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -48,6 +50,7 @@ export const env = createEnv({
     DATABASE_URL: process.env.DATABASE_URL,
     CLICKUP_API_TOKEN: process.env.CLICKUP_API_TOKEN,
     CLICKUP_TEAM_ID: process.env.CLICKUP_TEAM_ID,
+    CRON_MST_INT_MODE: process.env.CRON_MST_INT_MODE,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**

@@ -87,9 +87,10 @@ model MstTask {
   priority  String?
   status    String?
 
-  actualPoint   Float @default(0)
-  estimatePoint Float @default(0)
-  timeTrackedMs Int   @default(0)
+  actualPoint   Float   @default(0)
+  estimatePoint Float   @default(0)
+  timeTrackedMs Int     @default(0)
+  url           String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
