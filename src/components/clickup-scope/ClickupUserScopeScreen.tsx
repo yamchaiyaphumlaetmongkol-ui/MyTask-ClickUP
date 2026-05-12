@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
@@ -21,7 +21,18 @@ export function ClickupUserScopeScreen() {
     });
 
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  // Initialize selected from existing MST_USER scope (same idea as Space scope)
+  useEffect(() => {
+    if (data?.kind === "ok") {
+      const initial = new Set(
+        data.members.filter((m) => m.isInMstUser).map((m) => m.id),
+      );
+      setSelected(initial);
+    }
+  }, [data]);
+
   const utils = api.useUtils();
   const saveScope = api.clickup.saveUserScope.useMutation({
     onSuccess: async (result) => {
@@ -102,18 +113,44 @@ export function ClickupUserScopeScreen() {
   }, [filtered]);
 
   const confirmSelection = useCallback(() => {
-    const selectedRows = members.filter((m) => selected.has(m.id));
-    if (selectedRows.length === 0) return;
+    if (data?.kind !== "ok") return;
+
+    const currentlyInMstUser = new Set(
+      data.members.filter((m) => m.isInMstUser).map((m) => m.id),
+    );
+
+    const toSave = data.members.filter((m) => selected.has(m.id));
+    const toDelete = Array.from(currentlyInMstUser).filter(
+      (id) => !selected.has(id),
+    );
+
+    if (toSave.length === 0 && toDelete.length === 0) {
+      showAlert("ไม่มีการเปลี่ยนแปลง", "info");
+      return;
+    }
+
+    const message = [
+      toSave.length > 0 ? `เพิ่ม/อัปเดต ${toSave.length} คน` : "",
+      toDelete.length > 0 ? `ลบออก ${toDelete.length} คน` : "",
+    ]
+      .filter(Boolean)
+      .join(" และ ");
+
+    if (!window.confirm(`ยืนยันการบันทึกการเปลี่ยนแปลง: ${message}?`)) {
+      return;
+    }
+
     saveScope.mutate({
-      users: selectedRows.map((m) => ({
+      users: toSave.map((m) => ({
         id: m.id,
         name: m.name,
         role: m.role,
         team: m.team,
         status: m.status,
       })),
+      userIdsToDelete: toDelete,
     });
-  }, [members, saveScope, selected]);
+  }, [data, saveScope, selected, showAlert]);
 
   const replaceSelection = useCallback(() => {
     const selectedRows = members.filter((m) => selected.has(m.id));
@@ -265,7 +302,8 @@ export function ClickupUserScopeScreen() {
             className="mt-3"
           >
             ลองใหม่
-          </Button>        </div>
+          </Button>
+        </div>
       )}
 
       {!isLoading && !isError && data?.kind === "ok" && (
