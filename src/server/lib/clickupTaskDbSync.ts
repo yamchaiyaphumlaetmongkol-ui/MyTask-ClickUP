@@ -9,7 +9,7 @@ import type { Prisma, PrismaClient } from "../../../generated/prisma";
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
 /** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง start date (ClickUp API + ลบใน DB) */
-export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 60;
+export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 180;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
 export const CLICKUP_SPACE_IDS_CHUNK = 25;
