@@ -21,7 +21,7 @@ export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
               Name
             </th>
             {periodLabels.map((label) => (
-              <th key={label} className="px-2 py-2.5 text-right tabular-nums">
+              <th key={label} className="w-[60px] px-2 py-2.5 text-right tabular-nums">
                 {label}
               </th>
             ))}

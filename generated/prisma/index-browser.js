@@ -169,6 +169,17 @@ exports.Prisma.MstTaskScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.MstTaskAssigneeScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  assigneeId: 'assigneeId',
+  assigneeName: 'assigneeName',
+  spaceId: 'spaceId',
+  spaceName: 'spaceName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.MstIntScalarFieldEnum = {
   id: 'id',
   pulledAt: 'pulledAt',
@@ -248,6 +259,7 @@ exports.Prisma.ModelName = {
   MstUser: 'MstUser',
   MstSpace: 'MstSpace',
   MstTask: 'MstTask',
+  MstTaskAssignee: 'MstTaskAssignee',
   MstInt: 'MstInt',
   Post: 'Post',
   Account: 'Account',

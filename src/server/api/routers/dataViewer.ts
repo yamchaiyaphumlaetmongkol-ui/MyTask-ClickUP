@@ -79,6 +79,7 @@ export const dataViewerRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const deleted = await ctx.db.$transaction(async (tx) => {
         if (input.target === "all") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const userRes = await tx.mstUser.deleteMany({});
@@ -94,6 +95,7 @@ export const dataViewerRouter = createTRPCRouter({
         }
 
         if (input.target === "mstTask") {
+          await tx.mstTaskAssignee.deleteMany({});
           const res = await tx.mstTask.deleteMany({});
           return { mstTask: res.count };
         }
@@ -102,6 +104,7 @@ export const dataViewerRouter = createTRPCRouter({
           return { mstInt: res.count };
         }
         if (input.target === "mstUser") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const userRes = await tx.mstUser.deleteMany({});
@@ -112,6 +115,7 @@ export const dataViewerRouter = createTRPCRouter({
           };
         }
         if (input.target === "mstSpace") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const spaceRes = await tx.mstSpace.deleteMany({});
@@ -122,6 +126,7 @@ export const dataViewerRouter = createTRPCRouter({
           };
         }
 
+        await tx.mstTaskAssignee.deleteMany({});
         const taskRes = await tx.mstTask.deleteMany({});
         const intRes = await tx.mstInt.deleteMany({});
         const userRes = await tx.mstUser.deleteMany({});

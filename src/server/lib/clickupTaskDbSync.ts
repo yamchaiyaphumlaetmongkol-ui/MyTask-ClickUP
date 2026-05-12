@@ -12,7 +12,7 @@ const CLICKUP_API = "https://api.clickup.com/api/v2";
 export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 60;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
-const CLICKUP_SPACE_IDS_CHUNK = 25;
+export const CLICKUP_SPACE_IDS_CHUNK = 25;
 
 export type ClickupSyncStats = {
   syncRunId: string;
@@ -256,9 +256,9 @@ export function extractEstimatePoint(task: Record<string, unknown>): number {
   for (const item of fields) {
     if (!item || typeof item !== "object") continue;
     const f = item as Record<string, unknown>;
-    const name =
-      typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
-    if (name === "sprint points" || name === "estimate mds") {
+    const name = typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
+    // Requirement: Estimate should probably be distinct from Actual (Sprint points)
+    if (name === "estimate mds") {
       return toNum(f.value);
     }
   }
@@ -266,19 +266,23 @@ export function extractEstimatePoint(task: Record<string, unknown>): number {
 }
 
 export function extractActualPoint(task: Record<string, unknown>): number {
+  let customSprint: number | null = null;
   const fields = task.custom_fields;
   if (Array.isArray(fields)) {
     for (const item of fields) {
       if (!item || typeof item !== "object") continue;
       const f = item as Record<string, unknown>;
-      const name =
-        typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
-      if (name === "point actual") return toNum(f.value);
+      const name = typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
+      // List-level custom field named "Sprint points" (if present on this task)
+      if (name === "sprint points") {
+        customSprint = toNum(f.value);
+        break;
+      }
     }
   }
-  const timeSpentMs = toNum(task.time_spent);
-  const md = timeSpentMs / (1000 * 60 * 60 * 8);
-  return Number.isFinite(md) ? md : 0;
+  if (customSprint !== null) return customSprint;
+  // ClickUp UI "Sprint points" for most workspaces = native `points` on task (not in custom_fields)
+  return toNum(task.points);
 }
 
 function toDateOrNull(ms: unknown): Date | null {
@@ -322,6 +326,29 @@ export function taskPayloadHasAssignee(
     if (id != null && String(id) === userId) return true;
   }
   return false;
+}
+
+/** ดึงรายการ assignee จาก payload งาน ClickUp (id + ชื่อแสดง) */
+export function extractClickupAssigneeRows(
+  task: Record<string, unknown>,
+): Array<{ id: string; name: string }> {
+  const assignees = task.assignees;
+  if (!Array.isArray(assignees)) return [];
+  const out: Array<{ id: string; name: string }> = [];
+  for (const a of assignees) {
+    if (!a || typeof a !== "object") continue;
+    const x = a as Record<string, unknown>;
+    const id = x.id != null ? String(x.id) : "";
+    if (!id) continue;
+    const name =
+      typeof x.username === "string" && x.username.trim()
+        ? x.username.trim()
+        : typeof x.email === "string" && x.email.trim()
+          ? x.email.trim()
+          : id;
+    out.push({ id, name });
+  }
+  return out;
 }
 
 export async function executeClickupSyncToDb(
@@ -527,7 +554,9 @@ export async function executeClickupSyncToDb(
 
   const deleteWhere: Prisma.MstTaskWhereInput = {};
   if (userIdsForDelete.length > 0) {
-    deleteWhere.assigneeId = { in: userIdsForDelete };
+    deleteWhere.assignees = {
+      some: { assigneeId: { in: userIdsForDelete } },
+    };
   }
   if (spaceIdsForDelete.length > 0) {
     deleteWhere.spaceId = { in: spaceIdsForDelete };
@@ -556,10 +585,7 @@ export async function executeClickupSyncToDb(
   }
 
   const spaceChunks = chunkStringIds(apiSpaceIds, CLICKUP_SPACE_IDS_CHUNK);
-  const maxPagesPerChunk = Math.max(
-    1,
-    Math.floor(input.maxPagesPerUser / Math.max(1, spaceChunks.length)),
-  );
+  const maxPagesPerChunk = Math.max(1, input.maxPagesPerUser);
 
   let totalRawFromApi = 0;
   let totalDedupeDropped = 0;
@@ -631,10 +657,14 @@ export async function executeClickupSyncToDb(
         continue;
       }
 
-      // Validate date range
+      // Validate date range: drop only when task has start_date AND it falls outside range
       const taskStartMs = pickStartDate(t)?.getTime();
       if (startDateStart !== undefined || startDateEnd !== undefined) {
-        if (taskStartMs == null || (startDateStart !== undefined && taskStartMs < startDateStart) || (startDateEnd !== undefined && taskStartMs > startDateEnd)) {
+        if (
+          taskStartMs != null &&
+          ((startDateStart !== undefined && taskStartMs < startDateStart) ||
+            (startDateEnd !== undefined && taskStartMs > startDateEnd))
+        ) {
           userStartDateFiltered += 1;
           continue;
         }
@@ -658,11 +688,14 @@ export async function executeClickupSyncToDb(
       const timeTrackedMs = toNum(t.time_spent);
       const url = typeof t.url === "string" ? t.url : null;
 
+      const assigneeRows = extractClickupAssigneeRows(t);
+      const primary = assigneeRows[0];
+
       validatedTasks.push({
         id,
         taskName,
-        assignee: u.name,
-        assigneeId: u.id,
+        assignee: primary?.name,
+        assigneeId: primary?.id,
         spaceId: spaceId ?? undefined,
         spaceName, // used for space upsert
         startDate: pickStartDate(t) ?? undefined,
@@ -673,6 +706,7 @@ export async function executeClickupSyncToDb(
         estimatePoint,
         timeTrackedMs: Math.trunc(timeTrackedMs),
         url,
+        assigneeRows,
       });
     }
 
@@ -695,31 +729,27 @@ export async function executeClickupSyncToDb(
     if (validatedTasks.length > 0) {
       // Find existing tasks to distinguish between insert and update
       const existingTasks = await db.mstTask.findMany({
-        where: { id: { in: validatedTasks.map(t => t.id) } },
-        select: { id: true }
+        where: { id: { in: validatedTasks.map((t) => t.id) } },
+        select: { id: true },
       });
-      const existingIds = new Set(existingTasks.map(et => et.id));
+      const existingIds = new Set(existingTasks.map((et) => et.id));
 
-      await db.$transaction(async (tx) => {
-        for (const task of validatedTasks) {
-          const { spaceName, ...taskData } = task;
-          await tx.mstTask.upsert({
-            where: { id: taskData.id },
-            create: taskData,
-            update: taskData,
-          });
+      // Collect unique spaces to avoid redundant upserts
+      const uniqueSpaces = new Map<string, string>();
+      for (const t of validatedTasks) {
+        if (t.spaceId && t.spaceName) {
+          uniqueSpaces.set(t.spaceId, t.spaceName);
+        }
+      }
 
-          if (existingIds.has(taskData.id)) {
-            userUpdated += 1;
-          } else {
-            userInserted += 1;
-          }
-
-          if (taskData.spaceId && spaceName) {
+      await db.$transaction(
+        async (tx) => {
+          // 1. Upsert unique spaces first
+          for (const [spaceId, spaceName] of uniqueSpaces) {
             await tx.mstSpace.upsert({
-              where: { id: taskData.spaceId },
+              where: { id: spaceId },
               create: {
-                id: taskData.spaceId,
+                id: spaceId,
                 name: spaceName,
                 status: "Active",
               },
@@ -728,8 +758,59 @@ export async function executeClickupSyncToDb(
               },
             });
           }
-        }
-      });
+
+          // 2. Upsert tasks + assignee rows
+          for (const task of validatedTasks) {
+            const { spaceName: sn, assigneeRows, ...taskData } = task as {
+              spaceName?: string | null;
+              assigneeRows: Array<{ id: string; name: string }>;
+              id: string;
+              taskName: string;
+              assignee?: string;
+              assigneeId?: string;
+              spaceId?: string;
+              startDate?: Date;
+              dueDate?: Date;
+              priority?: string;
+              status?: string;
+              actualPoint: number;
+              estimatePoint: number;
+              timeTrackedMs: number;
+              url?: string | null;
+            };
+            await tx.mstTask.upsert({
+              where: { id: taskData.id },
+              create: taskData,
+              update: taskData,
+            });
+
+            await tx.mstTaskAssignee.deleteMany({
+              where: { taskId: taskData.id },
+            });
+
+            if (assigneeRows.length > 0) {
+              await tx.mstTaskAssignee.createMany({
+                data: assigneeRows.map((r) => ({
+                  id: crypto.randomUUID(),
+                  taskId: taskData.id,
+                  assigneeId: r.id,
+                  assigneeName: r.name,
+                  spaceId: taskData.spaceId ?? null,
+                  spaceName: sn ?? null,
+                })),
+                skipDuplicates: true,
+              });
+            }
+
+            if (existingIds.has(taskData.id)) {
+              userUpdated += 1;
+            } else {
+              userInserted += 1;
+            }
+          }
+        },
+        { timeout: 60000 }, // Increase timeout to 60s to handle large batches
+      );
     }
 
     totalInserted += userInserted;

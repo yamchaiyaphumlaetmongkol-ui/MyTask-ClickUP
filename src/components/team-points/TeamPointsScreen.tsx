@@ -32,7 +32,7 @@ export function TeamPointsScreen() {
     const worksheet = workbook.addWorksheet("Team Points");
 
     const teamLabel = data.teamOptions.find((o) => o.value === data.filters.team)?.label ?? data.filters.team;
-    const yearStr = String(data.filters.year);
+    const yearStr = String(data.filters.year + 543);
 
     // 1. Year & Team Info
     const yearCell = worksheet.getCell("A1");
@@ -51,11 +51,11 @@ export function TeamPointsScreen() {
       "Avg 1-6",
       "Avg 7-12",
     ];
-    
+
     const headerRow = worksheet.getRow(4);
     headerRow.values = header;
     headerRow.font = { bold: true };
-    
+
     // Header Borders (Thick)
     headerRow.eachCell((cell) => {
       cell.border = {

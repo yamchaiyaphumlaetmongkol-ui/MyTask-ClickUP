@@ -40,6 +40,9 @@ export const taskDashboardRouter = createTRPCRouter({
           start = new Date(Date.UTC(input.year, input.month - 1, 1, 0, 0, 0, 0));
           end = new Date(Date.UTC(input.year, input.month, 1, 0, 0, 0, 0));
         }
+        // Adjust for Asia/Bangkok (UTC+7): 00:00 BKK is 17:00 Previous Day UTC
+        start.setUTCHours(start.getUTCHours() - 7);
+        end.setUTCHours(end.getUTCHours() - 7);
       }
 
       const tasks = await ctx.db.$queryRawUnsafe<
@@ -69,12 +72,13 @@ export const taskDashboardRouter = createTRPCRouter({
           t."url",
           s."name" AS "spaceName"
         FROM "MST_TASK" t
+        INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
-        WHERE t."assigneeId" = $1
+        WHERE a."ASSIGNEE_ID" = $1
           AND ($2::text = 'all' OR t."spaceId" = $2::text)
-          AND ($3::timestamptz IS NULL OR t."dueDate" >= $3::timestamptz)
-          AND ($4::timestamptz IS NULL OR t."dueDate" < $4::timestamptz)
-        ORDER BY t."dueDate" ASC NULLS LAST
+          AND ($3::timestamptz IS NULL OR t."startDate" >= $3::timestamptz)
+          AND ($4::timestamptz IS NULL OR t."startDate" < $4::timestamptz)
+        ORDER BY t."startDate" ASC NULLS LAST
       `,
         input.assigneeId,
         input.spaceId,

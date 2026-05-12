@@ -14,8 +14,8 @@ export function YearDropdown({
   includeAll?: boolean;
 }) {
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 6 }, (_, i) => String(currentYear - i));
-  const items = years.map((y) => ({ id: y, label: y }));
+  const years = Array.from({ length: 10 }, (_, i) => String(currentYear - i + 2)); // Show recent and future years
+  const items = years.map((y) => ({ id: y, label: String(Number(y) + 543) }));
 
   if (includeAll) {
     items.unshift({ id: "all", label: "All" });
@@ -48,7 +48,7 @@ export function MonthDropdown({
   includeAll?: boolean;
   disabled?: boolean;
 }) {
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthNames = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
   const items = Array.from({ length: 12 }, (_, i) => {
     const num = String(i + 1).padStart(2, "0");

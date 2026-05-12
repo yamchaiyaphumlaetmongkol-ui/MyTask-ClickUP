@@ -95,11 +95,33 @@ model MstTask {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
+    assignees MstTaskAssignee[]
+
     @@index([assigneeId])
     @@index([spaceId])
     @@index([dueDate])
     @@index([status])
     @@map("MST_TASK")
+}
+
+/// ความสัมพันธ์ Task ↔ Assignee จาก ClickUp (หลายคนต่อ 1 task)
+model MstTaskAssignee {
+    id           String   @id @map("ID") @db.VarChar(50)
+    taskId       String   @map("TASK_ID") @db.VarChar(100)
+    assigneeId   String   @map("ASSIGNEE_ID") @db.VarChar(100)
+    assigneeName String?  @map("ASSIGNEE_NAME") @db.VarChar(255)
+    spaceId      String?  @map("SPACE_ID") @db.VarChar(100)
+    spaceName    String?  @map("SPACE_NAME") @db.VarChar(255)
+    createdAt    DateTime @default(now()) @map("CREATED_AT")
+    updatedAt    DateTime @updatedAt @map("UPDATED_AT")
+
+    task MstTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+    @@unique([taskId, assigneeId], map: "UQ_MST_TASK_ASSIGNEE_TASK_USER")
+    @@index([taskId], map: "IDX_MST_TASK_ASSIGNEE_TASK_ID")
+    @@index([assigneeId], map: "IDX_MST_TASK_ASSIGNEE_ASSIGNEE_ID")
+    @@index([spaceId], map: "IDX_MST_TASK_ASSIGNEE_SPACE_ID")
+    @@map("MST_TASK_ASSIGNEE")
 }
 
 model MstInt {
