@@ -179,7 +179,6 @@ export function TeamPointsScreen() {
           <YearDropdown
             value={String(year)}
             onChange={(y) => setYear(Number(y))}
-            minWidthClassName="w-full"
           />
         </div>
         <div className="mt-2 flex w-full flex-wrap gap-2 sm:ml-auto sm:mt-0 sm:w-auto">
