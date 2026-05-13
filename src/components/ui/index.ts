@@ -3,7 +3,12 @@ export { DataTable, type DataTableColumn } from "./DataTable";
 export { StatusPill } from "./StatusPill";
 export { SearchableDropdown } from "./SearchableDropdown";
 export { YearDropdown, MonthDropdown } from "./DateDropdowns";
-export { LoadingOverlay } from "./LoadingOverlay";
+export {
+  PointDisplayProvider,
+  usePointDisplay,
+  PointFractionDigitsSelect,
+} from "./PointDisplaySettings";
+export { TopRightQueryLoadingIndicator } from "./TopRightQueryLoadingIndicator";
 export { AlertProvider, useAlert } from "./AlertProvider";
 export { Button } from "./Button";
 export { Input } from "./Input";

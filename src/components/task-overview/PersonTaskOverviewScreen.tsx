@@ -1,15 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { MstTaskDisplayTable } from "~/components/tasks";
+import {
+  MonthDropdown,
+  PointFractionDigitsSelect,
+  SearchableDropdown,
+  YearDropdown,
+  usePointDisplay,
+} from "~/components/ui";
+import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
+import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
-import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
 
 export function PersonTaskOverviewScreen() {
+  const { fractionDigits } = usePointDisplay();
   const [assigneeId, setAssigneeId] = useState("");
   const [spaceId, setSpaceId] = useState("all");
   const [month, setMonth] = useState<number | "all">(new Date().getMonth() + 1);
   const [year, setYear] = useState<number | "all">(new Date().getFullYear());
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState<MstTaskPageSize>(25);
 
   const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
     staleTime: 30_000,
@@ -20,14 +32,21 @@ export function PersonTaskOverviewScreen() {
 
   const canQuery = Boolean(assigneeId);
   const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
-    { assigneeId, spaceId, month, year },
+    { assigneeId, spaceId, month, year, page, pageSize },
     { enabled: canQuery, staleTime: 30_000, refetchOnWindowFocus: false },
   );
 
-  const yearOptions = useMemo(() => {
-    const now = new Date().getFullYear();
-    return [now - 1, now, now + 1];
-  }, []);
+  useEffect(() => {
+    setPage(0);
+  }, [assigneeId, spaceId, month, year]);
+
+  useEffect(() => {
+    const p = overviewQ.data?.pagination;
+    if (!p || p.totalCount === 0) return;
+    if (page > p.totalPages - 1) {
+      setPage(Math.max(0, p.totalPages - 1));
+    }
+  }, [overviewQ.data?.pagination, page]);
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
@@ -36,12 +55,12 @@ export function PersonTaskOverviewScreen() {
           Task overview
         </h1>
         <p className="text-sm text-slate-600">
-          รายงานงานรายคนตามเดือน/ปี จากตาราง MST_TASK พร้อม SUM ของ Estimate และ
-          Actual
+          รายงานงานรายคนตามเดือน/ปี จากตาราง MST_TASK (กรองตามวันครบกำหนด due date)
+          พร้อม SUM ของ Estimate และ Actual (ทุกสถานะงานที่ sync ลง DB)
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div className="w-full">
           <SearchableDropdown
             label="Person"
@@ -77,102 +96,61 @@ export function PersonTaskOverviewScreen() {
             minWidthClassName="w-full"
           />
         </div>
+
+        <div className="w-full">
+          <PointFractionDigitsSelect id="task-overview-decimals" className="w-full" />
+        </div>
       </div>
 
-      {overviewQ.isLoading && (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Loading…
+      {!canQuery && (
+        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+          เลือก Person เพื่อดูรายงาน
         </p>
       )}
 
-      {overviewQ.isError && (
+      {canQuery && overviewQ.isError && (
         <p
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
           role="alert"
         >
-          {overviewQ.error.message}
+          {overviewQ.error?.message ?? "Request failed"}
         </p>
       )}
 
-      {overviewQ.data && (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <SummaryCard
-              title="SUM Point Estimate"
-              value={formatNum(overviewQ.data.summary.totalEstimatePoint)}
-            />
-            <SummaryCard
-              title="Point Actual"
-              value={formatNum(overviewQ.data.summary.totalActualPoint)}
-            />
-            <SummaryCard
-              title="Task Count"
-              value={String(overviewQ.data.summary.taskCount)}
-            />
-          </div>
+      {canQuery && overviewQ.data && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SummaryCard
+            title="SUM Point Estimate"
+            value={formatPointsForDisplay(overviewQ.data.summary.totalEstimatePoint, fractionDigits)}
+          />
+          <SummaryCard
+            title="Point Actual"
+            value={formatPointsForDisplay(overviewQ.data.summary.totalActualPoint, fractionDigits)}
+          />
+          <SummaryCard
+            title="Task Count"
+            value={String(overviewQ.data.summary.taskCount)}
+          />
+        </div>
+      )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full min-w-[1080px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  <th className="px-3 py-2.5">Space</th>
-                  <th className="px-3 py-2.5">Start date</th>
-                  <th className="px-3 py-2.5">Due date</th>
-                  <th className="px-3 py-2.5">Task</th>
-                  {/* <th className="px-3 py-2.5">Assignees</th> */}
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5 text-right">Estimate</th>
-                  <th className="px-3 py-2.5 text-right">Actual</th>
-                  <th className="px-3 py-2.5">URL</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {overviewQ.data.tasks.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
-                      ไม่พบ task ของเงื่อนไขนี้
-                    </td>
-                  </tr>
-                ) : (
-                  overviewQ.data.tasks.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50/80">
-                      <td className="px-3 py-2 text-slate-700">{t.spaceName}</td>
-                      <td className="px-3 py-2 text-slate-700">
-                        {formatDate(t.startDate)}
-                      </td>
-                      <td className="px-3 py-2 text-slate-700">
-                        {formatDate(t.dueDate)}
-                      </td>
-                      <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
-                      {/* <td className="px-3 py-2 text-slate-700">{t.assignees}</td> */}
-                      <td className="px-3 py-2 text-slate-700">{t.status}</td>
-                      <td className="px-3 py-2 text-right tabular-nums text-slate-800">
-                        {formatNum(t.estimatePoint)}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-slate-800">
-                        {formatNum(t.actualPoint)}
-                      </td>
-                      <td className="px-3 py-2 text-slate-700">
-                        {t.url ? (
-                          <a
-                            href={t.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sky-600 hover:underline"
-                          >
-                            Link
-                          </a>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
+      {canQuery && !overviewQ.isError && (
+        <MstTaskDisplayTable
+          rows={overviewQ.data?.tasks ?? []}
+          isLoading={overviewQ.isLoading || (overviewQ.isFetching && !overviewQ.data)}
+          pagination={{
+            page,
+            pageSize,
+            totalCount: overviewQ.data?.pagination.totalCount ?? 0,
+            totalPages: overviewQ.data?.pagination.totalPages ?? 1,
+            truncatedToMax: overviewQ.data?.pagination.truncatedToMax ?? false,
+            onPageChange: setPage,
+            onPageSizeChange: (size) => {
+              setPageSize(size);
+              setPage(0);
+            },
+          }}
+        />
       )}
     </div>
   );
@@ -189,20 +167,4 @@ function SummaryCard(props: { title: string; value: string }) {
       </p>
     </div>
   );
-}
-
-function formatNum(n: number) {
-  return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "0";
-}
-
-function formatDate(iso: string | null) {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "-";
-  // Thai locale automatically handles Buddhist year (BE)
-  return d.toLocaleDateString("th-TH", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }

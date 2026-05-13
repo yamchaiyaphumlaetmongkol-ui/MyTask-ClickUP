@@ -54,13 +54,13 @@ flowchart LR
 3. **Delete** existing `MST_TASK` rows in the same assignee + space + start-date window before re-pulling.
 4. **Per configured user**: for each **chunk** of space ids (max 25 `space_ids[]` per request to limit URL size), paginate ClickUp tasks with `assignees[]`, `space_ids[]`, and start-date query params.
 5. **Process**: dedupe by task id; drop rows without `u.id` in `assignees`; enforce start date and space id against MST scope; upsert `MST_TASK` and ensure `MST_SPACE` exists from task payload when needed.
-6. **Log**: `MST_INT` per user or aggregate; structured console log `[ClickUpSync] run complete` with counters (`rawFromApi`, `dedupeDropped`, `startDateFiltered`, `spaceFiltered`, `assigneeMismatchFiltered`, `finalUpserts`, `mstIntRowsCreated`, `deletedTasks`, `syncRunId`).
+6. **Log**: `MST_INT` per user or aggregate; structured console log `[ClickUpSync] run complete` with counters (`rawFromApi`, `dedupeDropped`, `dueDateFiltered`, `spaceFiltered`, `assigneeMismatchFiltered`, `finalUpserts`, `mstIntRowsCreated`, `deletedTasks`, `syncRunId`).
 
 ## Components
 
 ### 1. Library — `src/server/lib/clickupTaskDbSync.ts`
 
-- `fetchClickupTeamTasksJson` — supports `spaceIds[]` (multi-space) or single `spaceId`, plus start/due date filters.
+- `fetchClickupTeamTasksJson` — supports `spaceIds[]` (multi-space) or single `spaceId`, plus optional **due date** / start date query params (sync uses **due date** for range + delete).
 - `executeClickupSyncToDb` — full sync pipeline and stats.
 
 ### 2. Scheduler — `src/scripts/scheduler.ts`

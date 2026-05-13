@@ -8,7 +8,7 @@ import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
-/** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง start date (ClickUp API + ลบใน DB) */
+/** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง due date (ClickUp API + ลบใน DB) */
 export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 180;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
@@ -22,10 +22,11 @@ export type ClickupSyncStats = {
   effectiveSpaceCount: number;
   rawFromApi: number;
   dedupeDropped: number;
-  startDateFiltered: number;
+  /** งานที่ตัดออกเพราะไม่มี due date หรือ due date นอกช่วงที่เลือก */
+  dueDateFiltered: number;
   spaceFiltered: number;
   assigneeMismatchFiltered: number;
-  /** รวม startDateFiltered + spaceFiltered + assigneeMismatchFiltered */
+  /** รวม dueDateFiltered + spaceFiltered + assigneeMismatchFiltered */
   scopeFiltered: number;
   finalUpserts: number;
   mstIntRowsCreated: number;
@@ -47,7 +48,7 @@ function emptySyncStats(syncRunId: string): ClickupSyncStats {
     effectiveSpaceCount: 0,
     rawFromApi: 0,
     dedupeDropped: 0,
-    startDateFiltered: 0,
+    dueDateFiltered: 0,
     spaceFiltered: 0,
     assigneeMismatchFiltered: 0,
     scopeFiltered: 0,
@@ -174,10 +175,10 @@ export async function fetchClickupTeamTasksJson(opts: {
   spaceId?: string;
   /** ส่งหลาย space ตาม MST_SPACE — ถ้ามีค่าจะใช้แทน spaceId */
   spaceIds?: string[];
-  /** กรองตาม due date (เช่น Person task overview) */
+  /** กรองตาม due date (เช่น Person task overview / sync DB) */
   dueDateStart?: number;
   dueDateEnd?: number;
-  /** กรองตาม start date (เช่น sync DB / cron) */
+  /** กรองตาม start date — คงไว้เพื่อความเข้ากันได้กับผู้เรียกรายอื่น */
   startDateStart?: number;
   startDateEnd?: number;
   page: number;
@@ -196,6 +197,7 @@ export async function fetchClickupTeamTasksJson(opts: {
   }
 
   const qs = new URLSearchParams();
+  // รวมงานปิดด้วย — ไม่ส่ง `statuses[]` เพื่อไม่จำกัดเฉพาะ workflow column ใด column หนึ่ง
   qs.set("include_closed", "true");
   qs.set("subtasks", "true");
   if (typeof opts.startDateStart === "number") {
@@ -308,6 +310,17 @@ export function pickPriority(task: Record<string, unknown>): string | null {
     if (typeof o.name === "string" && o.name.trim()) return o.name;
   }
   if (typeof p === "string" && p.trim()) return p;
+  return null;
+}
+
+/** ชื่อสถานะจาก payload ClickUp (custom / open / closed) — ไม่กรองตามสถานะใน API */
+export function pickClickupTaskStatus(task: Record<string, unknown>): string | null {
+  const raw = task.status;
+  if (typeof raw === "string" && raw.trim()) return raw.trim();
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.status === "string" && o.status.trim()) return o.status.trim();
+  if (typeof o.type === "string" && o.type.trim()) return o.type.trim();
   return null;
 }
 
@@ -498,20 +511,20 @@ export async function executeClickupSyncToDb(
   const hasCustomDateRange =
     Boolean(input.dateFrom?.trim()) || Boolean(input.dateTo?.trim());
 
-  let startDateStart: number | undefined;
-  let startDateEnd: number | undefined;
+  let dueDateStartMs: number | undefined;
+  let dueDateEndMs: number | undefined;
 
   if (!hasCustomDateRange) {
     const endMs = Date.now();
     const startMs =
       endMs - CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
-    startDateStart = startMs;
-    startDateEnd = endMs;
+    dueDateStartMs = startMs;
+    dueDateEndMs = endMs;
   } else {
     if (input.dateFrom && input.dateFrom.trim() !== "") {
       const d = new Date(input.dateFrom);
       if (!isNaN(d.getTime())) {
-        startDateStart = Date.UTC(
+        dueDateStartMs = Date.UTC(
           d.getFullYear(),
           d.getMonth(),
           d.getDate(),
@@ -525,7 +538,7 @@ export async function executeClickupSyncToDb(
     if (input.dateTo && input.dateTo.trim() !== "") {
       const d = new Date(input.dateTo);
       if (!isNaN(d.getTime())) {
-        startDateEnd = Date.UTC(
+        dueDateEndMs = Date.UTC(
           d.getFullYear(),
           d.getMonth(),
           d.getDate(),
@@ -539,8 +552,8 @@ export async function executeClickupSyncToDb(
   }
 
   const rangeLabel = !hasCustomDateRange
-    ? `startDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
-    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (startDate)`;
+    ? `dueDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
+    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (dueDate)`;
 
   const userIdsForDelete =
     input.userId !== "all"
@@ -562,13 +575,13 @@ export async function executeClickupSyncToDb(
     deleteWhere.spaceId = { in: spaceIdsForDelete };
   }
 
-  if (startDateStart !== undefined || startDateEnd !== undefined) {
-    deleteWhere.startDate = {};
-    if (startDateStart !== undefined) {
-      deleteWhere.startDate.gte = new Date(startDateStart);
+  if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
+    deleteWhere.dueDate = {};
+    if (dueDateStartMs !== undefined) {
+      deleteWhere.dueDate.gte = new Date(dueDateStartMs);
     }
-    if (startDateEnd !== undefined) {
-      deleteWhere.startDate.lte = new Date(startDateEnd);
+    if (dueDateEndMs !== undefined) {
+      deleteWhere.dueDate.lte = new Date(dueDateEndMs);
     }
   }
 
@@ -589,7 +602,7 @@ export async function executeClickupSyncToDb(
 
   let totalRawFromApi = 0;
   let totalDedupeDropped = 0;
-  let totalStartDateFiltered = 0;
+  let totalDueDateFiltered = 0;
   let totalSpaceFiltered = 0;
   let totalAssigneeMismatchFiltered = 0;
   let totalInserted = 0;
@@ -607,8 +620,8 @@ export async function executeClickupSyncToDb(
         const r = await fetchClickupTeamTasksJson({
           assigneeId: u.id,
           spaceIds: spaceIdChunk,
-          startDateStart,
-          startDateEnd,
+          dueDateStart: dueDateStartMs,
+          dueDateEnd: dueDateEndMs,
           page,
         });
         if (!r.ok) {
@@ -643,7 +656,7 @@ export async function executeClickupSyncToDb(
 
     // 3. Validate and Standardize
     const validatedTasks: any[] = [];
-    let userStartDateFiltered = 0;
+    let userDueDateFiltered = 0;
     let userSpaceFiltered = 0;
     let userAssigneeMismatch = 0;
 
@@ -657,15 +670,18 @@ export async function executeClickupSyncToDb(
         continue;
       }
 
-      // Validate date range: drop only when task has start_date AND it falls outside range
-      const taskStartMs = pickStartDate(t)?.getTime();
-      if (startDateStart !== undefined || startDateEnd !== undefined) {
+      // Validate due date range: exclude tasks with no due date; drop when due falls outside range
+      const taskDueMs = pickDueDate(t)?.getTime();
+      if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
+        if (taskDueMs == null) {
+          userDueDateFiltered += 1;
+          continue;
+        }
         if (
-          taskStartMs != null &&
-          ((startDateStart !== undefined && taskStartMs < startDateStart) ||
-            (startDateEnd !== undefined && taskStartMs > startDateEnd))
+          (dueDateStartMs !== undefined && taskDueMs < dueDateStartMs) ||
+          (dueDateEndMs !== undefined && taskDueMs > dueDateEndMs)
         ) {
-          userStartDateFiltered += 1;
+          userDueDateFiltered += 1;
           continue;
         }
       }
@@ -681,8 +697,7 @@ export async function executeClickupSyncToDb(
       // Prepare task data
       const taskName = typeof t.name === "string" && t.name.trim() ? t.name : "Untitled";
       const spaceName = spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : null;
-      const statusObj = t.status && typeof t.status === "object" ? (t.status as Record<string, unknown>) : null;
-      const status = statusObj && typeof statusObj.status === "string" ? statusObj.status : null;
+      const status = pickClickupTaskStatus(t);
       const estimatePoint = extractEstimatePoint(t);
       const actualPoint = extractActualPoint(t);
       const timeTrackedMs = toNum(t.time_spent);
@@ -711,15 +726,15 @@ export async function executeClickupSyncToDb(
     }
 
     const validatedCount = validatedTasks.length;
-    totalStartDateFiltered += userStartDateFiltered;
+    totalDueDateFiltered += userDueDateFiltered;
     totalSpaceFiltered += userSpaceFiltered;
     totalAssigneeMismatchFiltered += userAssigneeMismatch;
 
     console.log(`[ClickUpSync] User: ${u.name} | clickupTaskCount: ${clickupTaskCount} | validated: ${validatedCount} | duplicates: ${duplicateCount}`);
 
     // Verify count
-    if (validatedCount + userStartDateFiltered + userSpaceFiltered + userAssigneeMismatch !== unique.size) {
-       console.warn(`[ClickUpSync] Count Mismatch for user ${u.name}: validated(${validatedCount}) + filtered(${userStartDateFiltered + userSpaceFiltered + userAssigneeMismatch}) != unique(${unique.size})`);
+    if (validatedCount + userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch !== unique.size) {
+       console.warn(`[ClickUpSync] Count Mismatch for user ${u.name}: validated(${validatedCount}) + filtered(${userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch}) != unique(${unique.size})`);
     }
 
     // 4. Save to DB using Transaction
@@ -827,7 +842,7 @@ export async function executeClickupSyncToDb(
           month: null,
           year: null,
           recordCount: userInserted + userUpdated,
-          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} startDateF=${userStartDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated}`,
+          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} dueDateF=${userDueDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated}`,
         },
       });
       totalLogRows += 1;
@@ -838,13 +853,13 @@ export async function executeClickupSyncToDb(
     await db.mstInt.create({
       data: {
         recordCount: totalFinalUpserts,
-        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} startDateF=${totalStartDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
+        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} dueDateF=${totalDueDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
       },
     });
     totalLogRows = 1;
   }
 
-  const scopeFilteredTotal = totalStartDateFiltered + totalSpaceFiltered + totalAssigneeMismatchFiltered;
+  const scopeFilteredTotal = totalDueDateFiltered + totalSpaceFiltered + totalAssigneeMismatchFiltered;
 
   const stats: ClickupSyncStats = {
     syncRunId,
@@ -854,7 +869,7 @@ export async function executeClickupSyncToDb(
     effectiveSpaceCount: effectiveSpaces.length,
     rawFromApi: totalRawFromApi,
     dedupeDropped: totalDedupeDropped,
-    startDateFiltered: totalStartDateFiltered,
+    dueDateFiltered: totalDueDateFiltered,
     spaceFiltered: totalSpaceFiltered,
     assigneeMismatchFiltered: totalAssigneeMismatchFiltered,
     scopeFiltered: scopeFilteredTotal,
