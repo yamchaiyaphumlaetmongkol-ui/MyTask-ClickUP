@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "MST_USER" ADD COLUMN IF NOT EXISTS "profilePictureUrl" TEXT;

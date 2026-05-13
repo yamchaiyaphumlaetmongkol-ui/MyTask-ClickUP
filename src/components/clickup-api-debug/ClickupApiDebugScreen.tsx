@@ -83,6 +83,7 @@ export function ClickupApiDebugScreen() {
               id: m.id,
               label: m.name,
               meta: m.role ?? "",
+              imageUrl: m.profilePictureUrl ?? null,
             }))}
             valueId={assigneeId}
             onChange={setAssigneeId}

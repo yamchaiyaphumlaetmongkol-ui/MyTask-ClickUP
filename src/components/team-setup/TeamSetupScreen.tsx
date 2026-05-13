@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, useAlert, Button, Input, PageHeader, AvatarThumb } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type Step = 1 | 2 | 3;
@@ -200,6 +200,20 @@ export function TeamSetupScreen() {
         ),
       },
       {
+        key: "avatar",
+        header: "",
+        thClassName: "w-12",
+        tdClassName: "pl-2",
+        render: (u) => (
+          <AvatarThumb
+            label={u.name}
+            imageUrl={u.profilePictureUrl}
+            sizeClassName="h-8 w-8"
+            textClassName="text-[10px] font-bold"
+          />
+        ),
+      },
+      {
         key: "name",
         header: "Name",
         render: (u) => <span className="font-medium text-slate-900">{u.name}</span>,
@@ -255,6 +269,20 @@ export function TeamSetupScreen() {
             checked={selectedRemoveUserIds.has(u.id)}
             onChange={() => onToggleRemoveUser(u.id)}
             className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+          />
+        ),
+      },
+      {
+        key: "avatar",
+        header: "",
+        thClassName: "w-12",
+        tdClassName: "pl-2",
+        render: (u) => (
+          <AvatarThumb
+            label={u.name}
+            imageUrl={u.profilePictureUrl}
+            sizeClassName="h-8 w-8"
+            textClassName="text-[10px] font-bold"
           />
         ),
       },

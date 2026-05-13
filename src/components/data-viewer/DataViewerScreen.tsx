@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
-import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
+import { AppCard, AvatarThumb, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
@@ -172,10 +172,44 @@ export function DataViewerScreen() {
               </a>
             );
           }
+          if (column === "name" && activeTable === "mstUser") {
+            const cell = formatCell(row[column]);
+            const pic = row.profilePictureUrl;
+            const url =
+              typeof pic === "string" && pic.trim() ? pic.trim() : null;
+            return (
+              <span className="flex items-center gap-2">
+                <AvatarThumb
+                  label={cell === "-" ? String(row.id ?? "?") : cell}
+                  imageUrl={url}
+                  sizeClassName="h-7 w-7"
+                  textClassName="text-[9px] font-bold"
+                />
+                <span className="min-w-0 truncate">{cell}</span>
+              </span>
+            );
+          }
+          if (column === "userName" && activeTable === "mstInt") {
+            const cell = formatCell(row[column]);
+            const uid = row.userId;
+            if (typeof uid === "string" && uid.trim()) {
+              return (
+                <span className="flex items-center gap-2">
+                  <AvatarThumb
+                    label={cell === "-" ? uid : cell}
+                    imageUrl={null}
+                    sizeClassName="h-7 w-7"
+                    textClassName="text-[9px] font-bold"
+                  />
+                  <span className="min-w-0 truncate">{cell}</span>
+                </span>
+              );
+            }
+          }
           return formatCell(row[column]);
         },
       })),
-    [columns],
+    [columns, activeTable],
   );
 
   const onClearCurrentTable = () => {
@@ -267,7 +301,14 @@ export function DataViewerScreen() {
         <div className="flex flex-wrap items-center gap-3">
         <SearchableDropdown
           label="User"
-          items={[{ id: "all", label: "All" }, ...users.map((u: any) => ({ id: u.id, label: u.name }))]}
+          items={[
+            { id: "all", label: "All" },
+            ...users.map((u: Record<string, unknown>) => ({
+              id: String(u.id ?? ""),
+              label: String(u.name ?? ""),
+              imageUrl: (u.profilePictureUrl as string | null | undefined) ?? null,
+            })),
+          ]}
           valueId={syncUserId}
           onChange={setSyncUserId}
           minWidthClassName="min-w-[12rem]"

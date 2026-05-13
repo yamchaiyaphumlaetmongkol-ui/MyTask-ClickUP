@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL,
+  parseAssigneePeopleJson,
+} from "~/lib/mstTaskAssigneePeople";
 import { mstTaskDueDateRangeFilter } from "~/server/api/lib/mstTaskDueDateWindow";
 import { mstTaskPaginationInputSchema } from "~/server/api/schemas/mstTaskPagination";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
@@ -8,8 +12,8 @@ import { MST_TASK_ALL_ROWS_CAP } from "~/types/mstTaskTableRow";
 export const taskDashboardRouter = createTRPCRouter({
   getFilters: publicProcedure.query(async ({ ctx }) => {
     const [members, spaces] = await Promise.all([
-      ctx.db.$queryRaw<Array<{ id: string; name: string; role: string | null }>>`
-        SELECT "id", "name", "role"
+      ctx.db.$queryRaw<Array<{ id: string; name: string; role: string | null; profilePictureUrl: string | null }>>`
+        SELECT "id", "name", "role", "profilePictureUrl"
         FROM "MST_USER"
         WHERE "status" = 'Active'
         ORDER BY "name" ASC
@@ -101,6 +105,7 @@ export const taskDashboardRouter = createTRPCRouter({
           id: string;
           taskName: string;
           assignees: string | null;
+          assigneePeople: unknown;
           status: string | null;
           estimatePoint: number;
           actualPoint: number;
@@ -136,7 +141,8 @@ export const taskDashboardRouter = createTRPCRouter({
             ),
             NULLIF(TRIM(COALESCE(t."assignee", '')), ''),
             '-'
-          ) AS "assignees"
+          ) AS "assignees",
+          ${MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL} AS "assigneePeople"
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
@@ -168,6 +174,7 @@ export const taskDashboardRouter = createTRPCRouter({
         spaceName: t.spaceName ?? "-",
         status: t.status ?? "-",
         assignees: t.assignees ?? "-",
+        assigneePeople: parseAssigneePeopleJson(t.assigneePeople),
         estimatePoint: t.estimatePoint,
         actualPoint: t.actualPoint,
         startDate: t.startDate ? t.startDate.toISOString() : null,

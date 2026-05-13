@@ -1,5 +1,5 @@
 import type { RouterOutputs } from "~/utils/api";
-import { AppCard, usePointDisplay } from "~/components/ui";
+import { AppCard, AvatarThumb, usePointDisplay } from "~/components/ui";
 
 import { formatDecimal, formatPeriodCell } from "./format";
 
@@ -44,13 +44,21 @@ export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
         </thead>
         <tbody className="divide-y divide-slate-100">
           {report.members.map((row) => (
-            <tr key={row.name} className="hover:bg-slate-50/80">
-              <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3 py-2 font-medium text-slate-900">
-                {row.name}
+            <tr key={row.id ?? row.name} className="hover:bg-slate-50/80">
+              <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3 py-2">
+                <span className="flex items-center gap-2 font-medium text-slate-900">
+                  <AvatarThumb
+                    label={row.name}
+                    imageUrl={row.profilePictureUrl}
+                    sizeClassName="h-8 w-8"
+                    textClassName="text-[10px] font-bold"
+                  />
+                  <span className="min-w-0 truncate">{row.name}</span>
+                </span>
               </td>
               {row.periods.map((v, i) => (
                 <td
-                  key={`${row.name}-${i}`}
+                  key={`${row.id ?? row.name}-${i}`}
                   className="px-2 py-2 text-right tabular-nums text-slate-800"
                 >
                   {formatPeriodCell(v, fractionDigits)}

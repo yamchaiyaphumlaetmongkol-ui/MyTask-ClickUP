@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, useAlert, Button, Input, PageHeader, AvatarThumb } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -147,6 +147,7 @@ export function ClickupUserScopeScreen() {
         role: m.role,
         team: m.team,
         status: m.status,
+        profilePictureUrl: m.profilePictureUrl,
       })),
       userIdsToDelete: toDelete,
     });
@@ -162,6 +163,7 @@ export function ClickupUserScopeScreen() {
         role: m.role,
         team: m.team,
         status: m.status,
+        profilePictureUrl: m.profilePictureUrl,
       })),
     });
   }, [members, replaceScope, selected]);
@@ -192,6 +194,20 @@ export function ClickupUserScopeScreen() {
             onChange={() => toggle(row.id)}
             className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
             aria-label={`เลือก ${row.name}`}
+          />
+        ),
+      },
+      {
+        key: "avatar",
+        header: "",
+        thClassName: "w-12 pl-3",
+        tdClassName: "pl-3",
+        render: (row) => (
+          <AvatarThumb
+            label={row.name}
+            imageUrl={row.profilePictureUrl}
+            sizeClassName="h-8 w-8"
+            textClassName="text-[10px] font-bold"
           />
         ),
       },

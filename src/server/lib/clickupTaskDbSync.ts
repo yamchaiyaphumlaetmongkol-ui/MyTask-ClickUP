@@ -839,12 +839,14 @@ export async function executeClickupSyncToDb(
         role: u.role,
         company: u.team,
         status: u.status,
+        profilePictureUrl: u.profilePictureUrl,
       },
       update: {
         name: u.name,
         role: u.role,
         company: u.team,
         status: u.status,
+        profilePictureUrl: u.profilePictureUrl,
       },
     });
   }

@@ -3,7 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { AppCard, SearchableDropdown, useAlert } from "~/components/ui";
+import { AppCard, AvatarThumb, SearchableDropdown, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
 /** ต้องตรงกับ `CREATE_TASK_FOLDERLESS` ใน `clickup` router */
@@ -225,6 +225,7 @@ export function CreateTaskScreen() {
           id: m.id,
           label: m.name,
           meta: m.id,
+          imageUrl: m.profilePictureUrl ?? null,
         })),
     [members, assigneeIds],
   );
@@ -605,15 +606,17 @@ export function CreateTaskScreen() {
                   {assigneeIds.map((id) => {
                     const m = members.find((x) => x.id === id);
                     if (!m) return null;
-                    const ini = m.name[0]?.toUpperCase() ?? "?";
                     return (
                       <span
                         key={id}
                         className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800"
                       >
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200 text-[10px] font-bold text-sky-900">
-                          {ini}
-                        </span>
+                        <AvatarThumb
+                          label={m.name}
+                          imageUrl={m.profilePictureUrl}
+                          sizeClassName="h-5 w-5"
+                          textClassName="text-[9px] font-bold"
+                        />
                         {m.name}
                         <button
                           type="button"

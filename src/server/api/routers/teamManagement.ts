@@ -66,6 +66,7 @@ export const teamManagementRouter = createTRPCRouter({
       company: string | null;
       status: string;
       mstTeamId: number | null;
+      profilePictureUrl: string | null;
     }>>`
       SELECT
         "id",
@@ -73,7 +74,8 @@ export const teamManagementRouter = createTRPCRouter({
         "role",
         "company",
         "status",
-        "mstTeamId"
+        "mstTeamId",
+        "profilePictureUrl"
       FROM "MST_USER"
       ORDER BY "mstTeamId" ASC NULLS FIRST, "name" ASC
     `;

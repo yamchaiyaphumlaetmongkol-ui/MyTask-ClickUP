@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 
+import { AvatarThumb } from "~/components/ui";
 import { api } from "~/utils/api";
 
 export type MstUserLinkFormProps = {
@@ -113,13 +114,19 @@ export function MstUserLinkForm({
               const checked = selectedId === u.id;
               return (
                 <li key={u.id}>
-                  <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-slate-50">
+                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-slate-50">
                     <input
                       type="radio"
                       name="mst-user-pick"
-                      className="mt-1"
+                      className="shrink-0"
                       checked={checked}
                       onChange={() => setSelectedId(u.id)}
+                    />
+                    <AvatarThumb
+                      label={u.name}
+                      imageUrl={u.profilePictureUrl}
+                      sizeClassName="h-9 w-9"
+                      textClassName="text-xs font-bold"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium text-slate-900">{u.name}</span>

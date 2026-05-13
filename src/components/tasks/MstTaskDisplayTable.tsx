@@ -2,7 +2,7 @@
 
 import type { MstTaskPageSize, MstTaskTableRow } from "~/types/mstTaskTableRow";
 import { MST_TASK_ALL_ROWS_CAP, MST_TASK_PAGE_SIZE_OPTIONS } from "~/types/mstTaskTableRow";
-import { usePointDisplay } from "~/components/ui";
+import { AvatarThumb, usePointDisplay } from "~/components/ui";
 import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
 
 export type MstTaskDisplayTablePagination = {
@@ -155,8 +155,27 @@ export function MstTaskDisplayTable({
                   <td className="px-3 py-2 text-right tabular-nums text-slate-800">
                     {formatPointsForDisplay(t.actualPoint, fractionDigits)}
                   </td>
-                  <td className="max-w-[200px] truncate px-3 py-2 text-slate-700" title={t.assignees}>
-                    {t.assignees}
+                  <td className="max-w-[280px] px-3 py-2 text-slate-700" title={t.assignees}>
+                    {t.assigneePeople.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {t.assigneePeople.map((p) => (
+                          <span
+                            key={p.id}
+                            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-800"
+                          >
+                            <AvatarThumb
+                              label={p.name}
+                              imageUrl={p.profilePictureUrl}
+                              sizeClassName="h-5 w-5"
+                              textClassName="text-[8px] font-bold"
+                            />
+                            <span className="max-w-[100px] truncate">{p.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="truncate">{t.assignees}</span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-slate-700">
                     {t.url ? (

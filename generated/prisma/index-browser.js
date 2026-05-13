@@ -135,6 +135,7 @@ exports.Prisma.MstUserScalarFieldEnum = {
   role: 'role',
   company: 'company',
   status: 'status',
+  profilePictureUrl: 'profilePictureUrl',
   mstTeamId: 'mstTeamId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

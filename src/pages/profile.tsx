@@ -1,6 +1,7 @@
 import Head from "next/head";
 
 import { MstUserLinkForm } from "~/components/user-identity";
+import { AvatarThumb } from "~/components/ui";
 import { api } from "~/utils/api";
 
 export default function ProfilePage() {
@@ -36,10 +37,22 @@ export default function ProfilePage() {
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-slate-500">ชื่อผู้ใช้</dt>
-                  <dd className="text-right font-medium text-slate-900">
-                    {me.data.mstUserPreview
-                      ? `${me.data.mstUserPreview.name} (${me.data.mstUserPreview.id})`
-                      : "ยังไม่ผูก"}
+                  <dd className="flex items-center justify-end gap-2 text-right font-medium text-slate-900">
+                    {me.data.mstUserPreview ? (
+                      <>
+                        <AvatarThumb
+                          label={me.data.mstUserPreview.name}
+                          imageUrl={me.data.mstUserPreview.profilePictureUrl}
+                          sizeClassName="h-9 w-9"
+                          textClassName="text-xs font-bold"
+                        />
+                        <span>
+                          {me.data.mstUserPreview.name} ({me.data.mstUserPreview.id})
+                        </span>
+                      </>
+                    ) : (
+                      "ยังไม่ผูก"
+                    )}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">

@@ -407,6 +407,7 @@ export const clickupRouter = createTRPCRouter({
               role: z.string(),
               team: z.string(),
               status: z.string(),
+              profilePictureUrl: z.string().max(2048).optional().nullable(),
             }),
           ),
         userIdsToDelete: z.array(z.string()).default([]),
@@ -427,12 +428,14 @@ export const clickupRouter = createTRPCRouter({
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
           update: {
             name: u.name,
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
         });
       }
@@ -499,6 +502,7 @@ export const clickupRouter = createTRPCRouter({
               role: z.string(),
               team: z.string(),
               status: z.string(),
+              profilePictureUrl: z.string().max(2048).optional().nullable(),
             }),
           )
           .min(1),
@@ -516,12 +520,14 @@ export const clickupRouter = createTRPCRouter({
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
           update: {
             name: u.name,
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
         });
       }
