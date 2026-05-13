@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
@@ -21,10 +22,28 @@ import {
 type ReportPayload = RouterOutputs["teamPoints"]["getReport"];
 
 export function TeamPointsScreen() {
+  const { status } = useSession();
   const [team, setTeam] = useState("all");
   const [year, setYear] = useState(2026);
   const [month, setMonth] = useState<number | "all">("all");
   const { fractionDigits } = usePointDisplay();
+  const appliedTeamDefault = useRef(false);
+
+  const identityQ = api.userIdentity.getMe.useQuery(undefined, {
+    enabled: status === "authenticated",
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (appliedTeamDefault.current) return;
+    if (status !== "authenticated") return;
+    if (!identityQ.data) return;
+    const tid = identityQ.data.mstTeamId;
+    if (tid == null) return;
+    appliedTeamDefault.current = true;
+    setTeam(String(tid));
+  }, [status, identityQ.data]);
 
   const { data, isError, error } =
     api.teamPoints.getReport.useQuery(
@@ -172,6 +191,16 @@ export function TeamPointsScreen() {
           คะแนนรายทีม 1–12 เดือน พร้อมผลรวมและค่าเฉลี่ย
         </p>
       </header>
+
+      {identityQ.isError && (
+        <p
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+          role="status"
+        >
+          โหลดสถานะการผูกตัวตนไม่สำเร็จ — กรองทีมด้วยตนเองได้ตามปกติ (
+          {identityQ.error.message})
+        </p>
+      )}
 
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="w-full sm:w-[250px]">

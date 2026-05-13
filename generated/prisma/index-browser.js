@@ -229,7 +229,9 @@ exports.Prisma.UserScalarFieldEnum = {
   name: 'name',
   email: 'email',
   emailVerified: 'emailVerified',
-  image: 'image'
+  image: 'image',
+  mstUserId: 'mstUserId',
+  mstUserLinkSkippedAt: 'mstUserLinkSkippedAt'
 };
 
 exports.Prisma.VerificationTokenScalarFieldEnum = {

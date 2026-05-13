@@ -10,6 +10,7 @@ import {
   PointDisplayProvider,
   TopRightQueryLoadingIndicator,
 } from "~/components/ui";
+import { IdentityOnboardingGate } from "~/components/user-identity";
 
 import "~/styles/globals.css";
 
@@ -32,8 +33,10 @@ const MyApp: AppType<{ session: Session | null }> = ({
         <AlertProvider>
           <PointDisplayProvider>
             <TopRightQueryLoadingIndicator />
-            <AppNavbar />
-            <Component {...pageProps} />
+            <IdentityOnboardingGate>
+              <AppNavbar />
+              <Component {...pageProps} />
+            </IdentityOnboardingGate>
           </PointDisplayProvider>
         </AlertProvider>
       </div>
