@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer";
+
 import {
   extractTeamName,
   mapClickupTeamPayloadToMembers,
@@ -162,6 +164,364 @@ export async function fetchClickupSpacesJson(): Promise<
   if (!res.ok) {
     return { ok: false, status: res.status, body: text };
   }
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupSpaceFoldersJson(spaceId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/space/${encodeURIComponent(spaceId)}/folder?archived=false`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupFolderListsJson(folderId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/folder/${encodeURIComponent(folderId)}/list?archived=false`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupSpaceListsJson(spaceId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/space/${encodeURIComponent(spaceId)}/list?archived=false`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupListDetailsJson(listId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(`${CLICKUP_API}/list/${encodeURIComponent(listId)}`, {
+    method: "GET",
+    headers: {
+      Authorization: token.trim(),
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  });
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupListFieldsJson(listId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/list/${encodeURIComponent(listId)}/field`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function fetchClickupListTasksJson(listId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/list/${encodeURIComponent(listId)}/task?archived=false&subtasks=false`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function createClickupTaskJson(opts: {
+  listId: string;
+  name: string;
+  description?: string;
+  markdownDescription?: string;
+  assigneeIds?: string[];
+  status?: string;
+  startDateMs?: number;
+  dueDateMs?: number;
+  points?: number;
+  timeEstimateMs?: number;
+  parentTaskId?: string;
+}): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+
+  const payload: Record<string, unknown> = {
+    name: opts.name,
+    priority: 3,
+  };
+  if (typeof opts.markdownDescription === "string" && opts.markdownDescription.trim()) {
+    payload.markdown_description = opts.markdownDescription.trim();
+  } else if (typeof opts.description === "string" && opts.description.trim()) {
+    payload.description = opts.description.trim();
+  }
+  if (Array.isArray(opts.assigneeIds) && opts.assigneeIds.length > 0) {
+    payload.assignees = opts.assigneeIds.map((x) => Number(x)).filter((n) => Number.isFinite(n));
+  }
+  if (typeof opts.status === "string" && opts.status.trim()) payload.status = opts.status.trim();
+  if (typeof opts.startDateMs === "number" && Number.isFinite(opts.startDateMs)) {
+    payload.start_date = Math.trunc(opts.startDateMs);
+    payload.start_date_time = false;
+  }
+  if (typeof opts.dueDateMs === "number" && Number.isFinite(opts.dueDateMs)) {
+    payload.due_date = Math.trunc(opts.dueDateMs);
+    payload.due_date_time = false;
+  }
+  if (typeof opts.points === "number" && Number.isFinite(opts.points)) {
+    payload.points = opts.points;
+  }
+  if (typeof opts.timeEstimateMs === "number" && Number.isFinite(opts.timeEstimateMs)) {
+    payload.time_estimate = Math.trunc(opts.timeEstimateMs);
+  }
+  const parent = opts.parentTaskId?.trim();
+  if (parent && !parent.includes("undefined")) {
+    payload.parent = parent;
+  }
+
+  const res = await fetch(
+    `${CLICKUP_API}/list/${encodeURIComponent(opts.listId)}/task`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function clickupPostTaskCustomFieldValue(opts: {
+  taskId: string;
+  fieldId: string;
+  value: unknown;
+}): Promise<{ ok: true } | { ok: false; status: number; body: string }> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return { ok: false, status: 0, body: "missing CLICKUP_API_TOKEN" };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/task/${encodeURIComponent(opts.taskId)}/field/${encodeURIComponent(opts.fieldId)}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ value: opts.value }),
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  return { ok: true };
+}
+
+export async function clickupPostTaskTime(opts: {
+  taskId: string;
+  durationMs: number;
+}): Promise<{ ok: true; data: unknown } | { ok: false; status: number; body: string }> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return { ok: false, status: 0, body: "missing CLICKUP_API_TOKEN" };
+  }
+  const now = Date.now();
+  const dur = Math.trunc(opts.durationMs);
+  const res = await fetch(
+    `${CLICKUP_API}/task/${encodeURIComponent(opts.taskId)}/time`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        start: now - dur,
+        end: now,
+        time: dur,
+      }),
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export async function clickupPostTaskAttachment(opts: {
+  taskId: string;
+  filename: string;
+  contentType: string;
+  bytes: Uint8Array;
+}): Promise<{ ok: true; data: unknown } | { ok: false; status: number; body: string }> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return { ok: false, status: 0, body: "missing CLICKUP_API_TOKEN" };
+  }
+  const form = new FormData();
+  const buf = Buffer.from(opts.bytes);
+  form.append(
+    "attachment",
+    new Blob([buf], { type: opts.contentType || "application/octet-stream" }),
+    opts.filename,
+  );
+  const res = await fetch(
+    `${CLICKUP_API}/task/${encodeURIComponent(opts.taskId)}/attachment`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: token.trim(),
+      },
+      body: form,
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
   try {
     return { ok: true, data: JSON.parse(text) as unknown };
   } catch {

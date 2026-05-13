@@ -17,6 +17,7 @@ const defaultLinks: NavbarLink[] = [
   { label: "User scope", href: "/clickup-scope" },
   { label: "Space scope", href: "/clickup-spaces" },
   // { label: "ClickUp API debug", href: "/clickup-api-debug" },
+  { label: "Create task", href: "/create-task" },
   { label: "Data viewer", href: "/data-viewer" },
   { label: "Profile", href: "/profile" },
 ];
