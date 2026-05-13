@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL,
+  parseAssigneePeopleJson,
+} from "~/lib/mstTaskAssigneePeople";
 import { mstTaskPaginationInputSchema } from "~/server/api/schemas/mstTaskPagination";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 import { MST_TASK_ALL_ROWS_CAP } from "~/types/mstTaskTableRow";
@@ -121,6 +125,7 @@ export const dataViewerRouter = createTRPCRouter({
           spaceName: string | null;
           url: string | null;
           assignees: string | null;
+          assigneePeople: unknown;
         }>
       >(
         `
@@ -150,7 +155,8 @@ export const dataViewerRouter = createTRPCRouter({
             ),
             NULLIF(TRIM(COALESCE(t."assignee", '')), ''),
             '-'
-          ) AS "assignees"
+          ) AS "assignees",
+          ${MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL} AS "assigneePeople"
         FROM "MST_TASK" t
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
         ORDER BY t."updatedAt" DESC NULLS LAST, t."id" ASC
@@ -167,6 +173,7 @@ export const dataViewerRouter = createTRPCRouter({
         spaceName: t.spaceName ?? "-",
         status: t.status ?? "-",
         assignees: t.assignees ?? "-",
+        assigneePeople: parseAssigneePeopleJson(t.assigneePeople),
         estimatePoint: t.estimatePoint,
         actualPoint: t.actualPoint,
         startDate: t.startDate ? t.startDate.toISOString() : null,

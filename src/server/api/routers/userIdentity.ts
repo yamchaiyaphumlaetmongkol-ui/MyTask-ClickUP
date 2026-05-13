@@ -24,6 +24,7 @@ export const userIdentityRouter = createTRPCRouter({
             name: true,
             role: true,
             mstTeamId: true,
+            profilePictureUrl: true,
             mstTeam: { select: { id: true, teamName: true } },
           },
         },
@@ -45,6 +46,7 @@ export const userIdentityRouter = createTRPCRouter({
             id: row.mstUser.id,
             name: row.mstUser.name,
             role: row.mstUser.role,
+            profilePictureUrl: row.mstUser.profilePictureUrl,
           }
         : null,
       mstTeamPreview: mstTeam
@@ -87,6 +89,7 @@ export const userIdentityRouter = createTRPCRouter({
           role: true,
           company: true,
           mstTeamId: true,
+          profilePictureUrl: true,
         },
       });
     }),

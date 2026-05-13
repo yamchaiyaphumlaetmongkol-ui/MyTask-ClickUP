@@ -1,3 +1,10 @@
+/** ผู้รับผิดชอบหนึ่งคนสำหรับแสดง avatar ในตารางงาน */
+export type MstTaskAssigneeChip = {
+  id: string;
+  name: string;
+  profilePictureUrl: string | null;
+};
+
 /** แถวงานสำหรับตาราง Task Overview / Data Viewer (รูปแบบเดียวกัน) */
 export type MstTaskTableRow = {
   id: string;
@@ -5,6 +12,8 @@ export type MstTaskTableRow = {
   spaceName: string;
   status: string;
   assignees: string;
+  /** รายชื่อผู้รับผิดชอบพร้อม URL รูปจาก MST_USER (ถ้ามี) */
+  assigneePeople: MstTaskAssigneeChip[];
   estimatePoint: number;
   actualPoint: number;
   startDate: string | null;

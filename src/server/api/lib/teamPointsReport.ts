@@ -17,12 +17,16 @@ export type TeamPointsPeriodTuple = [
 ];
 
 export type TeamPointsMemberSource = {
+  id?: string;
   name: string;
+  profilePictureUrl?: string | null;
   periods: TeamPointsPeriodTuple;
 };
 
 export type TeamPointsMemberRow = {
+  id?: string;
   name: string;
+  profilePictureUrl?: string | null;
   periods: readonly number[];
   /** ผลรวมคาบ 1–12 */
   total: number;
@@ -77,7 +81,9 @@ export function buildTeamPointsReport(
     const first = p.slice(0, 6);
     const second = p.slice(6, 12);
     return {
+      id: m.id,
       name: m.name,
+      profilePictureUrl: m.profilePictureUrl ?? null,
       periods: p,
       total: sum(p),
       avg1To6: average(first),

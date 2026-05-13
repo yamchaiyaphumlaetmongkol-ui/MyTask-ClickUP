@@ -6,6 +6,7 @@ export type ClickupWorkspaceMember = {
   role: string;
   team: string;
   status: "Active" | "Pending";
+  profilePictureUrl: string | null;
 };
 
 const WORKSPACE_ROLE: Record<number, string> = {
@@ -61,7 +62,12 @@ function mapOneMember(
   const role = labelRole(u.role ?? row.role);
   const invitePending = row.invite_pending === true;
   const status: "Active" | "Pending" = invitePending ? "Pending" : "Active";
-  return { id, name, role, team: teamName, status };
+  const fromSnake =
+    typeof u.profile_picture === "string" ? u.profile_picture.trim() : "";
+  const fromCamel =
+    typeof u.profilePicture === "string" ? u.profilePicture.trim() : "";
+  const profilePictureUrl = fromSnake || fromCamel || null;
+  return { id, name, role, team: teamName, status, profilePictureUrl };
 }
 
 export function mapClickupTeamPayloadToMembers(

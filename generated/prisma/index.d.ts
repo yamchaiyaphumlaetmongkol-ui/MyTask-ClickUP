@@ -3128,6 +3128,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string | null
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3139,6 +3140,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string | null
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3150,6 +3152,7 @@ export namespace Prisma {
     role: number
     company: number
     status: number
+    profilePictureUrl: number
     mstTeamId: number
     createdAt: number
     updatedAt: number
@@ -3171,6 +3174,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3182,6 +3186,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3193,6 +3198,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3291,6 +3297,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date
     updatedAt: Date
@@ -3321,6 +3328,7 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3337,6 +3345,7 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3349,6 +3358,7 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3361,12 +3371,13 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
+  export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "profilePictureUrl" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
   export type MstUserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
     linkedAuthUser?: boolean | MstUser$linkedAuthUserArgs<ExtArgs>
@@ -3398,6 +3409,10 @@ export namespace Prisma {
       role: string | null
       company: string | null
       status: string
+      /**
+       * URL รูปโปรไฟล์จาก ClickUp (เช่น user.profile_picture)
+       */
+      profilePictureUrl: string | null
       mstTeamId: number | null
       createdAt: Date
       updatedAt: Date
@@ -3833,6 +3848,7 @@ export namespace Prisma {
     readonly role: FieldRef<"MstUser", 'String'>
     readonly company: FieldRef<"MstUser", 'String'>
     readonly status: FieldRef<"MstUser", 'String'>
+    readonly profilePictureUrl: FieldRef<"MstUser", 'String'>
     readonly mstTeamId: FieldRef<"MstUser", 'Int'>
     readonly createdAt: FieldRef<"MstUser", 'DateTime'>
     readonly updatedAt: FieldRef<"MstUser", 'DateTime'>
@@ -14694,6 +14710,7 @@ export namespace Prisma {
     role: 'role',
     company: 'company',
     status: 'status',
+    profilePictureUrl: 'profilePictureUrl',
     mstTeamId: 'mstTeamId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -14986,6 +15003,7 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
@@ -15001,6 +15019,7 @@ export namespace Prisma {
     role?: SortOrderInput | SortOrder
     company?: SortOrderInput | SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrderInput | SortOrder
     mstTeamId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15019,6 +15038,7 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
@@ -15034,6 +15054,7 @@ export namespace Prisma {
     role?: SortOrderInput | SortOrder
     company?: SortOrderInput | SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrderInput | SortOrder
     mstTeamId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15053,6 +15074,7 @@ export namespace Prisma {
     role?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     company?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     status?: StringWithAggregatesFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableWithAggregatesFilter<"MstUser"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
@@ -15794,6 +15816,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
@@ -15808,6 +15831,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -15822,6 +15846,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
@@ -15836,6 +15861,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15850,6 +15876,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -15861,6 +15888,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -15871,6 +15899,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16806,6 +16835,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -16821,6 +16851,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -16832,6 +16863,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -18206,6 +18238,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
@@ -18219,6 +18252,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
@@ -18295,6 +18329,7 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
@@ -18759,6 +18794,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
@@ -18772,6 +18808,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -18860,6 +18897,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
@@ -18873,6 +18911,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19039,6 +19078,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
@@ -19052,6 +19092,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -19110,6 +19151,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
@@ -19123,6 +19165,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19363,6 +19406,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
@@ -19376,6 +19420,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -19490,6 +19535,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
@@ -19503,6 +19549,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19604,6 +19651,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -19624,6 +19672,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
@@ -19637,6 +19686,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
@@ -19650,6 +19700,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

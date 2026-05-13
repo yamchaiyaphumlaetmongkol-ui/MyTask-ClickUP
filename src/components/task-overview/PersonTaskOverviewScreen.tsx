@@ -92,7 +92,12 @@ export function PersonTaskOverviewScreen() {
         <div className="w-full">
           <SearchableDropdown
             label="Person"
-            items={members.map((m) => ({ id: m.id, label: m.name, meta: m.role ?? "" }))}
+            items={members.map((m) => ({
+              id: m.id,
+              label: m.name,
+              meta: m.role ?? "",
+              imageUrl: m.profilePictureUrl ?? null,
+            }))}
             valueId={assigneeId}
             onChange={setAssigneeId}
             minWidthClassName="w-full"

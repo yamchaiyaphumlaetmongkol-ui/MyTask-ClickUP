@@ -36,6 +36,9 @@ model MstUser {
     company  String?
     status   String @default("Active")
 
+    /// URL รูปโปรไฟล์จาก ClickUp (เช่น user.profile_picture)
+    profilePictureUrl String?
+
     mstTeamId Int?
     mstTeam   MstTeam? @relation(fields: [mstTeamId], references: [id])
 

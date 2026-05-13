@@ -32,13 +32,13 @@ export const teamPointsRouter = createTRPCRouter({
 
       const users =
         team === "all"
-          ? await ctx.db.$queryRaw<Array<{ id: string; name: string }>>`
-              SELECT "id", "name"
+          ? await ctx.db.$queryRaw<Array<{ id: string; name: string; profilePictureUrl: string | null }>>`
+              SELECT "id", "name", "profilePictureUrl"
               FROM "MST_USER"
               ORDER BY "name" ASC
             `
-          : await ctx.db.$queryRaw<Array<{ id: string; name: string }>>`
-              SELECT "id", "name"
+          : await ctx.db.$queryRaw<Array<{ id: string; name: string; profilePictureUrl: string | null }>>`
+              SELECT "id", "name", "profilePictureUrl"
               FROM "MST_USER"
               WHERE "mstTeamId" = ${Number(team)}
               ORDER BY "name" ASC
@@ -47,7 +47,9 @@ export const teamPointsRouter = createTRPCRouter({
       const dueWin = mstTaskDueDateRangeFilter(year, month);
       if (dueWin.kind !== "range") {
         const emptyMembers = users.map((u) => ({
+          id: u.id,
           name: u.name,
+          profilePictureUrl: u.profilePictureUrl,
           periods: Array.from({ length: 12 }, () => 0) as [
             number, number, number, number, number, number,
             number, number, number, number, number, number,
@@ -125,7 +127,9 @@ export const teamPointsRouter = createTRPCRouter({
       const members = users.map((u) => {
         const periods = byUserMonth.get(u.id) ?? Array.from({ length: 12 }, () => 0);
         return {
+          id: u.id,
           name: u.name,
+          profilePictureUrl: u.profilePictureUrl,
           periods: periods as [
             number,
             number,
