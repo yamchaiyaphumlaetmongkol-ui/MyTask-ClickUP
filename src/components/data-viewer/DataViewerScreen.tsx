@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert } from "~/components/ui";
+import { MstTaskDisplayTable } from "~/components/tasks";
+import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
+import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
 type TableKey = "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt";
@@ -15,16 +18,54 @@ const tableLabels: Record<TableKey, string> = {
   mstInt: "MST_INT",
 };
 
+/** YYYY-MM-DD ตาม local timezone (ใช้กับ input type="date") */
+function formatLocalYmd(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function dueRangeCurrentCalendarMonth(): { from: string; to: string } {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  return { from: formatLocalYmd(first), to: formatLocalYmd(last) };
+}
+
 export function DataViewerScreen() {
   const utils = api.useUtils();
   const { showAlert } = useAlert();
+  const { status: sessionStatus } = useSession();
+  const appliedLoadTaskUserDefault = useRef(false);
+
   const [activeTable, setActiveTable] = useState<TableKey>("mstUser");
   const [take, setTake] = useState(100);
+  const [taskPage, setTaskPage] = useState(0);
+  const [taskPageSize, setTaskPageSize] = useState<MstTaskPageSize>(25);
 
   const [syncUserId, setSyncUserId] = useState<string>("all");
   const [syncSpaceId, setSyncSpaceId] = useState<string>("all");
-  const [syncDateFrom, setSyncDateFrom] = useState<string>("");
-  const [syncDateTo, setSyncDateTo] = useState<string>("");
+  const [syncDateFrom, setSyncDateFrom] = useState(
+    () => dueRangeCurrentCalendarMonth().from,
+  );
+  const [syncDateTo, setSyncDateTo] = useState(
+    () => dueRangeCurrentCalendarMonth().to,
+  );
+
+  const me = api.userIdentity.getMe.useQuery(undefined, {
+    enabled: sessionStatus === "authenticated",
+    staleTime: 15_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (appliedLoadTaskUserDefault.current) return;
+    if (!me.isSuccess) return;
+    appliedLoadTaskUserDefault.current = true;
+    const id = me.data?.mstUserPreview?.id;
+    if (id) setSyncUserId(id);
+  }, [me.isSuccess, me.data?.mstUserPreview?.id]);
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.dataViewer.getSnapshot.useQuery(
@@ -34,9 +75,36 @@ export function DataViewerScreen() {
         refetchOnWindowFocus: false,
       },
     );
+
+  const tasksPageQ = api.dataViewer.getMstTasksPage.useQuery(
+    { page: taskPage, pageSize: taskPageSize },
+    {
+      enabled: activeTable === "mstTask",
+      staleTime: 20_000,
+      refetchOnWindowFocus: false,
+    },
+  );
+
+  useEffect(() => {
+    if (activeTable === "mstTask") {
+      setTaskPage(0);
+    }
+  }, [activeTable]);
+
+  useEffect(() => {
+    const p = tasksPageQ.data?.pagination;
+    if (!p || p.totalCount === 0) return;
+    if (taskPage > p.totalPages - 1) {
+      setTaskPage(Math.max(0, p.totalPages - 1));
+    }
+  }, [tasksPageQ.data?.pagination, taskPage]);
+
   const clearData = api.dataViewer.clearMstData.useMutation({
     onSuccess: async (result) => {
-      await utils.dataViewer.getSnapshot.invalidate();
+      await Promise.all([
+        utils.dataViewer.getSnapshot.invalidate(),
+        utils.dataViewer.getMstTasksPage.invalidate(),
+      ]);
       const deletedSummary = Object.entries(result.deleted)
         .map(([k, v]) => `${k}: ${v}`)
         .join(", ");
@@ -49,7 +117,10 @@ export function DataViewerScreen() {
 
   const syncMutation = api.clickup.syncToDb.useMutation({
     onSuccess: async (result) => {
-      await utils.dataViewer.getSnapshot.invalidate();
+      await Promise.all([
+        utils.dataViewer.getSnapshot.invalidate(),
+        utils.dataViewer.getMstTasksPage.invalidate(),
+      ]);
       if (result.kind === "ok") {
         showAlert(`โหลด Task สำเร็จ: พบ ${result.synced.tasks} tasks`, "success");
       } else if (result.kind === "skipped") {
@@ -69,8 +140,18 @@ export function DataViewerScreen() {
   const rows = useMemo(() => data?.rows[activeTable] ?? [], [activeTable, data]);
   const columns = useMemo(() => {
     if (rows.length === 0) return [] as string[];
-    return Object.keys(rows[0] as Record<string, unknown>);
-  }, [rows]);
+    const keys = Object.keys(rows[0] as Record<string, unknown>);
+    // MST_INT — ซ่อนคอลัมน์ต่อไปนี้ใน UI เท่านั้น (แถวจาก API ยังมีครบ)
+    // spaceId
+    // spaceName
+    // month
+    // year
+    if (activeTable === "mstInt") {
+      const hide = new Set(["spaceId", "spaceName", "month", "year"]);
+      return keys.filter((k) => !hide.has(k));
+    }
+    return keys;
+  }, [rows, activeTable]);
   const tableColumns = useMemo<DataTableColumn<Record<string, unknown>>[]>(
     () =>
       columns.map((column) => ({
@@ -108,13 +189,12 @@ export function DataViewerScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-8">
-      <LoadingOverlay isLoading={clearData.isPending || syncMutation.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Table Viewer
         </h1>
         <p className="text-sm text-slate-600">
-          ดูข้อมูลในตารางหลักของระบบ (ล่าสุดก่อน) แบบอ่านอย่างเดียว
+          ดูข้อมูลในตารางหลักของระบบ
         </p>
       </header>
 
@@ -137,20 +217,28 @@ export function DataViewerScreen() {
             </button>
           ),
         )}
-        <div className="ml-auto flex items-center gap-2">
-          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Rows
-          </label>
-          <select
-            value={take}
-            onChange={(e) => setTake(Number(e.target.value))}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
-          >
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-            <option value={200}>200</option>
-            <option value={500}>500</option>
-          </select>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {activeTable !== "mstTask" ? (
+            <>
+              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Rows
+              </label>
+              <select
+                value={take}
+                onChange={(e) => setTake(Number(e.target.value))}
+                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
+              >
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+                <option value={200}>200</option>
+                <option value={500}>500</option>
+              </select>
+            </>
+          ) : (
+            <span className="text-xs text-slate-500">
+              ตาราง MST_TASK ใช้ตัวเลือกแบ่งหน้าด้านล่าง
+            </span>
+          )}
           <button
             type="button"
             onClick={() => void refetch()}
@@ -170,7 +258,13 @@ export function DataViewerScreen() {
       </AppCard>
 
       {activeTable === "mstTask" && (
-        <AppCard className="flex flex-wrap items-center gap-3 p-3 bg-sky-50/50 border-sky-100">
+        <AppCard className="flex flex-col gap-3 p-3 bg-sky-50/50 border-sky-100">
+        <p className="text-xs text-slate-600">
+          Load Task กรองจาก ClickUp และลบ/อัปเดต MST_TASK ตาม{" "}
+          <span className="font-medium text-slate-800">due date</span> ในช่วงวันที่ (งานไม่มี due
+          date จะไม่ถูกดึงเข้าช่วง)
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
         <SearchableDropdown
           label="User"
           items={[{ id: "all", label: "All" }, ...users.map((u: any) => ({ id: u.id, label: u.name }))]}
@@ -186,7 +280,7 @@ export function DataViewerScreen() {
           minWidthClassName="min-w-[12rem]"
         />
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-slate-500 uppercase">Date From</label>
+            <label className="text-xs font-semibold text-slate-500 uppercase">Due from</label>
             <input
               type="date"
               value={syncDateFrom}
@@ -195,7 +289,7 @@ export function DataViewerScreen() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-slate-500 uppercase">Date To</label>
+            <label className="text-xs font-semibold text-slate-500 uppercase">Due to</label>
             <input
               type="date"
               value={syncDateTo}
@@ -211,6 +305,7 @@ export function DataViewerScreen() {
           >
             {syncMutation.isPending ? "Loading..." : "Load Task"}
           </button>
+        </div>
         </AppCard>
       )}
 
@@ -230,13 +325,42 @@ export function DataViewerScreen() {
       ) : null}
 
       {!isLoading && !isError ? (
-        <DataTable<Record<string, unknown>>
-          columns={tableColumns}
-          rows={rows as Record<string, unknown>[]}
-          rowKey={(_, index) => `${activeTable}-${index}`}
-          emptyMessage={`ไม่มีข้อมูลใน ${tableLabels[activeTable]}`}
-          minWidthClassName="min-w-[900px]"
-        />
+        activeTable === "mstTask" ? (
+          tasksPageQ.isError ? (
+            <p
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              role="alert"
+            >
+              โหลด MST_TASK ไม่สำเร็จ: {tasksPageQ.error.message}
+            </p>
+          ) : (
+            <MstTaskDisplayTable
+              rows={tasksPageQ.data?.tasks ?? []}
+              isLoading={tasksPageQ.isLoading || (tasksPageQ.isFetching && !tasksPageQ.data)}
+              emptyMessage="ไม่มีข้อมูลใน MST_TASK"
+              pagination={{
+                page: taskPage,
+                pageSize: taskPageSize,
+                totalCount: tasksPageQ.data?.pagination.totalCount ?? 0,
+                totalPages: tasksPageQ.data?.pagination.totalPages ?? 1,
+                truncatedToMax: tasksPageQ.data?.pagination.truncatedToMax ?? false,
+                onPageChange: setTaskPage,
+                onPageSizeChange: (size) => {
+                  setTaskPageSize(size);
+                  setTaskPage(0);
+                },
+              }}
+            />
+          )
+        ) : (
+          <DataTable<Record<string, unknown>>
+            columns={tableColumns}
+            rows={rows as Record<string, unknown>[]}
+            rowKey={(_, index) => `${activeTable}-${index}`}
+            emptyMessage={`ไม่มีข้อมูลใน ${tableLabels[activeTable]}`}
+            minWidthClassName="min-w-[900px]"
+          />
+        )
       ) : null}
     </div>
   );

@@ -8,11 +8,11 @@ import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
-/** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง start date (ClickUp API + ลบใน DB) */
-export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 60;
+/** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง due date (ClickUp API + ลบใน DB) */
+export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 180;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
-const CLICKUP_SPACE_IDS_CHUNK = 25;
+export const CLICKUP_SPACE_IDS_CHUNK = 25;
 
 export type ClickupSyncStats = {
   syncRunId: string;
@@ -22,13 +22,21 @@ export type ClickupSyncStats = {
   effectiveSpaceCount: number;
   rawFromApi: number;
   dedupeDropped: number;
-  startDateFiltered: number;
+  /** งานที่ตัดออกเพราะไม่มี due date หรือ due date นอกช่วงที่เลือก */
+  dueDateFiltered: number;
   spaceFiltered: number;
   assigneeMismatchFiltered: number;
-  /** รวม startDateFiltered + spaceFiltered + assigneeMismatchFiltered */
+  /** รวม dueDateFiltered + spaceFiltered + assigneeMismatchFiltered */
   scopeFiltered: number;
   finalUpserts: number;
   mstIntRowsCreated: number;
+  // เพิ่มฟิลด์ใหม่ตามต้องการ
+  clickupTaskCount: number;
+  duplicateCount: number;
+  validatedCount: number;
+  insertedCount: number;
+  updatedCount: number;
+  skippedCount: number;
 };
 
 function emptySyncStats(syncRunId: string): ClickupSyncStats {
@@ -40,12 +48,18 @@ function emptySyncStats(syncRunId: string): ClickupSyncStats {
     effectiveSpaceCount: 0,
     rawFromApi: 0,
     dedupeDropped: 0,
-    startDateFiltered: 0,
+    dueDateFiltered: 0,
     spaceFiltered: 0,
     assigneeMismatchFiltered: 0,
     scopeFiltered: 0,
     finalUpserts: 0,
     mstIntRowsCreated: 0,
+    clickupTaskCount: 0,
+    duplicateCount: 0,
+    validatedCount: 0,
+    insertedCount: 0,
+    updatedCount: 0,
+    skippedCount: 0,
   };
 }
 
@@ -161,10 +175,10 @@ export async function fetchClickupTeamTasksJson(opts: {
   spaceId?: string;
   /** ส่งหลาย space ตาม MST_SPACE — ถ้ามีค่าจะใช้แทน spaceId */
   spaceIds?: string[];
-  /** กรองตาม due date (เช่น Person task overview) */
+  /** กรองตาม due date (เช่น Person task overview / sync DB) */
   dueDateStart?: number;
   dueDateEnd?: number;
-  /** กรองตาม start date (เช่น sync DB / cron) */
+  /** กรองตาม start date — คงไว้เพื่อความเข้ากันได้กับผู้เรียกรายอื่น */
   startDateStart?: number;
   startDateEnd?: number;
   page: number;
@@ -183,6 +197,7 @@ export async function fetchClickupTeamTasksJson(opts: {
   }
 
   const qs = new URLSearchParams();
+  // รวมงานปิดด้วย — ไม่ส่ง `statuses[]` เพื่อไม่จำกัดเฉพาะ workflow column ใด column หนึ่ง
   qs.set("include_closed", "true");
   qs.set("subtasks", "true");
   if (typeof opts.startDateStart === "number") {
@@ -243,9 +258,9 @@ export function extractEstimatePoint(task: Record<string, unknown>): number {
   for (const item of fields) {
     if (!item || typeof item !== "object") continue;
     const f = item as Record<string, unknown>;
-    const name =
-      typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
-    if (name === "sprint points" || name === "estimate mds") {
+    const name = typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
+    // Requirement: Estimate should probably be distinct from Actual (Sprint points)
+    if (name === "estimate mds") {
       return toNum(f.value);
     }
   }
@@ -253,19 +268,23 @@ export function extractEstimatePoint(task: Record<string, unknown>): number {
 }
 
 export function extractActualPoint(task: Record<string, unknown>): number {
+  let customSprint: number | null = null;
   const fields = task.custom_fields;
   if (Array.isArray(fields)) {
     for (const item of fields) {
       if (!item || typeof item !== "object") continue;
       const f = item as Record<string, unknown>;
-      const name =
-        typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
-      if (name === "point actual") return toNum(f.value);
+      const name = typeof f.name === "string" ? f.name.trim().toLowerCase() : "";
+      // List-level custom field named "Sprint points" (if present on this task)
+      if (name === "sprint points") {
+        customSprint = toNum(f.value);
+        break;
+      }
     }
   }
-  const timeSpentMs = toNum(task.time_spent);
-  const md = timeSpentMs / (1000 * 60 * 60 * 8);
-  return Number.isFinite(md) ? md : 0;
+  if (customSprint !== null) return customSprint;
+  // ClickUp UI "Sprint points" for most workspaces = native `points` on task (not in custom_fields)
+  return toNum(task.points);
 }
 
 function toDateOrNull(ms: unknown): Date | null {
@@ -294,6 +313,17 @@ export function pickPriority(task: Record<string, unknown>): string | null {
   return null;
 }
 
+/** ชื่อสถานะจาก payload ClickUp (custom / open / closed) — ไม่กรองตามสถานะใน API */
+export function pickClickupTaskStatus(task: Record<string, unknown>): string | null {
+  const raw = task.status;
+  if (typeof raw === "string" && raw.trim()) return raw.trim();
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.status === "string" && o.status.trim()) return o.status.trim();
+  if (typeof o.type === "string" && o.type.trim()) return o.type.trim();
+  return null;
+}
+
 /** ตรวจว่า payload งานมี assignee ตรงกับ user ที่กำลัง sync */
 export function taskPayloadHasAssignee(
   task: Record<string, unknown>,
@@ -309,6 +339,29 @@ export function taskPayloadHasAssignee(
     if (id != null && String(id) === userId) return true;
   }
   return false;
+}
+
+/** ดึงรายการ assignee จาก payload งาน ClickUp (id + ชื่อแสดง) */
+export function extractClickupAssigneeRows(
+  task: Record<string, unknown>,
+): Array<{ id: string; name: string }> {
+  const assignees = task.assignees;
+  if (!Array.isArray(assignees)) return [];
+  const out: Array<{ id: string; name: string }> = [];
+  for (const a of assignees) {
+    if (!a || typeof a !== "object") continue;
+    const x = a as Record<string, unknown>;
+    const id = x.id != null ? String(x.id) : "";
+    if (!id) continue;
+    const name =
+      typeof x.username === "string" && x.username.trim()
+        ? x.username.trim()
+        : typeof x.email === "string" && x.email.trim()
+          ? x.email.trim()
+          : id;
+    out.push({ id, name });
+  }
+  return out;
 }
 
 export async function executeClickupSyncToDb(
@@ -458,20 +511,20 @@ export async function executeClickupSyncToDb(
   const hasCustomDateRange =
     Boolean(input.dateFrom?.trim()) || Boolean(input.dateTo?.trim());
 
-  let startDateStart: number | undefined;
-  let startDateEnd: number | undefined;
+  let dueDateStartMs: number | undefined;
+  let dueDateEndMs: number | undefined;
 
   if (!hasCustomDateRange) {
     const endMs = Date.now();
     const startMs =
       endMs - CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
-    startDateStart = startMs;
-    startDateEnd = endMs;
+    dueDateStartMs = startMs;
+    dueDateEndMs = endMs;
   } else {
     if (input.dateFrom && input.dateFrom.trim() !== "") {
       const d = new Date(input.dateFrom);
       if (!isNaN(d.getTime())) {
-        startDateStart = Date.UTC(
+        dueDateStartMs = Date.UTC(
           d.getFullYear(),
           d.getMonth(),
           d.getDate(),
@@ -485,7 +538,7 @@ export async function executeClickupSyncToDb(
     if (input.dateTo && input.dateTo.trim() !== "") {
       const d = new Date(input.dateTo);
       if (!isNaN(d.getTime())) {
-        startDateEnd = Date.UTC(
+        dueDateEndMs = Date.UTC(
           d.getFullYear(),
           d.getMonth(),
           d.getDate(),
@@ -499,8 +552,8 @@ export async function executeClickupSyncToDb(
   }
 
   const rangeLabel = !hasCustomDateRange
-    ? `startDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
-    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (startDate)`;
+    ? `dueDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
+    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (dueDate)`;
 
   const userIdsForDelete =
     input.userId !== "all"
@@ -514,19 +567,21 @@ export async function executeClickupSyncToDb(
 
   const deleteWhere: Prisma.MstTaskWhereInput = {};
   if (userIdsForDelete.length > 0) {
-    deleteWhere.assigneeId = { in: userIdsForDelete };
+    deleteWhere.assignees = {
+      some: { assigneeId: { in: userIdsForDelete } },
+    };
   }
   if (spaceIdsForDelete.length > 0) {
     deleteWhere.spaceId = { in: spaceIdsForDelete };
   }
 
-  if (startDateStart !== undefined || startDateEnd !== undefined) {
-    deleteWhere.startDate = {};
-    if (startDateStart !== undefined) {
-      deleteWhere.startDate.gte = new Date(startDateStart);
+  if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
+    deleteWhere.dueDate = {};
+    if (dueDateStartMs !== undefined) {
+      deleteWhere.dueDate.gte = new Date(dueDateStartMs);
     }
-    if (startDateEnd !== undefined) {
-      deleteWhere.startDate.lte = new Date(startDateEnd);
+    if (dueDateEndMs !== undefined) {
+      deleteWhere.dueDate.lte = new Date(dueDateEndMs);
     }
   }
 
@@ -543,33 +598,34 @@ export async function executeClickupSyncToDb(
   }
 
   const spaceChunks = chunkStringIds(apiSpaceIds, CLICKUP_SPACE_IDS_CHUNK);
-  const maxPagesPerChunk = Math.max(
-    1,
-    Math.floor(input.maxPagesPerUser / Math.max(1, spaceChunks.length)),
-  );
+  const maxPagesPerChunk = Math.max(1, input.maxPagesPerUser);
 
-  let taskUpserts = 0;
-  let logRows = 0;
-
-  let rawFromApi = 0;
-  let dedupeDropped = 0;
-  let startDateFiltered = 0;
-  let spaceFiltered = 0;
-  let assigneeMismatchFiltered = 0;
+  let totalRawFromApi = 0;
+  let totalDedupeDropped = 0;
+  let totalDueDateFiltered = 0;
+  let totalSpaceFiltered = 0;
+  let totalAssigneeMismatchFiltered = 0;
+  let totalInserted = 0;
+  let totalUpdated = 0;
+  let totalFinalUpserts = 0;
+  let totalLogRows = 0;
 
   for (const u of effectiveMembers) {
+    console.log(`[ClickUpSync] Syncing user: ${u.name} (${u.id})`);
     const allRows: Record<string, unknown>[] = [];
 
+    // 1. Fetch tasks from ClickUp
     for (const spaceIdChunk of spaceChunks) {
       for (let page = 0; page < maxPagesPerChunk; page += 1) {
         const r = await fetchClickupTeamTasksJson({
           assigneeId: u.id,
           spaceIds: spaceIdChunk,
-          startDateStart,
-          startDateEnd,
+          dueDateStart: dueDateStartMs,
+          dueDateEnd: dueDateEndMs,
           page,
         });
         if (!r.ok) {
+          console.error(`[ClickUpSync] Error fetching tasks for user ${u.name}:`, r.body);
           if (r.skipped) return { kind: "skipped", message: r.skipped };
           return { kind: "error", status: r.status ?? 0, body: r.body ?? "" };
         }
@@ -581,135 +637,202 @@ export async function executeClickupSyncToDb(
         for (const t of tasks) {
           if (t && typeof t === "object") {
             allRows.push(t as Record<string, unknown>);
-            rawFromApi += 1;
           }
         }
       }
     }
 
+    const clickupTaskCount = allRows.length;
+    totalRawFromApi += clickupTaskCount;
+
+    // 2. Deduplicate
     const unique = new Map<string, Record<string, unknown>>();
     for (const t of allRows) {
       const id = t.id != null ? String(t.id) : "";
       if (id) unique.set(id, t);
     }
-    dedupeDropped += Math.max(0, allRows.length - unique.size);
+    const duplicateCount = Math.max(0, allRows.length - unique.size);
+    totalDedupeDropped += duplicateCount;
 
-    let userStartDateFiltered = 0;
+    // 3. Validate and Standardize
+    const validatedTasks: any[] = [];
+    let userDueDateFiltered = 0;
     let userSpaceFiltered = 0;
     let userAssigneeMismatch = 0;
-    let userUpserts = 0;
 
     for (const t of unique.values()) {
       const id = t.id != null ? String(t.id) : "";
       if (!id) continue;
-      const taskName =
-        typeof t.name === "string" && t.name.trim() ? t.name : "Untitled";
-      const spaceObj =
-        t.space && typeof t.space === "object"
-          ? (t.space as Record<string, unknown>)
-          : null;
-      const spaceId =
-        spaceObj && spaceObj.id != null ? String(spaceObj.id) : null;
-      const spaceName =
-        spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : null;
 
-      const statusObj =
-        t.status && typeof t.status === "object"
-          ? (t.status as Record<string, unknown>)
-          : null;
-      const status =
-        statusObj && typeof statusObj.status === "string"
-          ? statusObj.status
-          : null;
+      // Validate assignee
+      if (!taskPayloadHasAssignee(t, u.id)) {
+        userAssigneeMismatch += 1;
+        continue;
+      }
 
+      // Validate due date range: exclude tasks with no due date; drop when due falls outside range
+      const taskDueMs = pickDueDate(t)?.getTime();
+      if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
+        if (taskDueMs == null) {
+          userDueDateFiltered += 1;
+          continue;
+        }
+        if (
+          (dueDateStartMs !== undefined && taskDueMs < dueDateStartMs) ||
+          (dueDateEndMs !== undefined && taskDueMs > dueDateEndMs)
+        ) {
+          userDueDateFiltered += 1;
+          continue;
+        }
+      }
+
+      // Validate space
+      const spaceObj = t.space && typeof t.space === "object" ? (t.space as Record<string, unknown>) : null;
+      const spaceId = spaceObj && spaceObj.id != null ? String(spaceObj.id) : null;
+      if (scopedSpaceIds.size > 0 && (!spaceId || !scopedSpaceIds.has(spaceId))) {
+        userSpaceFiltered += 1;
+        continue;
+      }
+
+      // Prepare task data
+      const taskName = typeof t.name === "string" && t.name.trim() ? t.name : "Untitled";
+      const spaceName = spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : null;
+      const status = pickClickupTaskStatus(t);
       const estimatePoint = extractEstimatePoint(t);
       const actualPoint = extractActualPoint(t);
       const timeTrackedMs = toNum(t.time_spent);
       const url = typeof t.url === "string" ? t.url : null;
 
-      if (!taskPayloadHasAssignee(t, u.id)) {
-        userAssigneeMismatch += 1;
-        assigneeMismatchFiltered += 1;
-        continue;
-      }
+      const assigneeRows = extractClickupAssigneeRows(t);
+      const primary = assigneeRows[0];
 
-      const taskStartMs = pickStartDate(t)?.getTime();
-      if (startDateStart !== undefined || startDateEnd !== undefined) {
-        if (taskStartMs == null) {
-          userStartDateFiltered += 1;
-          startDateFiltered += 1;
-          continue;
-        }
-        if (startDateStart !== undefined && taskStartMs < startDateStart) {
-          userStartDateFiltered += 1;
-          startDateFiltered += 1;
-          continue;
-        }
-        if (startDateEnd !== undefined && taskStartMs > startDateEnd) {
-          userStartDateFiltered += 1;
-          startDateFiltered += 1;
-          continue;
-        }
-      }
-
-      if (
-        scopedSpaceIds.size > 0 &&
-        (!spaceId || !scopedSpaceIds.has(spaceId))
-      ) {
-        userSpaceFiltered += 1;
-        spaceFiltered += 1;
-        continue;
-      }
-
-      await db.mstTask.upsert({
-        where: { id },
-        create: {
-          id,
-          taskName,
-          assignee: u.name,
-          assigneeId: u.id,
-          spaceId: spaceId ?? undefined,
-          startDate: pickStartDate(t) ?? undefined,
-          dueDate: pickDueDate(t) ?? undefined,
-          priority: pickPriority(t) ?? undefined,
-          status: status ?? undefined,
-          actualPoint,
-          estimatePoint,
-          timeTrackedMs: Math.trunc(timeTrackedMs),
-          url,
-        },
-        update: {
-          taskName,
-          assignee: u.name,
-          assigneeId: u.id,
-          spaceId: spaceId ?? undefined,
-          startDate: pickStartDate(t) ?? undefined,
-          dueDate: pickDueDate(t) ?? undefined,
-          priority: pickPriority(t) ?? undefined,
-          status: status ?? undefined,
-          actualPoint,
-          estimatePoint,
-          timeTrackedMs: Math.trunc(timeTrackedMs),
-          url,
-        },
+      validatedTasks.push({
+        id,
+        taskName,
+        assignee: primary?.name,
+        assigneeId: primary?.id,
+        spaceId: spaceId ?? undefined,
+        spaceName, // used for space upsert
+        startDate: pickStartDate(t) ?? undefined,
+        dueDate: pickDueDate(t) ?? undefined,
+        priority: pickPriority(t) ?? undefined,
+        status: status ?? undefined,
+        actualPoint,
+        estimatePoint,
+        timeTrackedMs: Math.trunc(timeTrackedMs),
+        url,
+        assigneeRows,
       });
-      userUpserts += 1;
-      taskUpserts += 1;
-
-      if (spaceId && spaceName) {
-        await db.mstSpace.upsert({
-          where: { id: spaceId },
-          create: {
-            id: spaceId,
-            name: spaceName,
-            status: "Active",
-          },
-          update: {
-            name: spaceName,
-          },
-        });
-      }
     }
+
+    const validatedCount = validatedTasks.length;
+    totalDueDateFiltered += userDueDateFiltered;
+    totalSpaceFiltered += userSpaceFiltered;
+    totalAssigneeMismatchFiltered += userAssigneeMismatch;
+
+    console.log(`[ClickUpSync] User: ${u.name} | clickupTaskCount: ${clickupTaskCount} | validated: ${validatedCount} | duplicates: ${duplicateCount}`);
+
+    // Verify count
+    if (validatedCount + userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch !== unique.size) {
+       console.warn(`[ClickUpSync] Count Mismatch for user ${u.name}: validated(${validatedCount}) + filtered(${userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch}) != unique(${unique.size})`);
+    }
+
+    // 4. Save to DB using Transaction
+    let userInserted = 0;
+    let userUpdated = 0;
+
+    if (validatedTasks.length > 0) {
+      // Find existing tasks to distinguish between insert and update
+      const existingTasks = await db.mstTask.findMany({
+        where: { id: { in: validatedTasks.map((t) => t.id) } },
+        select: { id: true },
+      });
+      const existingIds = new Set(existingTasks.map((et) => et.id));
+
+      // Collect unique spaces to avoid redundant upserts
+      const uniqueSpaces = new Map<string, string>();
+      for (const t of validatedTasks) {
+        if (t.spaceId && t.spaceName) {
+          uniqueSpaces.set(t.spaceId, t.spaceName);
+        }
+      }
+
+      await db.$transaction(
+        async (tx) => {
+          // 1. Upsert unique spaces first
+          for (const [spaceId, spaceName] of uniqueSpaces) {
+            await tx.mstSpace.upsert({
+              where: { id: spaceId },
+              create: {
+                id: spaceId,
+                name: spaceName,
+                status: "Active",
+              },
+              update: {
+                name: spaceName,
+              },
+            });
+          }
+
+          // 2. Upsert tasks + assignee rows
+          for (const task of validatedTasks) {
+            const { spaceName: sn, assigneeRows, ...taskData } = task as {
+              spaceName?: string | null;
+              assigneeRows: Array<{ id: string; name: string }>;
+              id: string;
+              taskName: string;
+              assignee?: string;
+              assigneeId?: string;
+              spaceId?: string;
+              startDate?: Date;
+              dueDate?: Date;
+              priority?: string;
+              status?: string;
+              actualPoint: number;
+              estimatePoint: number;
+              timeTrackedMs: number;
+              url?: string | null;
+            };
+            await tx.mstTask.upsert({
+              where: { id: taskData.id },
+              create: taskData,
+              update: taskData,
+            });
+
+            await tx.mstTaskAssignee.deleteMany({
+              where: { taskId: taskData.id },
+            });
+
+            if (assigneeRows.length > 0) {
+              await tx.mstTaskAssignee.createMany({
+                data: assigneeRows.map((r) => ({
+                  id: crypto.randomUUID(),
+                  taskId: taskData.id,
+                  assigneeId: r.id,
+                  assigneeName: r.name,
+                  spaceId: taskData.spaceId ?? null,
+                  spaceName: sn ?? null,
+                })),
+                skipDuplicates: true,
+              });
+            }
+
+            if (existingIds.has(taskData.id)) {
+              userUpdated += 1;
+            } else {
+              userInserted += 1;
+            }
+          }
+        },
+        { timeout: 60000 }, // Increase timeout to 60s to handle large batches
+      );
+    }
+
+    totalInserted += userInserted;
+    totalUpdated += userUpdated;
+    totalFinalUpserts += (userInserted + userUpdated);
+
+    console.log(`[ClickUpSync] User ${u.name} sync result: inserted=${userInserted}, updated=${userUpdated}`);
 
     if (intLogMode === "per-user") {
       await db.mstInt.create({
@@ -718,26 +841,25 @@ export async function executeClickupSyncToDb(
           userName: u.name,
           month: null,
           year: null,
-          recordCount: userUpserts,
-          note: `syncToDb (${rangeLabel}) raw=${allRows.length} dedupe=${Math.max(0, allRows.length - unique.size)} startDateF=${userStartDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} final=${userUpserts}`,
+          recordCount: userInserted + userUpdated,
+          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} dueDateF=${userDueDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated}`,
         },
       });
-      logRows += 1;
+      totalLogRows += 1;
     }
   }
 
   if (intLogMode === "aggregate") {
     await db.mstInt.create({
       data: {
-        recordCount: taskUpserts,
-        note: `cron sync ${syncRunId} | rawApi=${rawFromApi} dedupe=${dedupeDropped} startDateF=${startDateFiltered} spaceF=${spaceFiltered} assigneeF=${assigneeMismatchFiltered} final=${taskUpserts} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
+        recordCount: totalFinalUpserts,
+        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} dueDateF=${totalDueDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
       },
     });
-    logRows = 1;
+    totalLogRows = 1;
   }
 
-  const scopeFilteredTotal =
-    startDateFiltered + spaceFiltered + assigneeMismatchFiltered;
+  const scopeFilteredTotal = totalDueDateFiltered + totalSpaceFiltered + totalAssigneeMismatchFiltered;
 
   const stats: ClickupSyncStats = {
     syncRunId,
@@ -745,14 +867,20 @@ export async function executeClickupSyncToDb(
     scopedSpaceCount: activeDbSpaces.length,
     effectiveMemberCount: effectiveMembers.length,
     effectiveSpaceCount: effectiveSpaces.length,
-    rawFromApi,
-    dedupeDropped,
-    startDateFiltered,
-    spaceFiltered,
-    assigneeMismatchFiltered,
+    rawFromApi: totalRawFromApi,
+    dedupeDropped: totalDedupeDropped,
+    dueDateFiltered: totalDueDateFiltered,
+    spaceFiltered: totalSpaceFiltered,
+    assigneeMismatchFiltered: totalAssigneeMismatchFiltered,
     scopeFiltered: scopeFilteredTotal,
-    finalUpserts: taskUpserts,
-    mstIntRowsCreated: logRows,
+    finalUpserts: totalFinalUpserts,
+    mstIntRowsCreated: totalLogRows,
+    clickupTaskCount: totalRawFromApi,
+    duplicateCount: totalDedupeDropped,
+    validatedCount: totalFinalUpserts,
+    insertedCount: totalInserted,
+    updatedCount: totalUpdated,
+    skippedCount: 0,
   };
 
   console.log(
@@ -773,8 +901,8 @@ export async function executeClickupSyncToDb(
     synced: {
       users: effectiveMembers.length,
       spaces: effectiveSpaces.length,
-      tasks: taskUpserts,
-      logs: logRows,
+      tasks: totalFinalUpserts,
+      logs: totalLogRows,
     },
     deletedTasks,
     stats,

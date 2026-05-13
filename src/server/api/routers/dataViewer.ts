@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { mstTaskPaginationInputSchema } from "~/server/api/schemas/mstTaskPagination";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { MST_TASK_ALL_ROWS_CAP } from "~/types/mstTaskTableRow";
 
 const inputSchema = z
   .object({
@@ -74,11 +76,122 @@ export const dataViewerRouter = createTRPCRouter({
       };
     }),
 
+  /**
+   * MST_TASK แบบแบ่งหน้า — ไม่กรองตาม workflow status (รวมทุกสถานะใน DB)
+   * ใช้ร่วมกับ MstTaskDisplayTable ใน Data Viewer
+   */
+  getMstTasksPage: publicProcedure
+    .input(mstTaskPaginationInputSchema)
+    .query(async ({ ctx, input }) => {
+      const [agg] = await ctx.db.$queryRaw<Array<{ totalCount: bigint }>>`
+        SELECT COUNT(*)::bigint AS "totalCount" FROM "MST_TASK"
+      `;
+
+      const totalCount = Number(agg?.totalCount ?? 0n);
+
+      const truncatedToMax =
+        input.pageSize === "all" && totalCount > MST_TASK_ALL_ROWS_CAP;
+
+      const limit =
+        input.pageSize === "all"
+          ? Math.min(MST_TASK_ALL_ROWS_CAP, Math.max(totalCount, 0))
+          : input.pageSize;
+
+      const offset =
+        input.pageSize === "all" ? 0 : input.page * (input.pageSize as number);
+
+      const totalPages =
+        input.pageSize === "all"
+          ? 1
+          : Math.max(1, Math.ceil(totalCount / (input.pageSize as number)));
+
+      const lim = Math.max(0, limit);
+      const off = Math.max(0, offset);
+
+      const tasks = await ctx.db.$queryRawUnsafe<
+        Array<{
+          id: string;
+          taskName: string;
+          assignee: string | null;
+          status: string | null;
+          estimatePoint: number;
+          actualPoint: number;
+          startDate: Date | null;
+          dueDate: Date | null;
+          spaceName: string | null;
+          url: string | null;
+          assignees: string | null;
+        }>
+      >(
+        `
+        SELECT
+          t."id",
+          t."taskName",
+          t."assignee",
+          t."status",
+          t."estimatePoint",
+          t."actualPoint",
+          t."startDate",
+          t."dueDate",
+          t."url",
+          s."name" AS "spaceName",
+          COALESCE(
+            NULLIF(
+              (
+                SELECT STRING_AGG(sub.n, ', ' ORDER BY sub.n)
+                FROM (
+                  SELECT DISTINCT TRIM(COALESCE(a."ASSIGNEE_NAME", '')) AS n
+                  FROM "MST_TASK_ASSIGNEE" a
+                  WHERE a."TASK_ID" = t."id"
+                    AND TRIM(COALESCE(a."ASSIGNEE_NAME", '')) <> ''
+                ) sub
+              ),
+              ''
+            ),
+            NULLIF(TRIM(COALESCE(t."assignee", '')), ''),
+            '-'
+          ) AS "assignees"
+        FROM "MST_TASK" t
+        LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
+        ORDER BY t."updatedAt" DESC NULLS LAST, t."id" ASC
+        LIMIT $1::int
+        OFFSET $2::int
+      `,
+        lim,
+        off,
+      );
+
+      const mapped = tasks.map((t) => ({
+        id: t.id,
+        name: t.taskName,
+        spaceName: t.spaceName ?? "-",
+        status: t.status ?? "-",
+        assignees: t.assignees ?? "-",
+        estimatePoint: t.estimatePoint,
+        actualPoint: t.actualPoint,
+        startDate: t.startDate ? t.startDate.toISOString() : null,
+        dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+        url: t.url ?? null,
+      }));
+
+      return {
+        tasks: mapped,
+        pagination: {
+          page: input.page,
+          pageSize: input.pageSize,
+          totalCount,
+          totalPages,
+          truncatedToMax,
+        },
+      };
+    }),
+
   clearMstData: publicProcedure
     .input(clearInputSchema)
     .mutation(async ({ ctx, input }) => {
       const deleted = await ctx.db.$transaction(async (tx) => {
         if (input.target === "all") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const userRes = await tx.mstUser.deleteMany({});
@@ -94,6 +207,7 @@ export const dataViewerRouter = createTRPCRouter({
         }
 
         if (input.target === "mstTask") {
+          await tx.mstTaskAssignee.deleteMany({});
           const res = await tx.mstTask.deleteMany({});
           return { mstTask: res.count };
         }
@@ -102,6 +216,7 @@ export const dataViewerRouter = createTRPCRouter({
           return { mstInt: res.count };
         }
         if (input.target === "mstUser") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const userRes = await tx.mstUser.deleteMany({});
@@ -112,6 +227,7 @@ export const dataViewerRouter = createTRPCRouter({
           };
         }
         if (input.target === "mstSpace") {
+          await tx.mstTaskAssignee.deleteMany({});
           const taskRes = await tx.mstTask.deleteMany({});
           const intRes = await tx.mstInt.deleteMany({});
           const spaceRes = await tx.mstSpace.deleteMany({});
@@ -122,6 +238,7 @@ export const dataViewerRouter = createTRPCRouter({
           };
         }
 
+        await tx.mstTaskAssignee.deleteMany({});
         const taskRes = await tx.mstTask.deleteMany({});
         const intRes = await tx.mstInt.deleteMany({});
         const userRes = await tx.mstUser.deleteMany({});

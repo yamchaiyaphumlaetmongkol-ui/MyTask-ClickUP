@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { buildTeamPointsReport } from "~/server/api/lib/teamPointsReport";
+import { mstTaskDueDateRangeFilter } from "~/server/api/lib/mstTaskDueDateWindow";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 
 export const teamPointsRouter = createTRPCRouter({
@@ -43,26 +44,68 @@ export const teamPointsRouter = createTRPCRouter({
               ORDER BY "name" ASC
             `;
 
-      let startDate = new Date(Date.UTC(year, 0, 1, 0, 0, 0, 0));
-      let endDate = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0, 0));
-      if (month !== "all") {
-        startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
-        endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+      const dueWin = mstTaskDueDateRangeFilter(year, month);
+      if (dueWin.kind !== "range") {
+        const emptyMembers = users.map((u) => ({
+          name: u.name,
+          periods: Array.from({ length: 12 }, () => 0) as [
+            number, number, number, number, number, number,
+            number, number, number, number, number, number,
+          ],
+        }));
+        const report = buildTeamPointsReport(emptyMembers);
+        return {
+          filters: { team, year, month },
+          teamOptions,
+          members: report.members,
+          summary: { ...report.summary, totalPoint1To12: 0 },
+          footer: {
+            ...report.footer,
+            periodSums: Array.from({ length: 12 }, () => 0),
+            total: 0,
+          },
+        };
       }
+      const rangeStart = dueWin.start;
+      const rangeEnd = dueWin.end;
+
+      const userIds = users.map((u) => u.id);
 
       const tasks = await ctx.db.$queryRawUnsafe<
         Array<{ assigneeId: string | null; dueDate: Date | null; actualPoint: number }>
       >(
         `
-        SELECT "assigneeId", "dueDate", "actualPoint"
-        FROM "MST_TASK"
-        WHERE "assigneeId" = ANY($1::text[])
-          AND "dueDate" >= $2::timestamptz
-          AND "dueDate" < $3::timestamptz
+        -- ไม่กรอง t."status" — รวมทุกสถานะงานใน MST_TASK ตามช่วง dueDate (งานไม่มี dueDate ไม่เข้าช่วง)
+        SELECT a."ASSIGNEE_ID" AS "assigneeId", t."dueDate", t."actualPoint"
+        FROM "MST_TASK" t
+        INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
+        WHERE a."ASSIGNEE_ID" = ANY($1::text[])
+          AND t."dueDate" IS NOT NULL
+          AND t."dueDate" >= $2::timestamptz
+          AND t."dueDate" < $3::timestamptz
       `,
-        users.map((u) => u.id),
-        startDate,
-        endDate,
+        userIds,
+        rangeStart,
+        rangeEnd,
+      );
+
+      const distinctTasks = await ctx.db.$queryRawUnsafe<
+        Array<{ id: string; dueDate: Date | null; actualPoint: number }>
+      >(
+        `
+        -- ไม่กรอง t."status" — นับแถว task แยกตาม id (อิงเดือนของ dueDate)
+        SELECT DISTINCT ON (t."id") t."id", t."dueDate", t."actualPoint"
+        FROM "MST_TASK" t
+        INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
+        WHERE a."ASSIGNEE_ID" = ANY($1::text[])
+          AND t."dueDate" IS NOT NULL
+          AND t."dueDate" >= $2::timestamptz
+          AND t."dueDate" < $3::timestamptz
+        ORDER BY t."id"
+      `,
+        userIds,
+        rangeStart,
+        rangeEnd,
       );
 
       const byUserMonth = new Map<string, number[]>();
@@ -73,8 +116,10 @@ export const teamPointsRouter = createTRPCRouter({
         if (!t.assigneeId || !t.dueDate) continue;
         const periods = byUserMonth.get(t.assigneeId);
         if (!periods) continue;
-        const month = t.dueDate.getUTCMonth();
-        periods[month] = (periods[month] ?? 0) + t.actualPoint;
+        // Shift +7 hours to get the correct month in Asia/Bangkok
+        const bkkTime = new Date(t.dueDate.getTime() + 7 * 60 * 60 * 1000);
+        const monthIndex = bkkTime.getUTCMonth();
+        periods[monthIndex] = (periods[monthIndex] ?? 0) + t.actualPoint;
       }
 
       const members = users.map((u) => {
@@ -100,10 +145,29 @@ export const teamPointsRouter = createTRPCRouter({
 
       const report = buildTeamPointsReport(members);
 
+      const periodSumsTeam = Array.from({ length: 12 }, () => 0);
+      for (const t of distinctTasks) {
+        if (!t.dueDate) continue;
+        const bkkTime = new Date(t.dueDate.getTime() + 7 * 60 * 60 * 1000);
+        const monthIndex = bkkTime.getUTCMonth();
+        periodSumsTeam[monthIndex] =
+          (periodSumsTeam[monthIndex] ?? 0) + t.actualPoint;
+      }
+      const totalTeamDistinct = periodSumsTeam.reduce((a, b) => a + b, 0);
+
       return {
         filters: { team, year, month },
         teamOptions,
-        ...report,
+        members: report.members,
+        summary: {
+          ...report.summary,
+          totalPoint1To12: totalTeamDistinct,
+        },
+        footer: {
+          ...report.footer,
+          periodSums: periodSumsTeam,
+          total: totalTeamDistinct,
+        },
       };
     }),
 });
