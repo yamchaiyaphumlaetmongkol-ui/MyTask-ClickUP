@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
 import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
@@ -17,9 +18,27 @@ const tableLabels: Record<TableKey, string> = {
   mstInt: "MST_INT",
 };
 
+/** YYYY-MM-DD ตาม local timezone (ใช้กับ input type="date") */
+function formatLocalYmd(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function dueRangeCurrentCalendarMonth(): { from: string; to: string } {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  return { from: formatLocalYmd(first), to: formatLocalYmd(last) };
+}
+
 export function DataViewerScreen() {
   const utils = api.useUtils();
   const { showAlert } = useAlert();
+  const { status: sessionStatus } = useSession();
+  const appliedLoadTaskUserDefault = useRef(false);
+
   const [activeTable, setActiveTable] = useState<TableKey>("mstUser");
   const [take, setTake] = useState(100);
   const [taskPage, setTaskPage] = useState(0);
@@ -27,8 +46,26 @@ export function DataViewerScreen() {
 
   const [syncUserId, setSyncUserId] = useState<string>("all");
   const [syncSpaceId, setSyncSpaceId] = useState<string>("all");
-  const [syncDateFrom, setSyncDateFrom] = useState<string>("");
-  const [syncDateTo, setSyncDateTo] = useState<string>("");
+  const [syncDateFrom, setSyncDateFrom] = useState(
+    () => dueRangeCurrentCalendarMonth().from,
+  );
+  const [syncDateTo, setSyncDateTo] = useState(
+    () => dueRangeCurrentCalendarMonth().to,
+  );
+
+  const me = api.userIdentity.getMe.useQuery(undefined, {
+    enabled: sessionStatus === "authenticated",
+    staleTime: 15_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (appliedLoadTaskUserDefault.current) return;
+    if (!me.isSuccess) return;
+    appliedLoadTaskUserDefault.current = true;
+    const id = me.data?.mstUserPreview?.id;
+    if (id) setSyncUserId(id);
+  }, [me.isSuccess, me.data?.mstUserPreview?.id]);
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     api.dataViewer.getSnapshot.useQuery(
@@ -103,8 +140,18 @@ export function DataViewerScreen() {
   const rows = useMemo(() => data?.rows[activeTable] ?? [], [activeTable, data]);
   const columns = useMemo(() => {
     if (rows.length === 0) return [] as string[];
-    return Object.keys(rows[0] as Record<string, unknown>);
-  }, [rows]);
+    const keys = Object.keys(rows[0] as Record<string, unknown>);
+    // MST_INT — ซ่อนคอลัมน์ต่อไปนี้ใน UI เท่านั้น (แถวจาก API ยังมีครบ)
+    // spaceId
+    // spaceName
+    // month
+    // year
+    if (activeTable === "mstInt") {
+      const hide = new Set(["spaceId", "spaceName", "month", "year"]);
+      return keys.filter((k) => !hide.has(k));
+    }
+    return keys;
+  }, [rows, activeTable]);
   const tableColumns = useMemo<DataTableColumn<Record<string, unknown>>[]>(
     () =>
       columns.map((column) => ({
@@ -147,7 +194,7 @@ export function DataViewerScreen() {
           Table Viewer
         </h1>
         <p className="text-sm text-slate-600">
-          ดูข้อมูลในตารางหลักของระบบ (ล่าสุดก่อน) แบบอ่านอย่างเดียว
+          ดูข้อมูลในตารางหลักของระบบ
         </p>
       </header>
 

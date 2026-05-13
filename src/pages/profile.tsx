@@ -18,7 +18,7 @@ export default function ProfilePage() {
           <header className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile</h1>
             <p className="text-sm text-slate-600">
-              จัดการการผูกบัญชี login กับ MST_USER
+              จัดการบัญชี
             </p>
           </header>
 
@@ -35,7 +35,7 @@ export default function ProfilePage() {
             {me.data && (
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">MST_USER</dt>
+                  <dt className="text-slate-500">ชื่อผู้ใช้</dt>
                   <dd className="text-right font-medium text-slate-900">
                     {me.data.mstUserPreview
                       ? `${me.data.mstUserPreview.name} (${me.data.mstUserPreview.id})`

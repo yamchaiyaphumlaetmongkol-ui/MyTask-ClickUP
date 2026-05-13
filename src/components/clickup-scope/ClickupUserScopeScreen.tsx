@@ -220,7 +220,7 @@ export function ClickupUserScopeScreen() {
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
       <PageHeader
         title="กำหนดว่าจะกวาดข้อมูลใครบ้าง"
-        description="เลือกสมาชิก workspace จาก ClickUp API — ค้นหา กรอง และยืนยันรายชื่อที่จะดึงข้อมูล"
+        description="เลือกสมาชิก workspace จาก ClickUp API"
       />
 
       <AppCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">

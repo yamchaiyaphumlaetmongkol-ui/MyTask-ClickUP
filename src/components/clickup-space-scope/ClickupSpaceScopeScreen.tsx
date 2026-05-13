@@ -219,7 +219,7 @@ export function ClickupSpaceScopeScreen() {
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
       <PageHeader
         title="กำหนด Space (Project) ที่จะดึงงาน"
-        description="เลือก Space จาก ClickUp API — Key สร้างจากชื่อ (ClickUp ไม่มีรหัสย่อแบบ Jira)"
+        description="เลือก Space จาก ClickUp API"
       />
 
       <AppCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">

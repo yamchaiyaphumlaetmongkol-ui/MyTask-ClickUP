@@ -74,8 +74,7 @@ export function PersonTaskOverviewScreen() {
           Task overview
         </h1>
         <p className="text-sm text-slate-600">
-          รายงานงานรายคนตามเดือน/ปี จากตาราง MST_TASK (กรองตามวันครบกำหนด due date)
-          พร้อม SUM ของ Estimate และ Actual (ทุกสถานะงานที่ sync ลง DB)
+          รายงานงานรายคนตามเดือน/ปี
         </p>
       </header>
 
@@ -84,7 +83,7 @@ export function PersonTaskOverviewScreen() {
           className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
           role="status"
         >
-          โหลดสถานะการผูกตัวตนไม่สำเร็จ — เลือก Person ด้วยตนเองได้ตามปกติ (
+          โหลดสถานะการผูกตัวตนไม่สำเร็จ (
           {identityQ.error.message})
         </p>
       )}
