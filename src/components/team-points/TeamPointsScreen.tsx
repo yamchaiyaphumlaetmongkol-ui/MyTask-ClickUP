@@ -10,7 +10,13 @@ import { api } from "~/utils/api";
 import { TeamPointsDataTable } from "./TeamPointsDataTable";
 import { formatDecimal } from "./format";
 
-import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
+import {
+  MonthDropdown,
+  PointFractionDigitsSelect,
+  SearchableDropdown,
+  YearDropdown,
+  usePointDisplay,
+} from "~/components/ui";
 
 type ReportPayload = RouterOutputs["teamPoints"]["getReport"];
 
@@ -18,8 +24,9 @@ export function TeamPointsScreen() {
   const [team, setTeam] = useState("all");
   const [year, setYear] = useState(2026);
   const [month, setMonth] = useState<number | "all">("all");
+  const { fractionDigits } = usePointDisplay();
 
-  const { data, isLoading, isError, error, refetch, isFetching } =
+  const { data, isError, error } =
     api.teamPoints.getReport.useQuery(
       { team, year, month },
       { staleTime: 30_000 },
@@ -33,6 +40,7 @@ export function TeamPointsScreen() {
 
     const teamLabel = data.teamOptions.find((o) => o.value === data.filters.team)?.label ?? data.filters.team;
     const yearStr = String(data.filters.year + 543);
+    const numFmt = `#,##0.${"0".repeat(fractionDigits)}`;
 
     // 1. Year & Team Info
     const yearCell = worksheet.getCell("A1");
@@ -85,10 +93,10 @@ export function TeamPointsScreen() {
       dataRow.getCell(15).value = { formula: `AVERAGE(B${r}:G${r})` };
       dataRow.getCell(16).value = { formula: `AVERAGE(H${r}:M${r})` };
 
-      // Normal Borders & Number Format (3 decimal places)
+      // Normal Borders & Number Format (matches UI decimal setting)
       dataRow.eachCell((cell, colNumber) => {
         if (colNumber > 1) {
-          cell.numFmt = "#,##0.000";
+          cell.numFmt = numFmt;
         }
         cell.border = {
           top: { style: "thin" },
@@ -120,7 +128,7 @@ export function TeamPointsScreen() {
     footerRow.eachCell((cell, colNumber) => {
       cell.font = { bold: true };
       if (colNumber > 1) {
-        cell.numFmt = "#,##0.000";
+        cell.numFmt = numFmt;
       }
       cell.border = {
         top: { style: "thin" },
@@ -146,7 +154,7 @@ export function TeamPointsScreen() {
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     saveAs(blob, `team-points-${yearStr}-${teamLabel}.xlsx`);
-  }, [data]);
+  }, [data, fractionDigits]);
 
   const summary = data?.summary;
 
@@ -181,6 +189,16 @@ export function TeamPointsScreen() {
             onChange={(y) => setYear(Number(y))}
           />
         </div>
+        <div className="w-full sm:w-[150px]">
+          <MonthDropdown
+            value={String(month)}
+            onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+            includeAll={true}
+          />
+        </div>
+        <div className="w-full sm:w-[120px]">
+          <PointFractionDigitsSelect id="team-points-decimals" className="w-full" />
+        </div>
         <div className="mt-2 flex w-full flex-wrap gap-2 sm:ml-auto sm:mt-0 sm:w-auto">
           {/* <button
             type="button"
@@ -205,24 +223,19 @@ export function TeamPointsScreen() {
         <div className="grid gap-3 sm:grid-cols-3">
           <SummaryCard
             title="Total Point (1–12)"
-            value={formatDecimal(summary.totalPoint1To12)}
+            value={formatDecimal(summary.totalPoint1To12, fractionDigits)}
           />
           <SummaryCard
             title="Average 1–6"
-            value={formatDecimal(summary.average1To6)}
+            value={formatDecimal(summary.average1To6, fractionDigits)}
           />
           <SummaryCard
             title="Average 7–12"
-            value={formatDecimal(summary.average7To12)}
+            value={formatDecimal(summary.average7To12, fractionDigits)}
           />
         </div>
       )}
 
-      {isLoading && (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Loading…
-        </p>
-      )}
       {isError && (
         <p
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
@@ -231,7 +244,7 @@ export function TeamPointsScreen() {
           {error?.message ?? "Failed to load report"}
         </p>
       )}
-      {data && !isLoading && <TeamPointsDataTable report={data} />}
+      {data && <TeamPointsDataTable report={data} />}
     </div>
   );
 }

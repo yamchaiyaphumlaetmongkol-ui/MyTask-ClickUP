@@ -1,13 +1,10 @@
-/** แสดงตัวเลขทศนิยมคงที่ (สรุป / เฉลี่ย) */
+import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
+
+/** @deprecated Use formatPointsForDisplay from ~/lib/pointDisplayFormat with explicit fraction digits */
 export function formatDecimal(value: number, fractionDigits = 2): string {
-  return value.toLocaleString("en-US", {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  });
+  return formatPointsForDisplay(value, fractionDigits);
 }
 
-/** ค่าในช่องคาบ — เป็นจำนวนเต็มถ้าไม่มีเศษ */
-export function formatPeriodCell(value: number): string {
-  if (Number.isInteger(value)) return String(value);
-  return formatDecimal(value, 2);
+export function formatPeriodCell(value: number, fractionDigits: number): string {
+  return formatPointsForDisplay(value, fractionDigits);
 }

@@ -2,6 +2,8 @@
 
 import type { MstTaskPageSize, MstTaskTableRow } from "~/types/mstTaskTableRow";
 import { MST_TASK_ALL_ROWS_CAP, MST_TASK_PAGE_SIZE_OPTIONS } from "~/types/mstTaskTableRow";
+import { usePointDisplay } from "~/components/ui";
+import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
 
 export type MstTaskDisplayTablePagination = {
   page: number;
@@ -20,10 +22,6 @@ type MstTaskDisplayTableProps = {
   emptyMessage?: string;
 };
 
-function formatNum(n: number) {
-  return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "0";
-}
-
 function formatDate(iso: string | null) {
   if (!iso) return "-";
   const d = new Date(iso);
@@ -41,6 +39,7 @@ export function MstTaskDisplayTable({
   isLoading = false,
   emptyMessage = "ไม่พบ task",
 }: MstTaskDisplayTableProps) {
+  const { fractionDigits } = usePointDisplay();
   const {
     page,
     pageSize,
@@ -151,10 +150,10 @@ export function MstTaskDisplayTable({
                   <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
                   <td className="px-3 py-2 text-slate-700">{t.status}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-slate-800">
-                    {formatNum(t.estimatePoint)}
+                    {formatPointsForDisplay(t.estimatePoint, fractionDigits)}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-slate-800">
-                    {formatNum(t.actualPoint)}
+                    {formatPointsForDisplay(t.actualPoint, fractionDigits)}
                   </td>
                   <td className="max-w-[200px] truncate px-3 py-2 text-slate-700" title={t.assignees}>
                     {t.assignees}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, SearchableDropdown, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import { api } from "~/utils/api";
 
 type Step = 1 | 2 | 3;
@@ -335,7 +335,6 @@ export function TeamSetupScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
-      <LoadingOverlay isLoading={createTeam.isPending || assignUsers.isPending || removeUsers.isPending} showProgress={true} />
       <PageHeader
         title="Team Setup"
         description="ตั้งค่าทีมแบบ 3 ขั้นตอน: สร้างทีม เพิ่มผู้ใช้ และเอาผู้ใช้ออกจากทีม"

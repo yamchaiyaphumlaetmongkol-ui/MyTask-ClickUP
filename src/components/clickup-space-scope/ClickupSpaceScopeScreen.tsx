@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, useEffect } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -217,7 +217,6 @@ export function ClickupSpaceScopeScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
-      <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
       <PageHeader
         title="กำหนด Space (Project) ที่จะดึงงาน"
         description="เลือก Space จาก ClickUp API — Key สร้างจากชื่อ (ClickUp ไม่มีรหัสย่อแบบ Jira)"

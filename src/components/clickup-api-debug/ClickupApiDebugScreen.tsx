@@ -6,7 +6,6 @@ import {
   AppCard,
   Button,
   Input,
-  LoadingOverlay,
   PageHeader,
   SearchableDropdown,
   useAlert,
@@ -70,11 +69,6 @@ export function ClickupApiDebugScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
-      <LoadingOverlay
-        isLoading={filtersQ.isFetching || debugMut.isPending}
-        showProgress={true}
-      />
-
       <PageHeader
         title="ClickUp API — ตรวจ JSON load task"
         description="ยิง GET /team/{teamId}/task ด้วย assignee และ space_ids เหมือนตอนโหลดงาน โดยใช้รายการจาก MST_USER / MST_SPACE (Active) เท่านั้น"

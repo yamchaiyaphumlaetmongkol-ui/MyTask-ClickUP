@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
-import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, LoadingOverlay, useAlert } from "~/components/ui";
+import { AppCard, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
@@ -142,7 +142,6 @@ export function DataViewerScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-8">
-      <LoadingOverlay isLoading={clearData.isPending || syncMutation.isPending} showProgress={true} />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Table Viewer

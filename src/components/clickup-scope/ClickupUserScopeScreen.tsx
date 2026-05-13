@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, useAlert, Button, Input, PageHeader } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -218,7 +218,6 @@ export function ClickupUserScopeScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
-      <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
       <PageHeader
         title="กำหนดว่าจะกวาดข้อมูลใครบ้าง"
         description="เลือกสมาชิก workspace จาก ClickUp API — ค้นหา กรอง และยืนยันรายชื่อที่จะดึงข้อมูล"

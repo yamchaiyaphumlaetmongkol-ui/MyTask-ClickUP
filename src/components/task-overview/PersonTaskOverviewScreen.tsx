@@ -3,11 +3,19 @@
 import { useEffect, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
-import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
+import {
+  MonthDropdown,
+  PointFractionDigitsSelect,
+  SearchableDropdown,
+  YearDropdown,
+  usePointDisplay,
+} from "~/components/ui";
+import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
 export function PersonTaskOverviewScreen() {
+  const { fractionDigits } = usePointDisplay();
   const [assigneeId, setAssigneeId] = useState("");
   const [spaceId, setSpaceId] = useState("all");
   const [month, setMonth] = useState<number | "all">(new Date().getMonth() + 1);
@@ -52,7 +60,7 @@ export function PersonTaskOverviewScreen() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div className="w-full">
           <SearchableDropdown
             label="Person"
@@ -88,6 +96,10 @@ export function PersonTaskOverviewScreen() {
             minWidthClassName="w-full"
           />
         </div>
+
+        <div className="w-full">
+          <PointFractionDigitsSelect id="task-overview-decimals" className="w-full" />
+        </div>
       </div>
 
       {!canQuery && (
@@ -96,57 +108,49 @@ export function PersonTaskOverviewScreen() {
         </p>
       )}
 
-      {canQuery && overviewQ.isLoading && (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Loading…
-        </p>
-      )}
-
-      {overviewQ.isError && (
+      {canQuery && overviewQ.isError && (
         <p
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
           role="alert"
         >
-          {overviewQ.error.message}
+          {overviewQ.error?.message ?? "Request failed"}
         </p>
       )}
 
       {canQuery && overviewQ.data && (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <SummaryCard
-              title="SUM Point Estimate"
-              value={formatNum(overviewQ.data.summary.totalEstimatePoint)}
-            />
-            <SummaryCard
-              title="Point Actual"
-              value={formatNum(overviewQ.data.summary.totalActualPoint)}
-            />
-            <SummaryCard
-              title="Task Count"
-              value={String(overviewQ.data.summary.taskCount)}
-            />
-          </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SummaryCard
+            title="SUM Point Estimate"
+            value={formatPointsForDisplay(overviewQ.data.summary.totalEstimatePoint, fractionDigits)}
+          />
+          <SummaryCard
+            title="Point Actual"
+            value={formatPointsForDisplay(overviewQ.data.summary.totalActualPoint, fractionDigits)}
+          />
+          <SummaryCard
+            title="Task Count"
+            value={String(overviewQ.data.summary.taskCount)}
+          />
+        </div>
+      )}
 
-          {overviewQ.data.pagination ? (
-            <MstTaskDisplayTable
-              rows={overviewQ.data.tasks}
-              isLoading={overviewQ.isFetching && !overviewQ.isLoading}
-              pagination={{
-                page,
-                pageSize,
-                totalCount: overviewQ.data.pagination.totalCount,
-                totalPages: overviewQ.data.pagination.totalPages,
-                truncatedToMax: overviewQ.data.pagination.truncatedToMax,
-                onPageChange: setPage,
-                onPageSizeChange: (size) => {
-                  setPageSize(size);
-                  setPage(0);
-                },
-              }}
-            />
-          ) : null}
-        </>
+      {canQuery && !overviewQ.isError && (
+        <MstTaskDisplayTable
+          rows={overviewQ.data?.tasks ?? []}
+          isLoading={overviewQ.isLoading || (overviewQ.isFetching && !overviewQ.data)}
+          pagination={{
+            page,
+            pageSize,
+            totalCount: overviewQ.data?.pagination.totalCount ?? 0,
+            totalPages: overviewQ.data?.pagination.totalPages ?? 1,
+            truncatedToMax: overviewQ.data?.pagination.truncatedToMax ?? false,
+            onPageChange: setPage,
+            onPageSizeChange: (size) => {
+              setPageSize(size);
+              setPage(0);
+            },
+          }}
+        />
       )}
     </div>
   );
@@ -163,8 +167,4 @@ function SummaryCard(props: { title: string; value: string }) {
       </p>
     </div>
   );
-}
-
-function formatNum(n: number) {
-  return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : "0";
 }
