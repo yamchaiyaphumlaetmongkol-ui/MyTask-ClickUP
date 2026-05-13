@@ -16,6 +16,7 @@ import {
   fetchClickupSpacesJson,
   fetchClickupTeamJson,
   fetchClickupTeamTasksJson,
+  pickClickupTaskStatus,
   toNum,
   type ClickupSyncToDbPayload,
 } from "~/server/lib/clickupTaskDbSync";
@@ -140,14 +141,8 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
     if (!id) continue;
     const name =
       typeof task.name === "string" && task.name.trim() ? task.name : "Untitled";
-    const statusObj =
-      task.status && typeof task.status === "object"
-        ? (task.status as Record<string, unknown>)
-        : null;
     const status =
-      statusObj && typeof statusObj.status === "string"
-        ? statusObj.status
-        : "unknown";
+      pickClickupTaskStatus(task) ?? "unknown";
     const spaceObj =
       task.space && typeof task.space === "object"
         ? (task.space as Record<string, unknown>)
@@ -566,8 +561,8 @@ export const clickupRouter = createTRPCRouter({
         const r = await fetchClickupTeamTasksJson({
           assigneeId: input.assigneeId,
           spaceId: input.spaceId === "all" ? undefined : input.spaceId,
-          startDateStart: rangeStart,
-          startDateEnd: rangeEnd,
+          dueDateStart: rangeStart,
+          dueDateEnd: rangeEnd,
           page,
         });
         if (!r.ok) {
@@ -586,8 +581,8 @@ export const clickupRouter = createTRPCRouter({
       const uniqueMap = new Map<string, ClickupTaskOverviewRow>();
       for (const row of rows) uniqueMap.set(row.id, row);
       const tasks = [...uniqueMap.values()].sort((a, b) => {
-        const aT = a.startDate ? new Date(a.startDate).getTime() : 0;
-        const bT = b.startDate ? new Date(b.startDate).getTime() : 0;
+        const aT = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+        const bT = b.dueDate ? new Date(b.dueDate).getTime() : 0;
         return aT - bT;
       });
       const totalEstimatePoint = tasks.reduce(

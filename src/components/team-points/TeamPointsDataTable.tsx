@@ -9,11 +9,20 @@ type TeamPointsDataTableProps = {
   report: TeamPointsReportPayload;
 };
 
+/**
+ * Renders team points by calendar month columns (1–12). Point totals come from
+ * `teamPoints.getReport`, which buckets each assignee-row by **due date**
+ * (Bangkok calendar month), not start date.
+ */
 export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
   const periodLabels = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
   return (
     <AppCard className="overflow-x-auto">
+      <p className="mb-2 text-xs text-slate-500" role="note">
+        คะแนนรวมตามเดือนของ <span className="font-medium text-slate-700">due date</span>{" "}
+        (Asia/Bangkok); งานไม่มี due date ไม่นับในช่วงที่เลือก
+      </p>
       <table className="w-full min-w-[960px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
