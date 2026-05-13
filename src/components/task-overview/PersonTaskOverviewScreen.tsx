@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
 import {
@@ -15,6 +16,7 @@ import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
 export function PersonTaskOverviewScreen() {
+  const { status } = useSession();
   const { fractionDigits } = usePointDisplay();
   const [assigneeId, setAssigneeId] = useState("");
   const [spaceId, setSpaceId] = useState("all");
@@ -22,6 +24,23 @@ export function PersonTaskOverviewScreen() {
   const [year, setYear] = useState<number | "all">(new Date().getFullYear());
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState<MstTaskPageSize>(25);
+  const appliedIdentityDefault = useRef(false);
+
+  const identityQ = api.userIdentity.getMe.useQuery(undefined, {
+    enabled: status === "authenticated",
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (appliedIdentityDefault.current) return;
+    if (status !== "authenticated") return;
+    if (!identityQ.data) return;
+    const linkedId = identityQ.data.mstUserId;
+    if (!linkedId) return;
+    appliedIdentityDefault.current = true;
+    setAssigneeId(linkedId);
+  }, [status, identityQ.data]);
 
   const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
     staleTime: 30_000,
@@ -59,6 +78,16 @@ export function PersonTaskOverviewScreen() {
           พร้อม SUM ของ Estimate และ Actual (ทุกสถานะงานที่ sync ลง DB)
         </p>
       </header>
+
+      {identityQ.isError && (
+        <p
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+          role="status"
+        >
+          โหลดสถานะการผูกตัวตนไม่สำเร็จ — เลือก Person ด้วยตนเองได้ตามปกติ (
+          {identityQ.error.message})
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div className="w-full">

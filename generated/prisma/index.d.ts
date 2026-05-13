@@ -3325,6 +3325,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    linkedAuthUser?: boolean | MstUser$linkedAuthUserArgs<ExtArgs>
     tasks?: boolean | MstUser$tasksArgs<ExtArgs>
     ints?: boolean | MstUser$intsArgs<ExtArgs>
     _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3368,6 +3369,7 @@ export namespace Prisma {
   export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
   export type MstUserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    linkedAuthUser?: boolean | MstUser$linkedAuthUserArgs<ExtArgs>
     tasks?: boolean | MstUser$tasksArgs<ExtArgs>
     ints?: boolean | MstUser$intsArgs<ExtArgs>
     _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3383,6 +3385,10 @@ export namespace Prisma {
     name: "MstUser"
     objects: {
       mstTeam: Prisma.$MstTeamPayload<ExtArgs> | null
+      /**
+       * NextAuth user ที่ผูกกับรายการ MST_USER นี้ (อย่างมากหนึ่งบัญชี)
+       */
+      linkedAuthUser: Prisma.$UserPayload<ExtArgs> | null
       tasks: Prisma.$MstTaskPayload<ExtArgs>[]
       ints: Prisma.$MstIntPayload<ExtArgs>[]
     }
@@ -3790,6 +3796,7 @@ export namespace Prisma {
   export interface Prisma__MstUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     mstTeam<T extends MstUser$mstTeamArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$mstTeamArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    linkedAuthUser<T extends MstUser$linkedAuthUserArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$linkedAuthUserArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     tasks<T extends MstUser$tasksArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ints<T extends MstUser$intsArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$intsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -4241,6 +4248,25 @@ export namespace Prisma {
      */
     include?: MstTeamInclude<ExtArgs> | null
     where?: MstTeamWhereInput
+  }
+
+  /**
+   * MstUser.linkedAuthUser
+   */
+  export type MstUser$linkedAuthUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
   }
 
   /**
@@ -12489,6 +12515,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -12497,6 +12525,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -12505,6 +12535,8 @@ export namespace Prisma {
     email: number
     emailVerified: number
     image: number
+    mstUserId: number
+    mstUserLinkSkippedAt: number
     _all: number
   }
 
@@ -12515,6 +12547,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -12523,6 +12557,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -12531,6 +12567,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
     _all?: true
   }
 
@@ -12612,6 +12650,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
     _count: UserCountAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
@@ -12637,6 +12677,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     posts?: boolean | User$postsArgs<ExtArgs>
@@ -12649,6 +12692,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -12657,6 +12703,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -12665,21 +12714,29 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "mstUserId" | "mstUserLinkSkippedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     posts?: boolean | User$postsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
+  }
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      mstUser: Prisma.$MstUserPayload<ExtArgs> | null
       accounts: Prisma.$AccountPayload<ExtArgs>[]
       sessions: Prisma.$SessionPayload<ExtArgs>[]
       posts: Prisma.$PostPayload<ExtArgs>[]
@@ -12690,6 +12747,14 @@ export namespace Prisma {
       email: string | null
       emailVerified: Date | null
       image: string | null
+      /**
+       * รหัสผู้ใช้ใน MST_USER — ระบุว่า login นี้คือใครในโดเมน
+       */
+      mstUserId: string | null
+      /**
+       * ผู้ใช้กด Skip ระหว่าง onboarding — ไม่บังคับหน้าเลือกอีก แต่ยังไม่มี mstUserId
+       */
+      mstUserLinkSkippedAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -13084,6 +13149,7 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    mstUser<T extends User$mstUserArgs<ExtArgs> = {}>(args?: Subset<T, User$mstUserArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     accounts<T extends User$accountsArgs<ExtArgs> = {}>(args?: Subset<T, User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     posts<T extends User$postsArgs<ExtArgs> = {}>(args?: Subset<T, User$postsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -13121,6 +13187,8 @@ export namespace Prisma {
     readonly email: FieldRef<"User", 'String'>
     readonly emailVerified: FieldRef<"User", 'DateTime'>
     readonly image: FieldRef<"User", 'String'>
+    readonly mstUserId: FieldRef<"User", 'String'>
+    readonly mstUserLinkSkippedAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -13370,6 +13438,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -13440,6 +13512,10 @@ export namespace Prisma {
      * Limit how many Users to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -13506,6 +13582,25 @@ export namespace Prisma {
      * Limit how many Users to delete.
      */
     limit?: number
+  }
+
+  /**
+   * User.mstUser
+   */
+  export type User$mstUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    where?: MstUserWhereInput
   }
 
   /**
@@ -14717,7 +14812,9 @@ export namespace Prisma {
     name: 'name',
     email: 'email',
     emailVerified: 'emailVerified',
-    image: 'image'
+    image: 'image',
+    mstUserId: 'mstUserId',
+    mstUserLinkSkippedAt: 'mstUserLinkSkippedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -14893,6 +14990,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
     mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    linkedAuthUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     tasks?: MstTaskListRelationFilter
     ints?: MstIntListRelationFilter
   }
@@ -14907,6 +15005,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mstTeam?: MstTeamOrderByWithRelationInput
+    linkedAuthUser?: UserOrderByWithRelationInput
     tasks?: MstTaskOrderByRelationAggregateInput
     ints?: MstIntOrderByRelationAggregateInput
   }
@@ -14924,6 +15023,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
     mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    linkedAuthUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     tasks?: MstTaskListRelationFilter
     ints?: MstIntListRelationFilter
   }, "id">
@@ -15519,6 +15619,9 @@ export namespace Prisma {
     email?: StringNullableFilter<"User"> | string | null
     emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
     image?: StringNullableFilter<"User"> | string | null
+    mstUserId?: StringNullableFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    mstUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     accounts?: AccountListRelationFilter
     sessions?: SessionListRelationFilter
     posts?: PostListRelationFilter
@@ -15530,6 +15633,9 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     emailVerified?: SortOrderInput | SortOrder
     image?: SortOrderInput | SortOrder
+    mstUserId?: SortOrderInput | SortOrder
+    mstUserLinkSkippedAt?: SortOrderInput | SortOrder
+    mstUser?: MstUserOrderByWithRelationInput
     accounts?: AccountOrderByRelationAggregateInput
     sessions?: SessionOrderByRelationAggregateInput
     posts?: PostOrderByRelationAggregateInput
@@ -15538,16 +15644,19 @@ export namespace Prisma {
   export type UserWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     email?: string
+    mstUserId?: string
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
     name?: StringNullableFilter<"User"> | string | null
     emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
     image?: StringNullableFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    mstUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     accounts?: AccountListRelationFilter
     sessions?: SessionListRelationFilter
     posts?: PostListRelationFilter
-  }, "id" | "email">
+  }, "id" | "email" | "mstUserId">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
@@ -15555,6 +15664,8 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     emailVerified?: SortOrderInput | SortOrder
     image?: SortOrderInput | SortOrder
+    mstUserId?: SortOrderInput | SortOrder
+    mstUserLinkSkippedAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
@@ -15569,6 +15680,8 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"User"> | string | null
     emailVerified?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     image?: StringNullableWithAggregatesFilter<"User"> | string | null
+    mstUserId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type VerificationTokenWhereInput = {
@@ -15684,6 +15797,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
@@ -15697,6 +15811,7 @@ export namespace Prisma {
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
@@ -15710,6 +15825,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
@@ -15723,6 +15839,7 @@ export namespace Prisma {
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -16350,6 +16467,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
@@ -16361,6 +16480,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
@@ -16372,6 +16493,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
@@ -16383,6 +16506,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -16394,6 +16519,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -16402,6 +16529,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -16410,6 +16538,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type VerificationTokenCreateInput = {
@@ -16643,6 +16773,11 @@ export namespace Prisma {
   export type MstTeamNullableScalarRelationFilter = {
     is?: MstTeamWhereInput | null
     isNot?: MstTeamWhereInput | null
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
   }
 
   export type MstTaskListRelationFilter = {
@@ -17154,6 +17289,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -17162,6 +17299,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -17170,6 +17309,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type VerificationTokenIdentifierTokenCompoundUniqueInput = {
@@ -17305,6 +17446,12 @@ export namespace Prisma {
     connect?: MstTeamWhereUniqueInput
   }
 
+  export type UserCreateNestedOneWithoutMstUserInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type MstTaskCreateNestedManyWithoutAssigneeUserInput = {
     create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
     connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
@@ -17317,6 +17464,12 @@ export namespace Prisma {
     connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
     createMany?: MstIntCreateManyUserInputEnvelope
     connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedOneWithoutMstUserInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    connect?: UserWhereUniqueInput
   }
 
   export type MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput = {
@@ -17341,6 +17494,16 @@ export namespace Prisma {
     delete?: MstTeamWhereInput | boolean
     connect?: MstTeamWhereUniqueInput
     update?: XOR<XOR<MstTeamUpdateToOneWithWhereWithoutUsersInput, MstTeamUpdateWithoutUsersInput>, MstTeamUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type UserUpdateOneWithoutMstUserNestedInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    upsert?: UserUpsertWithoutMstUserInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMstUserInput, UserUpdateWithoutMstUserInput>, UserUncheckedUpdateWithoutMstUserInput>
   }
 
   export type MstTaskUpdateManyWithoutAssigneeUserNestedInput = {
@@ -17377,6 +17540,16 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type UserUncheckedUpdateOneWithoutMstUserNestedInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    upsert?: UserUpsertWithoutMstUserInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMstUserInput, UserUpdateWithoutMstUserInput>, UserUncheckedUpdateWithoutMstUserInput>
   }
 
   export type MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput = {
@@ -17681,6 +17854,12 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>, UserUncheckedUpdateWithoutSessionsInput>
   }
 
+  export type MstUserCreateNestedOneWithoutLinkedAuthUserInput = {
+    create?: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutLinkedAuthUserInput
+    connect?: MstUserWhereUniqueInput
+  }
+
   export type AccountCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -17721,6 +17900,16 @@ export namespace Prisma {
     connectOrCreate?: PostCreateOrConnectWithoutCreatedByInput | PostCreateOrConnectWithoutCreatedByInput[]
     createMany?: PostCreateManyCreatedByInputEnvelope
     connect?: PostWhereUniqueInput | PostWhereUniqueInput[]
+  }
+
+  export type MstUserUpdateOneWithoutLinkedAuthUserNestedInput = {
+    create?: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutLinkedAuthUserInput
+    upsert?: MstUserUpsertWithoutLinkedAuthUserInput
+    disconnect?: MstUserWhereInput | boolean
+    delete?: MstUserWhereInput | boolean
+    connect?: MstUserWhereUniqueInput
+    update?: XOR<XOR<MstUserUpdateToOneWithWhereWithoutLinkedAuthUserInput, MstUserUpdateWithoutLinkedAuthUserInput>, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
   }
 
   export type AccountUpdateManyWithoutUserNestedInput = {
@@ -18019,6 +18208,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
@@ -18031,6 +18221,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
@@ -18161,6 +18352,35 @@ export namespace Prisma {
     create: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
   }
 
+  export type UserCreateWithoutMstUserInput = {
+    id?: string
+    name?: string | null
+    email?: string | null
+    emailVerified?: Date | string | null
+    image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    posts?: PostCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutMstUserInput = {
+    id?: string
+    name?: string | null
+    email?: string | null
+    emailVerified?: Date | string | null
+    image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutMstUserInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+  }
+
   export type MstTaskCreateWithoutAssigneeUserInput = {
     id: string
     taskName: string
@@ -18266,6 +18486,41 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     spaces?: MstSpaceUncheckedUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type UserUpsertWithoutMstUserInput = {
+    update: XOR<UserUpdateWithoutMstUserInput, UserUncheckedUpdateWithoutMstUserInput>
+    create: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutMstUserInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutMstUserInput, UserUncheckedUpdateWithoutMstUserInput>
+  }
+
+  export type UserUpdateWithoutMstUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    posts?: PostUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutMstUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput = {
@@ -18507,6 +18762,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
 
@@ -18519,6 +18775,7 @@ export namespace Prisma {
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18606,6 +18863,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
 
@@ -18618,6 +18876,7 @@ export namespace Prisma {
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18783,6 +19042,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
   }
 
@@ -18795,6 +19055,7 @@ export namespace Prisma {
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
   }
 
@@ -18852,6 +19113,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
   }
 
@@ -18864,6 +19126,7 @@ export namespace Prisma {
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
   }
 
@@ -18908,6 +19171,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
@@ -18918,6 +19183,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -18944,6 +19211,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
@@ -18954,6 +19223,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -18964,6 +19235,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
   }
@@ -18974,6 +19247,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
   }
@@ -19000,6 +19275,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
   }
@@ -19010,6 +19287,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
   }
@@ -19020,6 +19299,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
   }
@@ -19030,6 +19311,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
   }
@@ -19056,6 +19339,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
   }
@@ -19066,8 +19351,41 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type MstUserCreateWithoutLinkedAuthUserInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUncheckedCreateWithoutLinkedAuthUserInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserCreateOrConnectWithoutLinkedAuthUserInput = {
+    where: MstUserWhereUniqueInput
+    create: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -19153,6 +19471,43 @@ export namespace Prisma {
   export type PostCreateManyCreatedByInputEnvelope = {
     data: PostCreateManyCreatedByInput | PostCreateManyCreatedByInput[]
     skipDuplicates?: boolean
+  }
+
+  export type MstUserUpsertWithoutLinkedAuthUserInput = {
+    update: XOR<MstUserUpdateWithoutLinkedAuthUserInput, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
+    create: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    where?: MstUserWhereInput
+  }
+
+  export type MstUserUpdateToOneWithWhereWithoutLinkedAuthUserInput = {
+    where?: MstUserWhereInput
+    data: XOR<MstUserUpdateWithoutLinkedAuthUserInput, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
+  }
+
+  export type MstUserUpdateWithoutLinkedAuthUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateWithoutLinkedAuthUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
@@ -19271,6 +19626,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
@@ -19283,6 +19639,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
