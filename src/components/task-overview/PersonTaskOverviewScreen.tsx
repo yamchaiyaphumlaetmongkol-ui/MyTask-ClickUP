@@ -1,9 +1,9 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { MstTaskDisplayTable } from "~/components/tasks";
+import { MstTaskDisplayTable, TaskStatusFilterBar } from "~/components/tasks";
 import {
   MonthDropdown,
   PointFractionDigitsSelect,
@@ -11,7 +11,10 @@ import {
   YearDropdown,
   usePointDisplay,
 } from "~/components/ui";
+import { useTaskStatusFilter } from "~/hooks/useTaskStatusFilter";
+import { useTaskDashboardFiltersQuery } from "~/hooks/useTaskDashboardFiltersQuery";
 import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
+import { TASK_STATUS_FILTER_NONE_SENTINEL } from "~/lib/taskStatusFilterSentinel";
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
@@ -42,22 +45,35 @@ export function PersonTaskOverviewScreen() {
     setAssigneeId(linkedId);
   }, [status, identityQ.data]);
 
-  const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
-    staleTime: 30_000,
-    refetchOnWindowFocus: false,
-  });
+  const filtersQ = useTaskDashboardFiltersQuery();
   const members = filtersQ.data?.members ?? [];
   const spaces = filtersQ.data?.spaces ?? [];
+  const taskStatusOptions = useMemo(
+    () => filtersQ.data?.taskStatuses ?? [],
+    [filtersQ.data?.taskStatuses],
+  );
+  const { statusSel } = useTaskStatusFilter(taskStatusOptions);
+
+  const statusesForApi = useMemo(() => {
+    if (taskStatusOptions.length === 0) return [] as string[];
+    if (statusSel.size === 0) {
+      return [TASK_STATUS_FILTER_NONE_SENTINEL];
+    }
+    if (taskStatusOptions.every((s) => statusSel.has(s))) {
+      return [];
+    }
+    return taskStatusOptions.filter((s) => statusSel.has(s));
+  }, [taskStatusOptions, statusSel]);
 
   const canQuery = Boolean(assigneeId);
   const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
-    { assigneeId, spaceId, month, year, page, pageSize },
+    { assigneeId, spaceId, month, year, page, pageSize, statuses: statusesForApi },
     { enabled: canQuery, staleTime: 30_000, refetchOnWindowFocus: false },
   );
 
   useEffect(() => {
     setPage(0);
-  }, [assigneeId, spaceId, month, year]);
+  }, [assigneeId, spaceId, month, year, statusesForApi]);
 
   useEffect(() => {
     const p = overviewQ.data?.pagination;
@@ -134,6 +150,15 @@ export function PersonTaskOverviewScreen() {
           <PointFractionDigitsSelect id="task-overview-decimals" className="w-full" />
         </div>
       </div>
+
+      {taskStatusOptions.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <TaskStatusFilterBar
+            options={taskStatusOptions}
+            disabled={filtersQ.isLoading}
+          />
+        </div>
+      )}
 
       {!canQuery && (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">

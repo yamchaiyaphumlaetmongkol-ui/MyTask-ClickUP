@@ -11,7 +11,7 @@ import { MST_TASK_ALL_ROWS_CAP } from "~/types/mstTaskTableRow";
 
 export const taskDashboardRouter = createTRPCRouter({
   getFilters: publicProcedure.query(async ({ ctx }) => {
-    const [members, spaces] = await Promise.all([
+    const [members, spaces, statusRows] = await Promise.all([
       ctx.db.$queryRaw<Array<{ id: string; name: string; role: string | null; profilePictureUrl: string | null }>>`
         SELECT "id", "name", "role", "profilePictureUrl"
         FROM "MST_USER"
@@ -24,13 +24,20 @@ export const taskDashboardRouter = createTRPCRouter({
         WHERE "status" = 'Active'
         ORDER BY "name" ASC
       `,
+      ctx.db.$queryRaw<Array<{ status: string }>>`
+        SELECT DISTINCT TRIM(COALESCE("status", '')) AS "status"
+        FROM "MST_TASK"
+        WHERE TRIM(COALESCE("status", '')) <> ''
+        ORDER BY "status" ASC
+      `,
     ]);
-    return { members, spaces };
+    const taskStatuses = statusRows.map((r) => r.status).filter(Boolean);
+    return { members, spaces, taskStatuses };
   }),
 
   /**
    * Task overview จาก MST_TASK + MST_TASK_ASSIGNEE
-   * - ไม่กรองตาม t."status" (รวมทุกสถานะที่ sync ลง DB)
+   * - กรอง t."status" เมื่อส่ง statuses ไม่ว่าง (เลือกจาก getFilters.taskStatuses)
    * - กรองตาม assignee, space, ช่วง dueDate (เดือน/ปี); งานไม่มี dueDate จะไม่เข้าเงื่อนไขเมื่อเลือกปี/เดือน
    * - รองรับ pagination; summary คำนวณจากชุดข้อมูลเต็มตาม filter
    */
@@ -41,6 +48,8 @@ export const taskDashboardRouter = createTRPCRouter({
         spaceId: z.string().min(1),
         month: z.union([z.literal("all"), z.number().int().min(1).max(12)]),
         year: z.union([z.literal("all"), z.number().int().min(2000).max(2100)]),
+        /** ว่าง = ไม่กรอง status (รวมทุกสถานะรวม null/ว่าง) */
+        statuses: z.array(z.string().max(200)).max(100).default([]),
       })
         .merge(mstTaskPaginationInputSchema),
     )
@@ -73,11 +82,13 @@ export const taskDashboardRouter = createTRPCRouter({
               AND t."dueDate" < $4::timestamptz
             )
           )
+          AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
       `,
         input.assigneeId,
         input.spaceId,
         start ?? null,
         end ?? null,
+        input.statuses,
       );
 
       const totalCount = Number(agg?.totalCount ?? 0n);
@@ -156,14 +167,16 @@ export const taskDashboardRouter = createTRPCRouter({
               AND t."dueDate" < $4::timestamptz
             )
           )
+          AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
         ORDER BY t."dueDate" ASC NULLS LAST, t."id" ASC
-        LIMIT $5::int
-        OFFSET $6::int
+        LIMIT $6::int
+        OFFSET $7::int
       `,
         input.assigneeId,
         input.spaceId,
         start ?? null,
         end ?? null,
+        input.statuses,
         Math.max(0, limit),
         Math.max(0, offset),
       );
@@ -188,6 +201,7 @@ export const taskDashboardRouter = createTRPCRouter({
           spaceId: input.spaceId,
           month: input.month,
           year: input.year,
+          statuses: input.statuses,
         },
         summary: {
           totalEstimatePoint,

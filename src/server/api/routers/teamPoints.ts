@@ -12,6 +12,8 @@ export const teamPointsRouter = createTRPCRouter({
           team: z.string().default("all"),
           year: z.number().int().default(2026),
           month: z.union([z.number().int(), z.literal("all")]).default("all"),
+          /** ว่าง = ไม่กรอง status ของงาน */
+          statuses: z.array(z.string().max(200)).max(100).default([]),
         })
         .optional(),
     )
@@ -19,6 +21,7 @@ export const teamPointsRouter = createTRPCRouter({
       const team = input?.team ?? "all";
       const year = input?.year ?? 2026;
       const month = input?.month ?? "all";
+      const statuses = input?.statuses ?? [];
 
       const teams = await ctx.db.$queryRaw<Array<{ id: number; teamName: string }>>`
         SELECT "id", "teamName"
@@ -57,7 +60,7 @@ export const teamPointsRouter = createTRPCRouter({
         }));
         const report = buildTeamPointsReport(emptyMembers);
         return {
-          filters: { team, year, month },
+          filters: { team, year, month, statuses },
           teamOptions,
           members: report.members,
           summary: { ...report.summary, totalPoint1To12: 0 },
@@ -77,7 +80,6 @@ export const teamPointsRouter = createTRPCRouter({
         Array<{ assigneeId: string | null; dueDate: Date | null; actualPoint: number }>
       >(
         `
-        -- ไม่กรอง t."status" — รวมทุกสถานะงานใน MST_TASK ตามช่วง dueDate (งานไม่มี dueDate ไม่เข้าช่วง)
         SELECT a."ASSIGNEE_ID" AS "assigneeId", t."dueDate", t."actualPoint"
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
@@ -85,17 +87,18 @@ export const teamPointsRouter = createTRPCRouter({
           AND t."dueDate" IS NOT NULL
           AND t."dueDate" >= $2::timestamptz
           AND t."dueDate" < $3::timestamptz
+          AND (cardinality($4::text[]) = 0 OR t."status" = ANY($4::text[]))
       `,
         userIds,
         rangeStart,
         rangeEnd,
+        statuses,
       );
 
       const distinctTasks = await ctx.db.$queryRawUnsafe<
         Array<{ id: string; dueDate: Date | null; actualPoint: number }>
       >(
         `
-        -- ไม่กรอง t."status" — นับแถว task แยกตาม id (อิงเดือนของ dueDate)
         SELECT DISTINCT ON (t."id") t."id", t."dueDate", t."actualPoint"
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
@@ -103,11 +106,13 @@ export const teamPointsRouter = createTRPCRouter({
           AND t."dueDate" IS NOT NULL
           AND t."dueDate" >= $2::timestamptz
           AND t."dueDate" < $3::timestamptz
+          AND (cardinality($4::text[]) = 0 OR t."status" = ANY($4::text[]))
         ORDER BY t."id"
       `,
         userIds,
         rangeStart,
         rangeEnd,
+        statuses,
       );
 
       const byUserMonth = new Map<string, number[]>();
@@ -160,7 +165,7 @@ export const teamPointsRouter = createTRPCRouter({
       const totalTeamDistinct = periodSumsTeam.reduce((a, b) => a + b, 0);
 
       return {
-        filters: { team, year, month },
+        filters: { team, year, month, statuses },
         teamOptions,
         members: report.members,
         summary: {

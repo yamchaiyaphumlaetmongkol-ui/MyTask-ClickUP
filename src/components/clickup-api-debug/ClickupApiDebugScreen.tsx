@@ -10,6 +10,7 @@ import {
   SearchableDropdown,
   useAlert,
 } from "~/components/ui";
+import { useTaskDashboardFiltersQuery } from "~/hooks/useTaskDashboardFiltersQuery";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -17,10 +18,7 @@ type DebugPayload = RouterOutputs["clickup"]["debugTeamTasksRaw"];
 
 export function ClickupApiDebugScreen() {
   const { showAlert } = useAlert();
-  const filtersQ = api.taskDashboard.getFilters.useQuery(undefined, {
-    staleTime: 30_000,
-    refetchOnWindowFocus: false,
-  });
+  const filtersQ = useTaskDashboardFiltersQuery();
 
   const [assigneeId, setAssigneeId] = useState("");
   const [spaceId, setSpaceId] = useState("all");
