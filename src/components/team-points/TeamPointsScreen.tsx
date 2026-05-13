@@ -18,6 +18,10 @@ import {
   YearDropdown,
   usePointDisplay,
 } from "~/components/ui";
+import { TaskStatusFilterBar } from "~/components/tasks";
+import { useTaskStatusFilter } from "~/hooks/useTaskStatusFilter";
+import { useTaskDashboardFiltersQuery } from "~/hooks/useTaskDashboardFiltersQuery";
+import { TASK_STATUS_FILTER_NONE_SENTINEL } from "~/lib/taskStatusFilterSentinel";
 
 type ReportPayload = RouterOutputs["teamPoints"]["getReport"];
 
@@ -45,11 +49,33 @@ export function TeamPointsScreen() {
     setTeam(String(tid));
   }, [status, identityQ.data]);
 
-  const { data, isError, error } =
-    api.teamPoints.getReport.useQuery(
-      { team, year, month },
-      { staleTime: 30_000 },
-    );
+  const filtersQ = useTaskDashboardFiltersQuery();
+  const taskStatusOptions = useMemo(
+    () => filtersQ.data?.taskStatuses ?? [],
+    [filtersQ.data?.taskStatuses],
+  );
+  const { statusSel } = useTaskStatusFilter(taskStatusOptions);
+
+  const statusesForApi = useMemo(() => {
+    if (taskStatusOptions.length === 0) return [] as string[];
+    if (statusSel.size === 0) {
+      return [TASK_STATUS_FILTER_NONE_SENTINEL];
+    }
+    if (taskStatusOptions.every((s) => statusSel.has(s))) {
+      return [];
+    }
+    return taskStatusOptions.filter((s) => statusSel.has(s));
+  }, [taskStatusOptions, statusSel]);
+
+  const { data, isError, error } = api.teamPoints.getReport.useQuery(
+    {
+      team,
+      year,
+      month,
+      statuses: statusesForApi,
+    },
+    { staleTime: 30_000 },
+  );
 
   const exportExcel = useCallback(async () => {
     if (!data) return;
@@ -247,6 +273,15 @@ export function TeamPointsScreen() {
           </button>
         </div>
       </div>
+
+      {taskStatusOptions.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <TaskStatusFilterBar
+            options={taskStatusOptions}
+            disabled={filtersQ.isLoading}
+          />
+        </div>
+      )}
 
       {summary && (
         <div className="grid gap-3 sm:grid-cols-3">
