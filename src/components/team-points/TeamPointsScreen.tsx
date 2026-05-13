@@ -218,13 +218,13 @@ export function TeamPointsScreen() {
             onChange={(y) => setYear(Number(y))}
           />
         </div>
-        <div className="w-full sm:w-[150px]">
+        {/* <div className="w-full sm:w-[150px]">
           <MonthDropdown
             value={String(month)}
             onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
             includeAll={true}
           />
-        </div>
+        </div> */}
         <div className="w-full sm:w-[120px]">
           <PointFractionDigitsSelect id="team-points-decimals" className="w-full" />
         </div>
