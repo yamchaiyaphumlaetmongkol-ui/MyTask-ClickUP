@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
@@ -10,20 +11,71 @@ import { api } from "~/utils/api";
 import { TeamPointsDataTable } from "./TeamPointsDataTable";
 import { formatDecimal } from "./format";
 
-import { SearchableDropdown, MonthDropdown, YearDropdown } from "~/components/ui";
+import {
+  MonthDropdown,
+  PointFractionDigitsSelect,
+  SearchableDropdown,
+  YearDropdown,
+  usePointDisplay,
+} from "~/components/ui";
+import { TaskStatusFilterBar } from "~/components/tasks";
+import { useTaskStatusFilter } from "~/hooks/useTaskStatusFilter";
+import { useTaskDashboardFiltersQuery } from "~/hooks/useTaskDashboardFiltersQuery";
+import { TASK_STATUS_FILTER_NONE_SENTINEL } from "~/lib/taskStatusFilterSentinel";
 
 type ReportPayload = RouterOutputs["teamPoints"]["getReport"];
 
 export function TeamPointsScreen() {
+  const { status } = useSession();
   const [team, setTeam] = useState("all");
   const [year, setYear] = useState(2026);
   const [month, setMonth] = useState<number | "all">("all");
+  const { fractionDigits } = usePointDisplay();
+  const appliedTeamDefault = useRef(false);
 
-  const { data, isLoading, isError, error, refetch, isFetching } =
-    api.teamPoints.getReport.useQuery(
-      { team, year, month },
-      { staleTime: 30_000 },
-    );
+  const identityQ = api.userIdentity.getMe.useQuery(undefined, {
+    enabled: status === "authenticated",
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (appliedTeamDefault.current) return;
+    if (status !== "authenticated") return;
+    if (!identityQ.data) return;
+    const tid = identityQ.data.mstTeamId;
+    if (tid == null) return;
+    appliedTeamDefault.current = true;
+    setTeam(String(tid));
+  }, [status, identityQ.data]);
+
+  const filtersQ = useTaskDashboardFiltersQuery();
+  const taskStatusOptions = useMemo(
+    () => filtersQ.data?.taskStatuses ?? [],
+    [filtersQ.data?.taskStatuses],
+  );
+  const { statusSel } = useTaskStatusFilter(taskStatusOptions);
+
+  const statusesForApi = useMemo(() => {
+    if (taskStatusOptions.length === 0) return [] as string[];
+    if (statusSel.size === 0) {
+      return [TASK_STATUS_FILTER_NONE_SENTINEL];
+    }
+    if (taskStatusOptions.every((s) => statusSel.has(s))) {
+      return [];
+    }
+    return taskStatusOptions.filter((s) => statusSel.has(s));
+  }, [taskStatusOptions, statusSel]);
+
+  const { data, isError, error } = api.teamPoints.getReport.useQuery(
+    {
+      team,
+      year,
+      month,
+      statuses: statusesForApi,
+    },
+    { staleTime: 30_000 },
+  );
 
   const exportExcel = useCallback(async () => {
     if (!data) return;
@@ -32,7 +84,8 @@ export function TeamPointsScreen() {
     const worksheet = workbook.addWorksheet("Team Points");
 
     const teamLabel = data.teamOptions.find((o) => o.value === data.filters.team)?.label ?? data.filters.team;
-    const yearStr = String(data.filters.year);
+    const yearStr = String(data.filters.year + 543);
+    const numFmt = `#,##0.${"0".repeat(fractionDigits)}`;
 
     // 1. Year & Team Info
     const yearCell = worksheet.getCell("A1");
@@ -51,11 +104,11 @@ export function TeamPointsScreen() {
       "Avg 1-6",
       "Avg 7-12",
     ];
-    
+
     const headerRow = worksheet.getRow(4);
     headerRow.values = header;
     headerRow.font = { bold: true };
-    
+
     // Header Borders (Thick)
     headerRow.eachCell((cell) => {
       cell.border = {
@@ -85,10 +138,10 @@ export function TeamPointsScreen() {
       dataRow.getCell(15).value = { formula: `AVERAGE(B${r}:G${r})` };
       dataRow.getCell(16).value = { formula: `AVERAGE(H${r}:M${r})` };
 
-      // Normal Borders & Number Format (3 decimal places)
+      // Normal Borders & Number Format (matches UI decimal setting)
       dataRow.eachCell((cell, colNumber) => {
         if (colNumber > 1) {
-          cell.numFmt = "#,##0.000";
+          cell.numFmt = numFmt;
         }
         cell.border = {
           top: { style: "thin" },
@@ -120,7 +173,7 @@ export function TeamPointsScreen() {
     footerRow.eachCell((cell, colNumber) => {
       cell.font = { bold: true };
       if (colNumber > 1) {
-        cell.numFmt = "#,##0.000";
+        cell.numFmt = numFmt;
       }
       cell.border = {
         top: { style: "thin" },
@@ -146,7 +199,7 @@ export function TeamPointsScreen() {
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     saveAs(blob, `team-points-${yearStr}-${teamLabel}.xlsx`);
-  }, [data]);
+  }, [data, fractionDigits]);
 
   const summary = data?.summary;
 
@@ -165,6 +218,16 @@ export function TeamPointsScreen() {
         </p>
       </header>
 
+      {identityQ.isError && (
+        <p
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+          role="status"
+        >
+          โหลดสถานะการผูกตัวตนไม่สำเร็จ — กรองทีมด้วยตนเองได้ตามปกติ (
+          {identityQ.error.message})
+        </p>
+      )}
+
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="w-full sm:w-[250px]">
           <SearchableDropdown
@@ -180,6 +243,16 @@ export function TeamPointsScreen() {
             value={String(year)}
             onChange={(y) => setYear(Number(y))}
           />
+        </div>
+        {/* <div className="w-full sm:w-[150px]">
+          <MonthDropdown
+            value={String(month)}
+            onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
+            includeAll={true}
+          />
+        </div> */}
+        <div className="w-full sm:w-[120px]">
+          <PointFractionDigitsSelect id="team-points-decimals" className="w-full" />
         </div>
         <div className="mt-2 flex w-full flex-wrap gap-2 sm:ml-auto sm:mt-0 sm:w-auto">
           {/* <button
@@ -201,28 +274,32 @@ export function TeamPointsScreen() {
         </div>
       </div>
 
-      {summary && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <SummaryCard
-            title="Total Point (1–12)"
-            value={formatDecimal(summary.totalPoint1To12)}
-          />
-          <SummaryCard
-            title="Average 1–6"
-            value={formatDecimal(summary.average1To6)}
-          />
-          <SummaryCard
-            title="Average 7–12"
-            value={formatDecimal(summary.average7To12)}
+      {taskStatusOptions.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <TaskStatusFilterBar
+            options={taskStatusOptions}
+            disabled={filtersQ.isLoading}
           />
         </div>
       )}
 
-      {isLoading && (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Loading…
-        </p>
+      {summary && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SummaryCard
+            title="Total Point (1–12)"
+            value={formatDecimal(summary.totalPoint1To12, fractionDigits)}
+          />
+          <SummaryCard
+            title="Average 1–6"
+            value={formatDecimal(summary.average1To6, fractionDigits)}
+          />
+          <SummaryCard
+            title="Average 7–12"
+            value={formatDecimal(summary.average7To12, fractionDigits)}
+          />
+        </div>
       )}
+
       {isError && (
         <p
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
@@ -231,7 +308,7 @@ export function TeamPointsScreen() {
           {error?.message ?? "Failed to load report"}
         </p>
       )}
-      {data && !isLoading && <TeamPointsDataTable report={data} />}
+      {data && <TeamPointsDataTable report={data} />}
     </div>
   );
 }

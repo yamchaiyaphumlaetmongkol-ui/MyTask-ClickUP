@@ -34,6 +34,11 @@ export type MstSpace = $Result.DefaultSelection<Prisma.$MstSpacePayload>
  */
 export type MstTask = $Result.DefaultSelection<Prisma.$MstTaskPayload>
 /**
+ * Model MstTaskAssignee
+ * ความสัมพันธ์ Task ↔ Assignee จาก ClickUp (หลายคนต่อ 1 task)
+ */
+export type MstTaskAssignee = $Result.DefaultSelection<Prisma.$MstTaskAssigneePayload>
+/**
  * Model MstInt
  * 
  */
@@ -221,6 +226,16 @@ export class PrismaClient<
     * ```
     */
   get mstTask(): Prisma.MstTaskDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mstTaskAssignee`: Exposes CRUD operations for the **MstTaskAssignee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more MstTaskAssignees
+    * const mstTaskAssignees = await prisma.mstTaskAssignee.findMany()
+    * ```
+    */
+  get mstTaskAssignee(): Prisma.MstTaskAssigneeDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.mstInt`: Exposes CRUD operations for the **MstInt** model.
@@ -726,6 +741,7 @@ export namespace Prisma {
     MstUser: 'MstUser',
     MstSpace: 'MstSpace',
     MstTask: 'MstTask',
+    MstTaskAssignee: 'MstTaskAssignee',
     MstInt: 'MstInt',
     Post: 'Post',
     Account: 'Account',
@@ -750,7 +766,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt" | "post" | "account" | "session" | "user" | "verificationToken"
+      modelProps: "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstTaskAssignee" | "mstInt" | "post" | "account" | "session" | "user" | "verificationToken"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1047,6 +1063,80 @@ export namespace Prisma {
           count: {
             args: Prisma.MstTaskCountArgs<ExtArgs>
             result: $Utils.Optional<MstTaskCountAggregateOutputType> | number
+          }
+        }
+      }
+      MstTaskAssignee: {
+        payload: Prisma.$MstTaskAssigneePayload<ExtArgs>
+        fields: Prisma.MstTaskAssigneeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.MstTaskAssigneeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.MstTaskAssigneeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          findFirst: {
+            args: Prisma.MstTaskAssigneeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.MstTaskAssigneeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          findMany: {
+            args: Prisma.MstTaskAssigneeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>[]
+          }
+          create: {
+            args: Prisma.MstTaskAssigneeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          createMany: {
+            args: Prisma.MstTaskAssigneeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.MstTaskAssigneeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>[]
+          }
+          delete: {
+            args: Prisma.MstTaskAssigneeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          update: {
+            args: Prisma.MstTaskAssigneeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          deleteMany: {
+            args: Prisma.MstTaskAssigneeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.MstTaskAssigneeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.MstTaskAssigneeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>[]
+          }
+          upsert: {
+            args: Prisma.MstTaskAssigneeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MstTaskAssigneePayload>
+          }
+          aggregate: {
+            args: Prisma.MstTaskAssigneeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMstTaskAssignee>
+          }
+          groupBy: {
+            args: Prisma.MstTaskAssigneeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MstTaskAssigneeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.MstTaskAssigneeCountArgs<ExtArgs>
+            result: $Utils.Optional<MstTaskAssigneeCountAggregateOutputType> | number
           }
         }
       }
@@ -1594,6 +1684,7 @@ export namespace Prisma {
     mstUser?: MstUserOmit
     mstSpace?: MstSpaceOmit
     mstTask?: MstTaskOmit
+    mstTaskAssignee?: MstTaskAssigneeOmit
     mstInt?: MstIntOmit
     post?: PostOmit
     account?: AccountOmit
@@ -1792,6 +1883,37 @@ export namespace Prisma {
    */
   export type MstSpaceCountOutputTypeCountIntsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: MstIntWhereInput
+  }
+
+
+  /**
+   * Count Type MstTaskCountOutputType
+   */
+
+  export type MstTaskCountOutputType = {
+    assignees: number
+  }
+
+  export type MstTaskCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assignees?: boolean | MstTaskCountOutputTypeCountAssigneesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MstTaskCountOutputType without action
+   */
+  export type MstTaskCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskCountOutputType
+     */
+    select?: MstTaskCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MstTaskCountOutputType without action
+   */
+  export type MstTaskCountOutputTypeCountAssigneesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTaskAssigneeWhereInput
   }
 
 
@@ -3006,6 +3128,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string | null
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3017,6 +3140,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string | null
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3028,6 +3152,7 @@ export namespace Prisma {
     role: number
     company: number
     status: number
+    profilePictureUrl: number
     mstTeamId: number
     createdAt: number
     updatedAt: number
@@ -3049,6 +3174,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3060,6 +3186,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3071,6 +3198,7 @@ export namespace Prisma {
     role?: true
     company?: true
     status?: true
+    profilePictureUrl?: true
     mstTeamId?: true
     createdAt?: true
     updatedAt?: true
@@ -3169,6 +3297,7 @@ export namespace Prisma {
     role: string | null
     company: string | null
     status: string
+    profilePictureUrl: string | null
     mstTeamId: number | null
     createdAt: Date
     updatedAt: Date
@@ -3199,10 +3328,12 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    linkedAuthUser?: boolean | MstUser$linkedAuthUserArgs<ExtArgs>
     tasks?: boolean | MstUser$tasksArgs<ExtArgs>
     ints?: boolean | MstUser$intsArgs<ExtArgs>
     _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3214,6 +3345,7 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3226,6 +3358,7 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3238,14 +3371,16 @@ export namespace Prisma {
     role?: boolean
     company?: boolean
     status?: boolean
+    profilePictureUrl?: boolean
     mstTeamId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
+  export type MstUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "company" | "status" | "profilePictureUrl" | "mstTeamId" | "createdAt" | "updatedAt", ExtArgs["result"]["mstUser"]>
   export type MstUserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     mstTeam?: boolean | MstUser$mstTeamArgs<ExtArgs>
+    linkedAuthUser?: boolean | MstUser$linkedAuthUserArgs<ExtArgs>
     tasks?: boolean | MstUser$tasksArgs<ExtArgs>
     ints?: boolean | MstUser$intsArgs<ExtArgs>
     _count?: boolean | MstUserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3261,6 +3396,10 @@ export namespace Prisma {
     name: "MstUser"
     objects: {
       mstTeam: Prisma.$MstTeamPayload<ExtArgs> | null
+      /**
+       * NextAuth user ที่ผูกกับรายการ MST_USER นี้ (อย่างมากหนึ่งบัญชี)
+       */
+      linkedAuthUser: Prisma.$UserPayload<ExtArgs> | null
       tasks: Prisma.$MstTaskPayload<ExtArgs>[]
       ints: Prisma.$MstIntPayload<ExtArgs>[]
     }
@@ -3270,6 +3409,10 @@ export namespace Prisma {
       role: string | null
       company: string | null
       status: string
+      /**
+       * URL รูปโปรไฟล์จาก ClickUp (เช่น user.profile_picture)
+       */
+      profilePictureUrl: string | null
       mstTeamId: number | null
       createdAt: Date
       updatedAt: Date
@@ -3668,6 +3811,7 @@ export namespace Prisma {
   export interface Prisma__MstUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     mstTeam<T extends MstUser$mstTeamArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$mstTeamArgs<ExtArgs>>): Prisma__MstTeamClient<$Result.GetResult<Prisma.$MstTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    linkedAuthUser<T extends MstUser$linkedAuthUserArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$linkedAuthUserArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     tasks<T extends MstUser$tasksArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ints<T extends MstUser$intsArgs<ExtArgs> = {}>(args?: Subset<T, MstUser$intsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstIntPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -3704,6 +3848,7 @@ export namespace Prisma {
     readonly role: FieldRef<"MstUser", 'String'>
     readonly company: FieldRef<"MstUser", 'String'>
     readonly status: FieldRef<"MstUser", 'String'>
+    readonly profilePictureUrl: FieldRef<"MstUser", 'String'>
     readonly mstTeamId: FieldRef<"MstUser", 'Int'>
     readonly createdAt: FieldRef<"MstUser", 'DateTime'>
     readonly updatedAt: FieldRef<"MstUser", 'DateTime'>
@@ -4119,6 +4264,25 @@ export namespace Prisma {
      */
     include?: MstTeamInclude<ExtArgs> | null
     where?: MstTeamWhereInput
+  }
+
+  /**
+   * MstUser.linkedAuthUser
+   */
+  export type MstUser$linkedAuthUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
   }
 
   /**
@@ -5684,6 +5848,8 @@ export namespace Prisma {
     updatedAt?: boolean
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
     space?: boolean | MstTask$spaceArgs<ExtArgs>
+    assignees?: boolean | MstTask$assigneesArgs<ExtArgs>
+    _count?: boolean | MstTaskCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["mstTask"]>
 
   export type MstTaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -5748,6 +5914,8 @@ export namespace Prisma {
   export type MstTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
     space?: boolean | MstTask$spaceArgs<ExtArgs>
+    assignees?: boolean | MstTask$assigneesArgs<ExtArgs>
+    _count?: boolean | MstTaskCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type MstTaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assigneeUser?: boolean | MstTask$assigneeUserArgs<ExtArgs>
@@ -5763,6 +5931,7 @@ export namespace Prisma {
     objects: {
       assigneeUser: Prisma.$MstUserPayload<ExtArgs> | null
       space: Prisma.$MstSpacePayload<ExtArgs> | null
+      assignees: Prisma.$MstTaskAssigneePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6176,6 +6345,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     assigneeUser<T extends MstTask$assigneeUserArgs<ExtArgs> = {}>(args?: Subset<T, MstTask$assigneeUserArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     space<T extends MstTask$spaceArgs<ExtArgs> = {}>(args?: Subset<T, MstTask$spaceArgs<ExtArgs>>): Prisma__MstSpaceClient<$Result.GetResult<Prisma.$MstSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    assignees<T extends MstTask$assigneesArgs<ExtArgs> = {}>(args?: Subset<T, MstTask$assigneesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6654,6 +6824,30 @@ export namespace Prisma {
   }
 
   /**
+   * MstTask.assignees
+   */
+  export type MstTask$assigneesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    where?: MstTaskAssigneeWhereInput
+    orderBy?: MstTaskAssigneeOrderByWithRelationInput | MstTaskAssigneeOrderByWithRelationInput[]
+    cursor?: MstTaskAssigneeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MstTaskAssigneeScalarFieldEnum | MstTaskAssigneeScalarFieldEnum[]
+  }
+
+  /**
    * MstTask without action
    */
   export type MstTaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6669,6 +6863,1103 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: MstTaskInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model MstTaskAssignee
+   */
+
+  export type AggregateMstTaskAssignee = {
+    _count: MstTaskAssigneeCountAggregateOutputType | null
+    _min: MstTaskAssigneeMinAggregateOutputType | null
+    _max: MstTaskAssigneeMaxAggregateOutputType | null
+  }
+
+  export type MstTaskAssigneeMinAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    assigneeId: string | null
+    assigneeName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTaskAssigneeMaxAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    assigneeId: string | null
+    assigneeName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type MstTaskAssigneeCountAggregateOutputType = {
+    id: number
+    taskId: number
+    assigneeId: number
+    assigneeName: number
+    spaceId: number
+    spaceName: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type MstTaskAssigneeMinAggregateInputType = {
+    id?: true
+    taskId?: true
+    assigneeId?: true
+    assigneeName?: true
+    spaceId?: true
+    spaceName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTaskAssigneeMaxAggregateInputType = {
+    id?: true
+    taskId?: true
+    assigneeId?: true
+    assigneeName?: true
+    spaceId?: true
+    spaceName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type MstTaskAssigneeCountAggregateInputType = {
+    id?: true
+    taskId?: true
+    assigneeId?: true
+    assigneeName?: true
+    spaceId?: true
+    spaceName?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type MstTaskAssigneeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTaskAssignee to aggregate.
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTaskAssignees to fetch.
+     */
+    orderBy?: MstTaskAssigneeOrderByWithRelationInput | MstTaskAssigneeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: MstTaskAssigneeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTaskAssignees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTaskAssignees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned MstTaskAssignees
+    **/
+    _count?: true | MstTaskAssigneeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: MstTaskAssigneeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: MstTaskAssigneeMaxAggregateInputType
+  }
+
+  export type GetMstTaskAssigneeAggregateType<T extends MstTaskAssigneeAggregateArgs> = {
+        [P in keyof T & keyof AggregateMstTaskAssignee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMstTaskAssignee[P]>
+      : GetScalarType<T[P], AggregateMstTaskAssignee[P]>
+  }
+
+
+
+
+  export type MstTaskAssigneeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MstTaskAssigneeWhereInput
+    orderBy?: MstTaskAssigneeOrderByWithAggregationInput | MstTaskAssigneeOrderByWithAggregationInput[]
+    by: MstTaskAssigneeScalarFieldEnum[] | MstTaskAssigneeScalarFieldEnum
+    having?: MstTaskAssigneeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: MstTaskAssigneeCountAggregateInputType | true
+    _min?: MstTaskAssigneeMinAggregateInputType
+    _max?: MstTaskAssigneeMaxAggregateInputType
+  }
+
+  export type MstTaskAssigneeGroupByOutputType = {
+    id: string
+    taskId: string
+    assigneeId: string
+    assigneeName: string | null
+    spaceId: string | null
+    spaceName: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: MstTaskAssigneeCountAggregateOutputType | null
+    _min: MstTaskAssigneeMinAggregateOutputType | null
+    _max: MstTaskAssigneeMaxAggregateOutputType | null
+  }
+
+  type GetMstTaskAssigneeGroupByPayload<T extends MstTaskAssigneeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<MstTaskAssigneeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof MstTaskAssigneeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], MstTaskAssigneeGroupByOutputType[P]>
+            : GetScalarType<T[P], MstTaskAssigneeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type MstTaskAssigneeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    assigneeId?: boolean
+    assigneeName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTaskAssignee"]>
+
+  export type MstTaskAssigneeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    assigneeId?: boolean
+    assigneeName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTaskAssignee"]>
+
+  export type MstTaskAssigneeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    assigneeId?: boolean
+    assigneeName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mstTaskAssignee"]>
+
+  export type MstTaskAssigneeSelectScalar = {
+    id?: boolean
+    taskId?: boolean
+    assigneeId?: boolean
+    assigneeName?: boolean
+    spaceId?: boolean
+    spaceName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type MstTaskAssigneeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskId" | "assigneeId" | "assigneeName" | "spaceId" | "spaceName" | "createdAt" | "updatedAt", ExtArgs["result"]["mstTaskAssignee"]>
+  export type MstTaskAssigneeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }
+  export type MstTaskAssigneeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }
+  export type MstTaskAssigneeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | MstTaskDefaultArgs<ExtArgs>
+  }
+
+  export type $MstTaskAssigneePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "MstTaskAssignee"
+    objects: {
+      task: Prisma.$MstTaskPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      taskId: string
+      assigneeId: string
+      assigneeName: string | null
+      spaceId: string | null
+      spaceName: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["mstTaskAssignee"]>
+    composites: {}
+  }
+
+  type MstTaskAssigneeGetPayload<S extends boolean | null | undefined | MstTaskAssigneeDefaultArgs> = $Result.GetResult<Prisma.$MstTaskAssigneePayload, S>
+
+  type MstTaskAssigneeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MstTaskAssigneeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MstTaskAssigneeCountAggregateInputType | true
+    }
+
+  export interface MstTaskAssigneeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['MstTaskAssignee'], meta: { name: 'MstTaskAssignee' } }
+    /**
+     * Find zero or one MstTaskAssignee that matches the filter.
+     * @param {MstTaskAssigneeFindUniqueArgs} args - Arguments to find a MstTaskAssignee
+     * @example
+     * // Get one MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MstTaskAssigneeFindUniqueArgs>(args: SelectSubset<T, MstTaskAssigneeFindUniqueArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one MstTaskAssignee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MstTaskAssigneeFindUniqueOrThrowArgs} args - Arguments to find a MstTaskAssignee
+     * @example
+     * // Get one MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MstTaskAssigneeFindUniqueOrThrowArgs>(args: SelectSubset<T, MstTaskAssigneeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTaskAssignee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeFindFirstArgs} args - Arguments to find a MstTaskAssignee
+     * @example
+     * // Get one MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MstTaskAssigneeFindFirstArgs>(args?: SelectSubset<T, MstTaskAssigneeFindFirstArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first MstTaskAssignee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeFindFirstOrThrowArgs} args - Arguments to find a MstTaskAssignee
+     * @example
+     * // Get one MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MstTaskAssigneeFindFirstOrThrowArgs>(args?: SelectSubset<T, MstTaskAssigneeFindFirstOrThrowArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more MstTaskAssignees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all MstTaskAssignees
+     * const mstTaskAssignees = await prisma.mstTaskAssignee.findMany()
+     * 
+     * // Get first 10 MstTaskAssignees
+     * const mstTaskAssignees = await prisma.mstTaskAssignee.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mstTaskAssigneeWithIdOnly = await prisma.mstTaskAssignee.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MstTaskAssigneeFindManyArgs>(args?: SelectSubset<T, MstTaskAssigneeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a MstTaskAssignee.
+     * @param {MstTaskAssigneeCreateArgs} args - Arguments to create a MstTaskAssignee.
+     * @example
+     * // Create one MstTaskAssignee
+     * const MstTaskAssignee = await prisma.mstTaskAssignee.create({
+     *   data: {
+     *     // ... data to create a MstTaskAssignee
+     *   }
+     * })
+     * 
+     */
+    create<T extends MstTaskAssigneeCreateArgs>(args: SelectSubset<T, MstTaskAssigneeCreateArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many MstTaskAssignees.
+     * @param {MstTaskAssigneeCreateManyArgs} args - Arguments to create many MstTaskAssignees.
+     * @example
+     * // Create many MstTaskAssignees
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MstTaskAssigneeCreateManyArgs>(args?: SelectSubset<T, MstTaskAssigneeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many MstTaskAssignees and returns the data saved in the database.
+     * @param {MstTaskAssigneeCreateManyAndReturnArgs} args - Arguments to create many MstTaskAssignees.
+     * @example
+     * // Create many MstTaskAssignees
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many MstTaskAssignees and only return the `id`
+     * const mstTaskAssigneeWithIdOnly = await prisma.mstTaskAssignee.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MstTaskAssigneeCreateManyAndReturnArgs>(args?: SelectSubset<T, MstTaskAssigneeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a MstTaskAssignee.
+     * @param {MstTaskAssigneeDeleteArgs} args - Arguments to delete one MstTaskAssignee.
+     * @example
+     * // Delete one MstTaskAssignee
+     * const MstTaskAssignee = await prisma.mstTaskAssignee.delete({
+     *   where: {
+     *     // ... filter to delete one MstTaskAssignee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MstTaskAssigneeDeleteArgs>(args: SelectSubset<T, MstTaskAssigneeDeleteArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one MstTaskAssignee.
+     * @param {MstTaskAssigneeUpdateArgs} args - Arguments to update one MstTaskAssignee.
+     * @example
+     * // Update one MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MstTaskAssigneeUpdateArgs>(args: SelectSubset<T, MstTaskAssigneeUpdateArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more MstTaskAssignees.
+     * @param {MstTaskAssigneeDeleteManyArgs} args - Arguments to filter MstTaskAssignees to delete.
+     * @example
+     * // Delete a few MstTaskAssignees
+     * const { count } = await prisma.mstTaskAssignee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MstTaskAssigneeDeleteManyArgs>(args?: SelectSubset<T, MstTaskAssigneeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTaskAssignees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many MstTaskAssignees
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MstTaskAssigneeUpdateManyArgs>(args: SelectSubset<T, MstTaskAssigneeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more MstTaskAssignees and returns the data updated in the database.
+     * @param {MstTaskAssigneeUpdateManyAndReturnArgs} args - Arguments to update many MstTaskAssignees.
+     * @example
+     * // Update many MstTaskAssignees
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more MstTaskAssignees and only return the `id`
+     * const mstTaskAssigneeWithIdOnly = await prisma.mstTaskAssignee.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MstTaskAssigneeUpdateManyAndReturnArgs>(args: SelectSubset<T, MstTaskAssigneeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one MstTaskAssignee.
+     * @param {MstTaskAssigneeUpsertArgs} args - Arguments to update or create a MstTaskAssignee.
+     * @example
+     * // Update or create a MstTaskAssignee
+     * const mstTaskAssignee = await prisma.mstTaskAssignee.upsert({
+     *   create: {
+     *     // ... data to create a MstTaskAssignee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the MstTaskAssignee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MstTaskAssigneeUpsertArgs>(args: SelectSubset<T, MstTaskAssigneeUpsertArgs<ExtArgs>>): Prisma__MstTaskAssigneeClient<$Result.GetResult<Prisma.$MstTaskAssigneePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of MstTaskAssignees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeCountArgs} args - Arguments to filter MstTaskAssignees to count.
+     * @example
+     * // Count the number of MstTaskAssignees
+     * const count = await prisma.mstTaskAssignee.count({
+     *   where: {
+     *     // ... the filter for the MstTaskAssignees we want to count
+     *   }
+     * })
+    **/
+    count<T extends MstTaskAssigneeCountArgs>(
+      args?: Subset<T, MstTaskAssigneeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MstTaskAssigneeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a MstTaskAssignee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MstTaskAssigneeAggregateArgs>(args: Subset<T, MstTaskAssigneeAggregateArgs>): Prisma.PrismaPromise<GetMstTaskAssigneeAggregateType<T>>
+
+    /**
+     * Group by MstTaskAssignee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MstTaskAssigneeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MstTaskAssigneeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MstTaskAssigneeGroupByArgs['orderBy'] }
+        : { orderBy?: MstTaskAssigneeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MstTaskAssigneeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMstTaskAssigneeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the MstTaskAssignee model
+   */
+  readonly fields: MstTaskAssigneeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for MstTaskAssignee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MstTaskAssigneeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    task<T extends MstTaskDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MstTaskDefaultArgs<ExtArgs>>): Prisma__MstTaskClient<$Result.GetResult<Prisma.$MstTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the MstTaskAssignee model
+   */
+  interface MstTaskAssigneeFieldRefs {
+    readonly id: FieldRef<"MstTaskAssignee", 'String'>
+    readonly taskId: FieldRef<"MstTaskAssignee", 'String'>
+    readonly assigneeId: FieldRef<"MstTaskAssignee", 'String'>
+    readonly assigneeName: FieldRef<"MstTaskAssignee", 'String'>
+    readonly spaceId: FieldRef<"MstTaskAssignee", 'String'>
+    readonly spaceName: FieldRef<"MstTaskAssignee", 'String'>
+    readonly createdAt: FieldRef<"MstTaskAssignee", 'DateTime'>
+    readonly updatedAt: FieldRef<"MstTaskAssignee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * MstTaskAssignee findUnique
+   */
+  export type MstTaskAssigneeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTaskAssignee to fetch.
+     */
+    where: MstTaskAssigneeWhereUniqueInput
+  }
+
+  /**
+   * MstTaskAssignee findUniqueOrThrow
+   */
+  export type MstTaskAssigneeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTaskAssignee to fetch.
+     */
+    where: MstTaskAssigneeWhereUniqueInput
+  }
+
+  /**
+   * MstTaskAssignee findFirst
+   */
+  export type MstTaskAssigneeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTaskAssignee to fetch.
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTaskAssignees to fetch.
+     */
+    orderBy?: MstTaskAssigneeOrderByWithRelationInput | MstTaskAssigneeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTaskAssignees.
+     */
+    cursor?: MstTaskAssigneeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTaskAssignees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTaskAssignees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTaskAssignees.
+     */
+    distinct?: MstTaskAssigneeScalarFieldEnum | MstTaskAssigneeScalarFieldEnum[]
+  }
+
+  /**
+   * MstTaskAssignee findFirstOrThrow
+   */
+  export type MstTaskAssigneeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTaskAssignee to fetch.
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTaskAssignees to fetch.
+     */
+    orderBy?: MstTaskAssigneeOrderByWithRelationInput | MstTaskAssigneeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for MstTaskAssignees.
+     */
+    cursor?: MstTaskAssigneeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTaskAssignees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTaskAssignees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of MstTaskAssignees.
+     */
+    distinct?: MstTaskAssigneeScalarFieldEnum | MstTaskAssigneeScalarFieldEnum[]
+  }
+
+  /**
+   * MstTaskAssignee findMany
+   */
+  export type MstTaskAssigneeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter, which MstTaskAssignees to fetch.
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of MstTaskAssignees to fetch.
+     */
+    orderBy?: MstTaskAssigneeOrderByWithRelationInput | MstTaskAssigneeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing MstTaskAssignees.
+     */
+    cursor?: MstTaskAssigneeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` MstTaskAssignees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` MstTaskAssignees.
+     */
+    skip?: number
+    distinct?: MstTaskAssigneeScalarFieldEnum | MstTaskAssigneeScalarFieldEnum[]
+  }
+
+  /**
+   * MstTaskAssignee create
+   */
+  export type MstTaskAssigneeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a MstTaskAssignee.
+     */
+    data: XOR<MstTaskAssigneeCreateInput, MstTaskAssigneeUncheckedCreateInput>
+  }
+
+  /**
+   * MstTaskAssignee createMany
+   */
+  export type MstTaskAssigneeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many MstTaskAssignees.
+     */
+    data: MstTaskAssigneeCreateManyInput | MstTaskAssigneeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * MstTaskAssignee createManyAndReturn
+   */
+  export type MstTaskAssigneeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * The data used to create many MstTaskAssignees.
+     */
+    data: MstTaskAssigneeCreateManyInput | MstTaskAssigneeCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstTaskAssignee update
+   */
+  export type MstTaskAssigneeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a MstTaskAssignee.
+     */
+    data: XOR<MstTaskAssigneeUpdateInput, MstTaskAssigneeUncheckedUpdateInput>
+    /**
+     * Choose, which MstTaskAssignee to update.
+     */
+    where: MstTaskAssigneeWhereUniqueInput
+  }
+
+  /**
+   * MstTaskAssignee updateMany
+   */
+  export type MstTaskAssigneeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update MstTaskAssignees.
+     */
+    data: XOR<MstTaskAssigneeUpdateManyMutationInput, MstTaskAssigneeUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTaskAssignees to update
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * Limit how many MstTaskAssignees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTaskAssignee updateManyAndReturn
+   */
+  export type MstTaskAssigneeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * The data used to update MstTaskAssignees.
+     */
+    data: XOR<MstTaskAssigneeUpdateManyMutationInput, MstTaskAssigneeUncheckedUpdateManyInput>
+    /**
+     * Filter which MstTaskAssignees to update
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * Limit how many MstTaskAssignees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * MstTaskAssignee upsert
+   */
+  export type MstTaskAssigneeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the MstTaskAssignee to update in case it exists.
+     */
+    where: MstTaskAssigneeWhereUniqueInput
+    /**
+     * In case the MstTaskAssignee found by the `where` argument doesn't exist, create a new MstTaskAssignee with this data.
+     */
+    create: XOR<MstTaskAssigneeCreateInput, MstTaskAssigneeUncheckedCreateInput>
+    /**
+     * In case the MstTaskAssignee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MstTaskAssigneeUpdateInput, MstTaskAssigneeUncheckedUpdateInput>
+  }
+
+  /**
+   * MstTaskAssignee delete
+   */
+  export type MstTaskAssigneeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
+    /**
+     * Filter which MstTaskAssignee to delete.
+     */
+    where: MstTaskAssigneeWhereUniqueInput
+  }
+
+  /**
+   * MstTaskAssignee deleteMany
+   */
+  export type MstTaskAssigneeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which MstTaskAssignees to delete
+     */
+    where?: MstTaskAssigneeWhereInput
+    /**
+     * Limit how many MstTaskAssignees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * MstTaskAssignee without action
+   */
+  export type MstTaskAssigneeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstTaskAssignee
+     */
+    select?: MstTaskAssigneeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstTaskAssignee
+     */
+    omit?: MstTaskAssigneeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstTaskAssigneeInclude<ExtArgs> | null
   }
 
 
@@ -11240,6 +12531,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -11248,6 +12541,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -11256,6 +12551,8 @@ export namespace Prisma {
     email: number
     emailVerified: number
     image: number
+    mstUserId: number
+    mstUserLinkSkippedAt: number
     _all: number
   }
 
@@ -11266,6 +12563,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -11274,6 +12573,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -11282,6 +12583,8 @@ export namespace Prisma {
     email?: true
     emailVerified?: true
     image?: true
+    mstUserId?: true
+    mstUserLinkSkippedAt?: true
     _all?: true
   }
 
@@ -11363,6 +12666,8 @@ export namespace Prisma {
     email: string | null
     emailVerified: Date | null
     image: string | null
+    mstUserId: string | null
+    mstUserLinkSkippedAt: Date | null
     _count: UserCountAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
@@ -11388,6 +12693,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     posts?: boolean | User$postsArgs<ExtArgs>
@@ -11400,6 +12708,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -11408,6 +12719,9 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -11416,21 +12730,29 @@ export namespace Prisma {
     email?: boolean
     emailVerified?: boolean
     image?: boolean
+    mstUserId?: boolean
+    mstUserLinkSkippedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "mstUserId" | "mstUserLinkSkippedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     posts?: boolean | User$postsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
+  }
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mstUser?: boolean | User$mstUserArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      mstUser: Prisma.$MstUserPayload<ExtArgs> | null
       accounts: Prisma.$AccountPayload<ExtArgs>[]
       sessions: Prisma.$SessionPayload<ExtArgs>[]
       posts: Prisma.$PostPayload<ExtArgs>[]
@@ -11441,6 +12763,14 @@ export namespace Prisma {
       email: string | null
       emailVerified: Date | null
       image: string | null
+      /**
+       * รหัสผู้ใช้ใน MST_USER — ระบุว่า login นี้คือใครในโดเมน
+       */
+      mstUserId: string | null
+      /**
+       * ผู้ใช้กด Skip ระหว่าง onboarding — ไม่บังคับหน้าเลือกอีก แต่ยังไม่มี mstUserId
+       */
+      mstUserLinkSkippedAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -11835,6 +13165,7 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    mstUser<T extends User$mstUserArgs<ExtArgs> = {}>(args?: Subset<T, User$mstUserArgs<ExtArgs>>): Prisma__MstUserClient<$Result.GetResult<Prisma.$MstUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     accounts<T extends User$accountsArgs<ExtArgs> = {}>(args?: Subset<T, User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     posts<T extends User$postsArgs<ExtArgs> = {}>(args?: Subset<T, User$postsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11872,6 +13203,8 @@ export namespace Prisma {
     readonly email: FieldRef<"User", 'String'>
     readonly emailVerified: FieldRef<"User", 'DateTime'>
     readonly image: FieldRef<"User", 'String'>
+    readonly mstUserId: FieldRef<"User", 'String'>
+    readonly mstUserLinkSkippedAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -12121,6 +13454,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -12191,6 +13528,10 @@ export namespace Prisma {
      * Limit how many Users to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -12257,6 +13598,25 @@ export namespace Prisma {
      * Limit how many Users to delete.
      */
     limit?: number
+  }
+
+  /**
+   * User.mstUser
+   */
+  export type User$mstUserArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MstUser
+     */
+    select?: MstUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MstUser
+     */
+    omit?: MstUserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MstUserInclude<ExtArgs> | null
+    where?: MstUserWhereInput
   }
 
   /**
@@ -13350,6 +14710,7 @@ export namespace Prisma {
     role: 'role',
     company: 'company',
     status: 'status',
+    profilePictureUrl: 'profilePictureUrl',
     mstTeamId: 'mstTeamId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -13391,6 +14752,20 @@ export namespace Prisma {
   };
 
   export type MstTaskScalarFieldEnum = (typeof MstTaskScalarFieldEnum)[keyof typeof MstTaskScalarFieldEnum]
+
+
+  export const MstTaskAssigneeScalarFieldEnum: {
+    id: 'id',
+    taskId: 'taskId',
+    assigneeId: 'assigneeId',
+    assigneeName: 'assigneeName',
+    spaceId: 'spaceId',
+    spaceName: 'spaceName',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type MstTaskAssigneeScalarFieldEnum = (typeof MstTaskAssigneeScalarFieldEnum)[keyof typeof MstTaskAssigneeScalarFieldEnum]
 
 
   export const MstIntScalarFieldEnum: {
@@ -13454,7 +14829,9 @@ export namespace Prisma {
     name: 'name',
     email: 'email',
     emailVerified: 'emailVerified',
-    image: 'image'
+    image: 'image',
+    mstUserId: 'mstUserId',
+    mstUserLinkSkippedAt: 'mstUserLinkSkippedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -13626,10 +15003,12 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
     mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    linkedAuthUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     tasks?: MstTaskListRelationFilter
     ints?: MstIntListRelationFilter
   }
@@ -13640,10 +15019,12 @@ export namespace Prisma {
     role?: SortOrderInput | SortOrder
     company?: SortOrderInput | SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrderInput | SortOrder
     mstTeamId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mstTeam?: MstTeamOrderByWithRelationInput
+    linkedAuthUser?: UserOrderByWithRelationInput
     tasks?: MstTaskOrderByRelationAggregateInput
     ints?: MstIntOrderByRelationAggregateInput
   }
@@ -13657,10 +15038,12 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
     mstTeam?: XOR<MstTeamNullableScalarRelationFilter, MstTeamWhereInput> | null
+    linkedAuthUser?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     tasks?: MstTaskListRelationFilter
     ints?: MstIntListRelationFilter
   }, "id">
@@ -13671,6 +15054,7 @@ export namespace Prisma {
     role?: SortOrderInput | SortOrder
     company?: SortOrderInput | SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrderInput | SortOrder
     mstTeamId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -13690,6 +15074,7 @@ export namespace Prisma {
     role?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     company?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     status?: StringWithAggregatesFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableWithAggregatesFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableWithAggregatesFilter<"MstUser"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"MstUser"> | Date | string
@@ -13794,6 +15179,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+    assignees?: MstTaskAssigneeListRelationFilter
   }
 
   export type MstTaskOrderByWithRelationInput = {
@@ -13814,6 +15200,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     assigneeUser?: MstUserOrderByWithRelationInput
     space?: MstSpaceOrderByWithRelationInput
+    assignees?: MstTaskAssigneeOrderByRelationAggregateInput
   }
 
   export type MstTaskWhereUniqueInput = Prisma.AtLeast<{
@@ -13837,6 +15224,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"MstTask"> | Date | string
     assigneeUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     space?: XOR<MstSpaceNullableScalarRelationFilter, MstSpaceWhereInput> | null
+    assignees?: MstTaskAssigneeListRelationFilter
   }, "id">
 
   export type MstTaskOrderByWithAggregationInput = {
@@ -13881,6 +15269,77 @@ export namespace Prisma {
     url?: StringNullableWithAggregatesFilter<"MstTask"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"MstTask"> | Date | string
+  }
+
+  export type MstTaskAssigneeWhereInput = {
+    AND?: MstTaskAssigneeWhereInput | MstTaskAssigneeWhereInput[]
+    OR?: MstTaskAssigneeWhereInput[]
+    NOT?: MstTaskAssigneeWhereInput | MstTaskAssigneeWhereInput[]
+    id?: StringFilter<"MstTaskAssignee"> | string
+    taskId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceId?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    createdAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+    task?: XOR<MstTaskScalarRelationFilter, MstTaskWhereInput>
+  }
+
+  export type MstTaskAssigneeOrderByWithRelationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    assigneeId?: SortOrder
+    assigneeName?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    spaceName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    task?: MstTaskOrderByWithRelationInput
+  }
+
+  export type MstTaskAssigneeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    taskId_assigneeId?: MstTaskAssigneeTaskIdAssigneeIdCompoundUniqueInput
+    AND?: MstTaskAssigneeWhereInput | MstTaskAssigneeWhereInput[]
+    OR?: MstTaskAssigneeWhereInput[]
+    NOT?: MstTaskAssigneeWhereInput | MstTaskAssigneeWhereInput[]
+    taskId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceId?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    createdAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+    task?: XOR<MstTaskScalarRelationFilter, MstTaskWhereInput>
+  }, "id" | "taskId_assigneeId">
+
+  export type MstTaskAssigneeOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    assigneeId?: SortOrder
+    assigneeName?: SortOrderInput | SortOrder
+    spaceId?: SortOrderInput | SortOrder
+    spaceName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: MstTaskAssigneeCountOrderByAggregateInput
+    _max?: MstTaskAssigneeMaxOrderByAggregateInput
+    _min?: MstTaskAssigneeMinOrderByAggregateInput
+  }
+
+  export type MstTaskAssigneeScalarWhereWithAggregatesInput = {
+    AND?: MstTaskAssigneeScalarWhereWithAggregatesInput | MstTaskAssigneeScalarWhereWithAggregatesInput[]
+    OR?: MstTaskAssigneeScalarWhereWithAggregatesInput[]
+    NOT?: MstTaskAssigneeScalarWhereWithAggregatesInput | MstTaskAssigneeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"MstTaskAssignee"> | string
+    taskId?: StringWithAggregatesFilter<"MstTaskAssignee"> | string
+    assigneeId?: StringWithAggregatesFilter<"MstTaskAssignee"> | string
+    assigneeName?: StringNullableWithAggregatesFilter<"MstTaskAssignee"> | string | null
+    spaceId?: StringNullableWithAggregatesFilter<"MstTaskAssignee"> | string | null
+    spaceName?: StringNullableWithAggregatesFilter<"MstTaskAssignee"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"MstTaskAssignee"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"MstTaskAssignee"> | Date | string
   }
 
   export type MstIntWhereInput = {
@@ -14182,6 +15641,9 @@ export namespace Prisma {
     email?: StringNullableFilter<"User"> | string | null
     emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
     image?: StringNullableFilter<"User"> | string | null
+    mstUserId?: StringNullableFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    mstUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     accounts?: AccountListRelationFilter
     sessions?: SessionListRelationFilter
     posts?: PostListRelationFilter
@@ -14193,6 +15655,9 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     emailVerified?: SortOrderInput | SortOrder
     image?: SortOrderInput | SortOrder
+    mstUserId?: SortOrderInput | SortOrder
+    mstUserLinkSkippedAt?: SortOrderInput | SortOrder
+    mstUser?: MstUserOrderByWithRelationInput
     accounts?: AccountOrderByRelationAggregateInput
     sessions?: SessionOrderByRelationAggregateInput
     posts?: PostOrderByRelationAggregateInput
@@ -14201,16 +15666,19 @@ export namespace Prisma {
   export type UserWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     email?: string
+    mstUserId?: string
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
     name?: StringNullableFilter<"User"> | string | null
     emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
     image?: StringNullableFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    mstUser?: XOR<MstUserNullableScalarRelationFilter, MstUserWhereInput> | null
     accounts?: AccountListRelationFilter
     sessions?: SessionListRelationFilter
     posts?: PostListRelationFilter
-  }, "id" | "email">
+  }, "id" | "email" | "mstUserId">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
@@ -14218,6 +15686,8 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     emailVerified?: SortOrderInput | SortOrder
     image?: SortOrderInput | SortOrder
+    mstUserId?: SortOrderInput | SortOrder
+    mstUserLinkSkippedAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
@@ -14232,6 +15702,8 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"User"> | string | null
     emailVerified?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     image?: StringNullableWithAggregatesFilter<"User"> | string | null
+    mstUserId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    mstUserLinkSkippedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type VerificationTokenWhereInput = {
@@ -14344,9 +15816,11 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
@@ -14357,9 +15831,11 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
@@ -14370,9 +15846,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
@@ -14383,9 +15861,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -14396,6 +15876,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -14407,6 +15888,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14417,6 +15899,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14522,6 +16005,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
     space?: MstSpaceCreateNestedOneWithoutTasksInput
+    assignees?: MstTaskAssigneeCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskUncheckedCreateInput = {
@@ -14540,6 +16024,7 @@ export namespace Prisma {
     url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignees?: MstTaskAssigneeUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskUpdateInput = {
@@ -14558,6 +16043,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
     space?: MstSpaceUpdateOneWithoutTasksNestedInput
+    assignees?: MstTaskAssigneeUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskUncheckedUpdateInput = {
@@ -14576,6 +16062,7 @@ export namespace Prisma {
     url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignees?: MstTaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskCreateManyInput = {
@@ -14626,6 +16113,82 @@ export namespace Prisma {
     estimatePoint?: FloatFieldUpdateOperationsInput | number
     timeTrackedMs?: IntFieldUpdateOperationsInput | number
     url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskAssigneeCreateInput = {
+    id: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    task: MstTaskCreateNestedOneWithoutAssigneesInput
+  }
+
+  export type MstTaskAssigneeUncheckedCreateInput = {
+    id: string
+    taskId: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskAssigneeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    task?: MstTaskUpdateOneRequiredWithoutAssigneesNestedInput
+  }
+
+  export type MstTaskAssigneeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskAssigneeCreateManyInput = {
+    id: string
+    taskId: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskAssigneeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskAssigneeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14933,6 +16496,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
@@ -14944,6 +16509,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
@@ -14955,6 +16522,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
@@ -14966,6 +16535,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -14977,6 +16548,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -14985,6 +16558,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -14993,6 +16567,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type VerificationTokenCreateInput = {
@@ -15228,6 +16804,11 @@ export namespace Prisma {
     isNot?: MstTeamWhereInput | null
   }
 
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
   export type MstTaskListRelationFilter = {
     every?: MstTaskWhereInput
     some?: MstTaskWhereInput
@@ -15254,6 +16835,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15269,6 +16851,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15280,6 +16863,7 @@ export namespace Prisma {
     role?: SortOrder
     company?: SortOrder
     status?: SortOrder
+    profilePictureUrl?: SortOrder
     mstTeamId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15378,6 +16962,16 @@ export namespace Prisma {
     isNot?: MstSpaceWhereInput | null
   }
 
+  export type MstTaskAssigneeListRelationFilter = {
+    every?: MstTaskAssigneeWhereInput
+    some?: MstTaskAssigneeWhereInput
+    none?: MstTaskAssigneeWhereInput
+  }
+
+  export type MstTaskAssigneeOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type MstTaskCountOrderByAggregateInput = {
     id?: SortOrder
     taskName?: SortOrder
@@ -15472,6 +17066,49 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type MstTaskScalarRelationFilter = {
+    is?: MstTaskWhereInput
+    isNot?: MstTaskWhereInput
+  }
+
+  export type MstTaskAssigneeTaskIdAssigneeIdCompoundUniqueInput = {
+    taskId: string
+    assigneeId: string
+  }
+
+  export type MstTaskAssigneeCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    assigneeId?: SortOrder
+    assigneeName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTaskAssigneeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    assigneeId?: SortOrder
+    assigneeName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type MstTaskAssigneeMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    assigneeId?: SortOrder
+    assigneeName?: SortOrder
+    spaceId?: SortOrder
+    spaceName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type MstIntCountOrderByAggregateInput = {
@@ -15684,6 +17321,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -15692,6 +17331,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -15700,6 +17341,8 @@ export namespace Prisma {
     email?: SortOrder
     emailVerified?: SortOrder
     image?: SortOrder
+    mstUserId?: SortOrder
+    mstUserLinkSkippedAt?: SortOrder
   }
 
   export type VerificationTokenIdentifierTokenCompoundUniqueInput = {
@@ -15835,6 +17478,12 @@ export namespace Prisma {
     connect?: MstTeamWhereUniqueInput
   }
 
+  export type UserCreateNestedOneWithoutMstUserInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type MstTaskCreateNestedManyWithoutAssigneeUserInput = {
     create?: XOR<MstTaskCreateWithoutAssigneeUserInput, MstTaskUncheckedCreateWithoutAssigneeUserInput> | MstTaskCreateWithoutAssigneeUserInput[] | MstTaskUncheckedCreateWithoutAssigneeUserInput[]
     connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneeUserInput | MstTaskCreateOrConnectWithoutAssigneeUserInput[]
@@ -15847,6 +17496,12 @@ export namespace Prisma {
     connectOrCreate?: MstIntCreateOrConnectWithoutUserInput | MstIntCreateOrConnectWithoutUserInput[]
     createMany?: MstIntCreateManyUserInputEnvelope
     connect?: MstIntWhereUniqueInput | MstIntWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedOneWithoutMstUserInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    connect?: UserWhereUniqueInput
   }
 
   export type MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput = {
@@ -15871,6 +17526,16 @@ export namespace Prisma {
     delete?: MstTeamWhereInput | boolean
     connect?: MstTeamWhereUniqueInput
     update?: XOR<XOR<MstTeamUpdateToOneWithWhereWithoutUsersInput, MstTeamUpdateWithoutUsersInput>, MstTeamUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type UserUpdateOneWithoutMstUserNestedInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    upsert?: UserUpsertWithoutMstUserInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMstUserInput, UserUpdateWithoutMstUserInput>, UserUncheckedUpdateWithoutMstUserInput>
   }
 
   export type MstTaskUpdateManyWithoutAssigneeUserNestedInput = {
@@ -15907,6 +17572,16 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type UserUncheckedUpdateOneWithoutMstUserNestedInput = {
+    create?: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMstUserInput
+    upsert?: UserUpsertWithoutMstUserInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMstUserInput, UserUpdateWithoutMstUserInput>, UserUncheckedUpdateWithoutMstUserInput>
   }
 
   export type MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput = {
@@ -16049,6 +17724,20 @@ export namespace Prisma {
     connect?: MstSpaceWhereUniqueInput
   }
 
+  export type MstTaskAssigneeCreateNestedManyWithoutTaskInput = {
+    create?: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput> | MstTaskAssigneeCreateWithoutTaskInput[] | MstTaskAssigneeUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: MstTaskAssigneeCreateOrConnectWithoutTaskInput | MstTaskAssigneeCreateOrConnectWithoutTaskInput[]
+    createMany?: MstTaskAssigneeCreateManyTaskInputEnvelope
+    connect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+  }
+
+  export type MstTaskAssigneeUncheckedCreateNestedManyWithoutTaskInput = {
+    create?: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput> | MstTaskAssigneeCreateWithoutTaskInput[] | MstTaskAssigneeUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: MstTaskAssigneeCreateOrConnectWithoutTaskInput | MstTaskAssigneeCreateOrConnectWithoutTaskInput[]
+    createMany?: MstTaskAssigneeCreateManyTaskInputEnvelope
+    connect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+  }
+
   export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null
   }
@@ -16079,6 +17768,48 @@ export namespace Prisma {
     delete?: MstSpaceWhereInput | boolean
     connect?: MstSpaceWhereUniqueInput
     update?: XOR<XOR<MstSpaceUpdateToOneWithWhereWithoutTasksInput, MstSpaceUpdateWithoutTasksInput>, MstSpaceUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type MstTaskAssigneeUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput> | MstTaskAssigneeCreateWithoutTaskInput[] | MstTaskAssigneeUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: MstTaskAssigneeCreateOrConnectWithoutTaskInput | MstTaskAssigneeCreateOrConnectWithoutTaskInput[]
+    upsert?: MstTaskAssigneeUpsertWithWhereUniqueWithoutTaskInput | MstTaskAssigneeUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: MstTaskAssigneeCreateManyTaskInputEnvelope
+    set?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    disconnect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    delete?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    connect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    update?: MstTaskAssigneeUpdateWithWhereUniqueWithoutTaskInput | MstTaskAssigneeUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: MstTaskAssigneeUpdateManyWithWhereWithoutTaskInput | MstTaskAssigneeUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: MstTaskAssigneeScalarWhereInput | MstTaskAssigneeScalarWhereInput[]
+  }
+
+  export type MstTaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput> | MstTaskAssigneeCreateWithoutTaskInput[] | MstTaskAssigneeUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: MstTaskAssigneeCreateOrConnectWithoutTaskInput | MstTaskAssigneeCreateOrConnectWithoutTaskInput[]
+    upsert?: MstTaskAssigneeUpsertWithWhereUniqueWithoutTaskInput | MstTaskAssigneeUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: MstTaskAssigneeCreateManyTaskInputEnvelope
+    set?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    disconnect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    delete?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    connect?: MstTaskAssigneeWhereUniqueInput | MstTaskAssigneeWhereUniqueInput[]
+    update?: MstTaskAssigneeUpdateWithWhereUniqueWithoutTaskInput | MstTaskAssigneeUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: MstTaskAssigneeUpdateManyWithWhereWithoutTaskInput | MstTaskAssigneeUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: MstTaskAssigneeScalarWhereInput | MstTaskAssigneeScalarWhereInput[]
+  }
+
+  export type MstTaskCreateNestedOneWithoutAssigneesInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneesInput, MstTaskUncheckedCreateWithoutAssigneesInput>
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneesInput
+    connect?: MstTaskWhereUniqueInput
+  }
+
+  export type MstTaskUpdateOneRequiredWithoutAssigneesNestedInput = {
+    create?: XOR<MstTaskCreateWithoutAssigneesInput, MstTaskUncheckedCreateWithoutAssigneesInput>
+    connectOrCreate?: MstTaskCreateOrConnectWithoutAssigneesInput
+    upsert?: MstTaskUpsertWithoutAssigneesInput
+    connect?: MstTaskWhereUniqueInput
+    update?: XOR<XOR<MstTaskUpdateToOneWithWhereWithoutAssigneesInput, MstTaskUpdateWithoutAssigneesInput>, MstTaskUncheckedUpdateWithoutAssigneesInput>
   }
 
   export type MstUserCreateNestedOneWithoutIntsInput = {
@@ -16155,6 +17886,12 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>, UserUncheckedUpdateWithoutSessionsInput>
   }
 
+  export type MstUserCreateNestedOneWithoutLinkedAuthUserInput = {
+    create?: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutLinkedAuthUserInput
+    connect?: MstUserWhereUniqueInput
+  }
+
   export type AccountCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -16195,6 +17932,16 @@ export namespace Prisma {
     connectOrCreate?: PostCreateOrConnectWithoutCreatedByInput | PostCreateOrConnectWithoutCreatedByInput[]
     createMany?: PostCreateManyCreatedByInputEnvelope
     connect?: PostWhereUniqueInput | PostWhereUniqueInput[]
+  }
+
+  export type MstUserUpdateOneWithoutLinkedAuthUserNestedInput = {
+    create?: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    connectOrCreate?: MstUserCreateOrConnectWithoutLinkedAuthUserInput
+    upsert?: MstUserUpsertWithoutLinkedAuthUserInput
+    disconnect?: MstUserWhereInput | boolean
+    delete?: MstUserWhereInput | boolean
+    connect?: MstUserWhereUniqueInput
+    update?: XOR<XOR<MstUserUpdateToOneWithWhereWithoutLinkedAuthUserInput, MstUserUpdateWithoutLinkedAuthUserInput>, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
   }
 
   export type AccountUpdateManyWithoutUserNestedInput = {
@@ -16491,8 +18238,10 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
@@ -16503,8 +18252,10 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
@@ -16578,6 +18329,7 @@ export namespace Prisma {
     role?: StringNullableFilter<"MstUser"> | string | null
     company?: StringNullableFilter<"MstUser"> | string | null
     status?: StringFilter<"MstUser"> | string
+    profilePictureUrl?: StringNullableFilter<"MstUser"> | string | null
     mstTeamId?: IntNullableFilter<"MstUser"> | number | null
     createdAt?: DateTimeFilter<"MstUser"> | Date | string
     updatedAt?: DateTimeFilter<"MstUser"> | Date | string
@@ -16635,6 +18387,35 @@ export namespace Prisma {
     create: XOR<MstTeamCreateWithoutUsersInput, MstTeamUncheckedCreateWithoutUsersInput>
   }
 
+  export type UserCreateWithoutMstUserInput = {
+    id?: string
+    name?: string | null
+    email?: string | null
+    emailVerified?: Date | string | null
+    image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    posts?: PostCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutMstUserInput = {
+    id?: string
+    name?: string | null
+    email?: string | null
+    emailVerified?: Date | string | null
+    image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutMstUserInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+  }
+
   export type MstTaskCreateWithoutAssigneeUserInput = {
     id: string
     taskName: string
@@ -16650,6 +18431,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     space?: MstSpaceCreateNestedOneWithoutTasksInput
+    assignees?: MstTaskAssigneeCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskUncheckedCreateWithoutAssigneeUserInput = {
@@ -16667,6 +18449,7 @@ export namespace Prisma {
     url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignees?: MstTaskAssigneeUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskCreateOrConnectWithoutAssigneeUserInput = {
@@ -16738,6 +18521,41 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     spaces?: MstSpaceUncheckedUpdateManyWithoutMstTeamNestedInput
+  }
+
+  export type UserUpsertWithoutMstUserInput = {
+    update: XOR<UserUpdateWithoutMstUserInput, UserUncheckedUpdateWithoutMstUserInput>
+    create: XOR<UserCreateWithoutMstUserInput, UserUncheckedCreateWithoutMstUserInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutMstUserInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutMstUserInput, UserUncheckedUpdateWithoutMstUserInput>
+  }
+
+  export type UserUpdateWithoutMstUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    posts?: PostUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutMstUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type MstTaskUpsertWithWhereUniqueWithoutAssigneeUserInput = {
@@ -16846,6 +18664,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
+    assignees?: MstTaskAssigneeCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskUncheckedCreateWithoutSpaceInput = {
@@ -16863,6 +18682,7 @@ export namespace Prisma {
     url?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignees?: MstTaskAssigneeUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type MstTaskCreateOrConnectWithoutSpaceInput = {
@@ -16974,9 +18794,11 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     ints?: MstIntCreateNestedManyWithoutUserInput
   }
 
@@ -16986,9 +18808,11 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -17026,6 +18850,36 @@ export namespace Prisma {
     create: XOR<MstSpaceCreateWithoutTasksInput, MstSpaceUncheckedCreateWithoutTasksInput>
   }
 
+  export type MstTaskAssigneeCreateWithoutTaskInput = {
+    id: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskAssigneeUncheckedCreateWithoutTaskInput = {
+    id: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskAssigneeCreateOrConnectWithoutTaskInput = {
+    where: MstTaskAssigneeWhereUniqueInput
+    create: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput>
+  }
+
+  export type MstTaskAssigneeCreateManyTaskInputEnvelope = {
+    data: MstTaskAssigneeCreateManyTaskInput | MstTaskAssigneeCreateManyTaskInput[]
+    skipDuplicates?: boolean
+  }
+
   export type MstUserUpsertWithoutTasksInput = {
     update: XOR<MstUserUpdateWithoutTasksInput, MstUserUncheckedUpdateWithoutTasksInput>
     create: XOR<MstUserCreateWithoutTasksInput, MstUserUncheckedCreateWithoutTasksInput>
@@ -17043,9 +18897,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
 
@@ -17055,9 +18911,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -17096,15 +18954,135 @@ export namespace Prisma {
     ints?: MstIntUncheckedUpdateManyWithoutSpaceNestedInput
   }
 
+  export type MstTaskAssigneeUpsertWithWhereUniqueWithoutTaskInput = {
+    where: MstTaskAssigneeWhereUniqueInput
+    update: XOR<MstTaskAssigneeUpdateWithoutTaskInput, MstTaskAssigneeUncheckedUpdateWithoutTaskInput>
+    create: XOR<MstTaskAssigneeCreateWithoutTaskInput, MstTaskAssigneeUncheckedCreateWithoutTaskInput>
+  }
+
+  export type MstTaskAssigneeUpdateWithWhereUniqueWithoutTaskInput = {
+    where: MstTaskAssigneeWhereUniqueInput
+    data: XOR<MstTaskAssigneeUpdateWithoutTaskInput, MstTaskAssigneeUncheckedUpdateWithoutTaskInput>
+  }
+
+  export type MstTaskAssigneeUpdateManyWithWhereWithoutTaskInput = {
+    where: MstTaskAssigneeScalarWhereInput
+    data: XOR<MstTaskAssigneeUpdateManyMutationInput, MstTaskAssigneeUncheckedUpdateManyWithoutTaskInput>
+  }
+
+  export type MstTaskAssigneeScalarWhereInput = {
+    AND?: MstTaskAssigneeScalarWhereInput | MstTaskAssigneeScalarWhereInput[]
+    OR?: MstTaskAssigneeScalarWhereInput[]
+    NOT?: MstTaskAssigneeScalarWhereInput | MstTaskAssigneeScalarWhereInput[]
+    id?: StringFilter<"MstTaskAssignee"> | string
+    taskId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeId?: StringFilter<"MstTaskAssignee"> | string
+    assigneeName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceId?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    spaceName?: StringNullableFilter<"MstTaskAssignee"> | string | null
+    createdAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+    updatedAt?: DateTimeFilter<"MstTaskAssignee"> | Date | string
+  }
+
+  export type MstTaskCreateWithoutAssigneesInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assigneeUser?: MstUserCreateNestedOneWithoutTasksInput
+    space?: MstSpaceCreateNestedOneWithoutTasksInput
+  }
+
+  export type MstTaskUncheckedCreateWithoutAssigneesInput = {
+    id: string
+    taskName: string
+    assignee?: string | null
+    assigneeId?: string | null
+    spaceId?: string | null
+    startDate?: Date | string | null
+    dueDate?: Date | string | null
+    priority?: string | null
+    status?: string | null
+    actualPoint?: number
+    estimatePoint?: number
+    timeTrackedMs?: number
+    url?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskCreateOrConnectWithoutAssigneesInput = {
+    where: MstTaskWhereUniqueInput
+    create: XOR<MstTaskCreateWithoutAssigneesInput, MstTaskUncheckedCreateWithoutAssigneesInput>
+  }
+
+  export type MstTaskUpsertWithoutAssigneesInput = {
+    update: XOR<MstTaskUpdateWithoutAssigneesInput, MstTaskUncheckedUpdateWithoutAssigneesInput>
+    create: XOR<MstTaskCreateWithoutAssigneesInput, MstTaskUncheckedCreateWithoutAssigneesInput>
+    where?: MstTaskWhereInput
+  }
+
+  export type MstTaskUpdateToOneWithWhereWithoutAssigneesInput = {
+    where?: MstTaskWhereInput
+    data: XOR<MstTaskUpdateWithoutAssigneesInput, MstTaskUncheckedUpdateWithoutAssigneesInput>
+  }
+
+  export type MstTaskUpdateWithoutAssigneesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
+    space?: MstSpaceUpdateOneWithoutTasksNestedInput
+  }
+
+  export type MstTaskUncheckedUpdateWithoutAssigneesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskName?: StringFieldUpdateOperationsInput | string
+    assignee?: NullableStringFieldUpdateOperationsInput | string | null
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    startDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    actualPoint?: FloatFieldUpdateOperationsInput | number
+    estimatePoint?: FloatFieldUpdateOperationsInput | number
+    timeTrackedMs?: IntFieldUpdateOperationsInput | number
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type MstUserCreateWithoutIntsInput = {
     id: string
     name: string
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    linkedAuthUser?: UserCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
   }
 
@@ -17114,9 +19092,11 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     mstTeamId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedAuthUser?: UserUncheckedCreateNestedOneWithoutMstUserInput
     tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
   }
 
@@ -17171,9 +19151,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
   }
 
@@ -17183,9 +19165,11 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
   }
 
@@ -17230,6 +19214,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
@@ -17240,6 +19226,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -17266,6 +19254,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
@@ -17276,6 +19266,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -17286,6 +19278,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
   }
@@ -17296,6 +19290,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
   }
@@ -17322,6 +19318,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
   }
@@ -17332,6 +19330,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
   }
@@ -17342,6 +19342,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
+    mstUser?: MstUserCreateNestedOneWithoutLinkedAuthUserInput
     accounts?: AccountCreateNestedManyWithoutUserInput
     posts?: PostCreateNestedManyWithoutCreatedByInput
   }
@@ -17352,6 +19354,8 @@ export namespace Prisma {
     email?: string | null
     emailVerified?: Date | string | null
     image?: string | null
+    mstUserId?: string | null
+    mstUserLinkSkippedAt?: Date | string | null
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     posts?: PostUncheckedCreateNestedManyWithoutCreatedByInput
   }
@@ -17378,6 +19382,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mstUser?: MstUserUpdateOneWithoutLinkedAuthUserNestedInput
     accounts?: AccountUpdateManyWithoutUserNestedInput
     posts?: PostUpdateManyWithoutCreatedByNestedInput
   }
@@ -17388,8 +19394,43 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     image?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    mstUserLinkSkippedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     posts?: PostUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type MstUserCreateWithoutLinkedAuthUserInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    profilePictureUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mstTeam?: MstTeamCreateNestedOneWithoutUsersInput
+    tasks?: MstTaskCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserUncheckedCreateWithoutLinkedAuthUserInput = {
+    id: string
+    name: string
+    role?: string | null
+    company?: string | null
+    status?: string
+    profilePictureUrl?: string | null
+    mstTeamId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tasks?: MstTaskUncheckedCreateNestedManyWithoutAssigneeUserInput
+    ints?: MstIntUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type MstUserCreateOrConnectWithoutLinkedAuthUserInput = {
+    where: MstUserWhereUniqueInput
+    create: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -17475,6 +19516,45 @@ export namespace Prisma {
   export type PostCreateManyCreatedByInputEnvelope = {
     data: PostCreateManyCreatedByInput | PostCreateManyCreatedByInput[]
     skipDuplicates?: boolean
+  }
+
+  export type MstUserUpsertWithoutLinkedAuthUserInput = {
+    update: XOR<MstUserUpdateWithoutLinkedAuthUserInput, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
+    create: XOR<MstUserCreateWithoutLinkedAuthUserInput, MstUserUncheckedCreateWithoutLinkedAuthUserInput>
+    where?: MstUserWhereInput
+  }
+
+  export type MstUserUpdateToOneWithWhereWithoutLinkedAuthUserInput = {
+    where?: MstUserWhereInput
+    data: XOR<MstUserUpdateWithoutLinkedAuthUserInput, MstUserUncheckedUpdateWithoutLinkedAuthUserInput>
+  }
+
+  export type MstUserUpdateWithoutLinkedAuthUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mstTeam?: MstTeamUpdateOneWithoutUsersNestedInput
+    tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUpdateManyWithoutUserNestedInput
+  }
+
+  export type MstUserUncheckedUpdateWithoutLinkedAuthUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    mstTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
+    ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
@@ -17571,6 +19651,7 @@ export namespace Prisma {
     role?: string | null
     company?: string | null
     status?: string
+    profilePictureUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17591,8 +19672,10 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUpdateManyWithoutUserNestedInput
   }
@@ -17603,8 +19686,10 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedAuthUser?: UserUncheckedUpdateOneWithoutMstUserNestedInput
     tasks?: MstTaskUncheckedUpdateManyWithoutAssigneeUserNestedInput
     ints?: MstIntUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -17615,6 +19700,7 @@ export namespace Prisma {
     role?: NullableStringFieldUpdateOperationsInput | string | null
     company?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    profilePictureUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17697,6 +19783,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     space?: MstSpaceUpdateOneWithoutTasksNestedInput
+    assignees?: MstTaskAssigneeUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskUncheckedUpdateWithoutAssigneeUserInput = {
@@ -17714,6 +19801,7 @@ export namespace Prisma {
     url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignees?: MstTaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskUncheckedUpdateManyWithoutAssigneeUserInput = {
@@ -17812,6 +19900,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     assigneeUser?: MstUserUpdateOneWithoutTasksNestedInput
+    assignees?: MstTaskAssigneeUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskUncheckedUpdateWithoutSpaceInput = {
@@ -17829,6 +19918,7 @@ export namespace Prisma {
     url?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignees?: MstTaskAssigneeUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type MstTaskUncheckedUpdateManyWithoutSpaceInput = {
@@ -17881,6 +19971,46 @@ export namespace Prisma {
     year?: NullableIntFieldUpdateOperationsInput | number | null
     recordCount?: NullableIntFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type MstTaskAssigneeCreateManyTaskInput = {
+    id: string
+    assigneeId: string
+    assigneeName?: string | null
+    spaceId?: string | null
+    spaceName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MstTaskAssigneeUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskAssigneeUncheckedUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MstTaskAssigneeUncheckedUpdateManyWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    assigneeId?: StringFieldUpdateOperationsInput | string
+    assigneeName?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceId?: NullableStringFieldUpdateOperationsInput | string | null
+    spaceName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccountCreateManyUserInput = {

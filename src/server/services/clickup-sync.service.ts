@@ -9,6 +9,7 @@ export interface SyncResult {
   success: boolean;
   deletedCount: number;
   insertedCount: number;
+  updatedCount: number;
   errors: string[];
   stats?: ClickupSyncStats;
 }
@@ -23,6 +24,7 @@ export class ClickupSyncService {
       success: false,
       deletedCount: 0,
       insertedCount: 0,
+      updatedCount: 0,
       errors: [],
     };
 
@@ -53,7 +55,8 @@ export class ClickupSyncService {
 
       result.success = true;
       result.deletedCount = payload.deletedTasks;
-      result.insertedCount = payload.stats.finalUpserts;
+      result.insertedCount = payload.stats.insertedCount;
+      result.updatedCount = payload.stats.updatedCount;
       result.stats = payload.stats;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);

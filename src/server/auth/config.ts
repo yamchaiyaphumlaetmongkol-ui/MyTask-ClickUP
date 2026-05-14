@@ -25,10 +25,35 @@ export const authOptions = {
     strategy: "jwt",
   },
   callbacks: {
-    async jwt({ token, account }) {
+    async jwt({ token, user, account }) {
       try {
         if (account) {
           token.accessToken = account.access_token;
+        }
+        // Prisma `User.id` ต้องตรงกับ `session.user.id` — ถ้าไม่ตั้งตอน login
+        // `sub` อาจเป็น OIDC subject (เช่น Keycloak) ทำให้ tRPC หา User ใน DB ไม่เจอ
+        if (user?.id) {
+          token.sub = user.id;
+          return token;
+        }
+        const sub =
+          typeof token.sub === "string" && token.sub.length > 0
+            ? token.sub
+            : null;
+        if (sub) {
+          const byId = await db.user.findUnique({
+            where: { id: sub },
+            select: { id: true },
+          });
+          if (byId) return token;
+
+          const acct = await db.account.findFirst({
+            where: { providerAccountId: sub },
+            select: { userId: true },
+          });
+          if (acct?.userId) {
+            token.sub = acct.userId;
+          }
         }
         return token;
       } catch (error) {

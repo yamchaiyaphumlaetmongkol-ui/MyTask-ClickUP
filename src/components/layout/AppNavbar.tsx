@@ -3,6 +3,8 @@
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 
+import { IdentityStatusBanner } from "~/components/user-identity";
+
 export type NavbarLink = {
   label: string;
   href: string;
@@ -14,7 +16,10 @@ const defaultLinks: NavbarLink[] = [
   { label: "Team setup", href: "/team-setup" },
   { label: "User scope", href: "/clickup-scope" },
   { label: "Space scope", href: "/clickup-spaces" },
+  // { label: "ClickUp API debug", href: "/clickup-api-debug" },
+  { label: "Create task", href: "/create-task" },
   { label: "Data viewer", href: "/data-viewer" },
+  { label: "Profile", href: "/profile" },
 ];
 
 type AppNavbarProps = {
@@ -27,31 +32,34 @@ export function AppNavbar({
   links = defaultLinks,
 }: AppNavbarProps) {
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-        <Link
-          href="/"
-          className="text-base font-semibold tracking-tight text-neutral-900 hover:text-neutral-700"
-        >
-          {brand}
-        </Link>
-        <nav className="hidden flex-1 justify-center sm:flex">
-          <ul className="flex items-center gap-1">
-            {links.map((item) => (
-              <li key={item.href + item.label}>
-                <Link
-                  href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <NavbarAuth />
-      </div>
-    </header>
+    <>
+      <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
+          <Link
+            href="/"
+            className="text-base font-semibold tracking-tight text-neutral-900 hover:text-neutral-700"
+          >
+            {brand}
+          </Link>
+          <nav className="hidden flex-1 justify-center sm:flex">
+            <ul className="flex items-center gap-1">
+              {links.map((item) => (
+                <li key={item.href + item.label}>
+                  <Link
+                    href={item.href}
+                    className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <NavbarAuth />
+        </div>
+      </header>
+      <IdentityStatusBanner />
+    </>
   );
 }
 

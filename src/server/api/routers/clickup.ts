@@ -9,18 +9,64 @@ import {
 } from "~/server/api/lib/clickupSpaces";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 import {
+  CLICKUP_SPACE_IDS_CHUNK,
+  clickupPostTaskAttachment,
+  clickupPostTaskCustomFieldValue,
+  clickupPostTaskTime,
+  createClickupTaskJson,
   executeClickupSyncToDb,
   extractActualPoint,
   extractEstimatePoint,
+  fetchClickupFolderListsJson,
+  fetchClickupListFieldsJson,
+  fetchClickupListTasksJson,
   fetchClickupSpacesJson,
+  fetchClickupSpaceFoldersJson,
+  fetchClickupSpaceListsJson,
   fetchClickupTeamJson,
   fetchClickupTeamTasksJson,
+  fetchClickupListDetailsJson,
+  pickClickupTaskStatus,
   toNum,
   type ClickupSyncToDbPayload,
 } from "~/server/lib/clickupTaskDbSync";
 import { z } from "zod";
+import { Buffer } from "node:buffer";
 
 export type { ClickupSyncToDbPayload };
+
+/** ค่าเดียวกับ click-down `FOLDERLESS` — เลือก List ระดับ Space (ไม่มี Folder) */
+export const CREATE_TASK_FOLDERLESS = "__folderless__";
+
+function mapListCustomFieldForUi(f: Record<string, unknown>): {
+  id: string;
+  name: string;
+  type: string;
+  hideFromGuests: boolean;
+  options: Array<{ value: string; label: string }>;
+} | null {
+  const id = f.id != null ? String(f.id) : "";
+  const name = typeof f.name === "string" ? f.name : "";
+  const type = typeof f.type === "string" ? f.type : "";
+  if (!id || !name) return null;
+  const hideFromGuests = f.hide_from_guests === true;
+  const tc =
+    f.type_config && typeof f.type_config === "object"
+      ? (f.type_config as Record<string, unknown>)
+      : null;
+  const rawOpts = tc && Array.isArray(tc.options) ? tc.options : [];
+  const options: Array<{ value: string; label: string }> = [];
+  for (const o of rawOpts) {
+    if (!o || typeof o !== "object") continue;
+    const opt = o as Record<string, unknown>;
+    const label = typeof opt.name === "string" ? opt.name : "";
+    const v = opt.orderindex ?? opt.id;
+    const value = v != null ? String(v) : "";
+    if (!label || value === "") continue;
+    options.push({ value, label });
+  }
+  return { id, name, type, hideFromGuests, options };
+}
 
 export type ClickupTeamPayload =
   | { kind: "ok"; data: unknown }
@@ -28,12 +74,12 @@ export type ClickupTeamPayload =
   | { kind: "error"; status: number; body: string };
 
 export type ClickupTeamMembersPayload =
-  | { kind: "ok"; teamName: string; members: ClickupWorkspaceMember[] }
+  | { kind: "ok"; teamName: string; members: (ClickupWorkspaceMember & { isInMstUser: boolean })[] }
   | { kind: "skipped"; message: string }
   | { kind: "error"; status: number; body: string };
 
 export type ClickupTeamSpacesPayload =
-  | { kind: "ok"; teamName: string; spaces: ClickupSpaceRow[] }
+  | { kind: "ok"; teamName: string; spaces: (ClickupSpaceRow & { isInMstSpace: boolean })[] }
   | { kind: "skipped"; message: string }
   | { kind: "error"; status: number; body: string };
 
@@ -45,9 +91,40 @@ type ClickupTaskOverviewRow = {
   assignees: string;
   estimatePoint: number;
   actualPoint: number;
+  startDate: string | null;
   dueDate: string | null;
   url: string | null;
 };
+
+export type ClickupDebugTeamTasksPayload =
+  | {
+      kind: "ok";
+      query: {
+        assigneeId: string;
+        assigneeName: string | null;
+        spaceId: string;
+        page: number;
+        spaceIdsSentToApi: string[];
+        spaceIdsTruncated: boolean;
+        apiQueryDescription: string;
+      };
+      summary: {
+        responseTopLevelKeys: string[];
+        taskCount: number;
+        firstTaskTopLevelKeys: string[] | null;
+        customFieldNamesOnPage: string[];
+        customFieldsInventory: Array<{
+          id: string;
+          name: string;
+          type: string;
+          valueShapes: string;
+        }>;
+      };
+      raw: unknown;
+    }
+  | { kind: "skipped"; message: string }
+  | { kind: "client_error"; message: string }
+  | { kind: "error"; status: number; body: string };
 
 export type ClickupPersonTaskOverviewPayload =
   | {
@@ -88,12 +165,10 @@ export type ClickupReplaceSpaceScopePayload = {
   replaced: number;
 };
 
-function pickTaskDateIso(task: Record<string, unknown>): string | null {
-  const due = toNum(task.due_date);
-  const created = toNum(task.date_created);
-  const ts = due || created;
-  if (!ts) return null;
-  const d = new Date(ts);
+function pickTaskDateIso(ts: unknown): string | null {
+  const n = toNum(ts);
+  if (!n) return null;
+  const d = new Date(n);
   if (Number.isNaN(d.getTime())) return null;
   return d.toISOString();
 }
@@ -110,14 +185,8 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
     if (!id) continue;
     const name =
       typeof task.name === "string" && task.name.trim() ? task.name : "Untitled";
-    const statusObj =
-      task.status && typeof task.status === "object"
-        ? (task.status as Record<string, unknown>)
-        : null;
     const status =
-      statusObj && typeof statusObj.status === "string"
-        ? statusObj.status
-        : "unknown";
+      pickClickupTaskStatus(task) ?? "unknown";
     const spaceObj =
       task.space && typeof task.space === "object"
         ? (task.space as Record<string, unknown>)
@@ -146,13 +215,111 @@ function mapTaskRows(data: unknown): ClickupTaskOverviewRow[] {
       assignees: assignees || "-",
       estimatePoint: extractEstimatePoint(task),
       actualPoint: extractActualPoint(task),
-      dueDate: pickTaskDateIso(task),
+      startDate: pickTaskDateIso(task.start_date),
+      dueDate: pickTaskDateIso(task.due_date),
       url: typeof task.url === "string" ? task.url : null,
     });
   }
   return out;
 }
 
+function valueShape(v: unknown): string {
+  if (v === null || v === undefined) return "nullish";
+  if (typeof v === "number") return "number";
+  if (typeof v === "string") return "string";
+  if (typeof v === "boolean") return "boolean";
+  if (Array.isArray(v)) return "array";
+  if (typeof v === "object") return "object";
+  return "unknown";
+}
+
+function summarizeClickupTeamTasksBody(data: unknown): {
+  responseTopLevelKeys: string[];
+  taskCount: number;
+  firstTaskTopLevelKeys: string[] | null;
+  customFieldNamesOnPage: string[];
+  customFieldsInventory: Array<{
+    id: string;
+    name: string;
+    type: string;
+    valueShapes: string;
+  }>;
+} {
+  const responseTopLevelKeys =
+    data && typeof data === "object"
+      ? Object.keys(data as object).sort()
+      : [];
+  const tasks =
+    data && typeof data === "object"
+      ? (data as { tasks?: unknown }).tasks
+      : undefined;
+  if (!Array.isArray(tasks)) {
+    return {
+      responseTopLevelKeys,
+      taskCount: 0,
+      firstTaskTopLevelKeys: null,
+      customFieldNamesOnPage: [],
+      customFieldsInventory: [],
+    };
+  }
+
+  const nameSet = new Set<string>();
+  const inv = new Map<
+    string,
+    { id: string; name: string; type: string; shapes: Set<string> }
+  >();
+
+  for (const t of tasks) {
+    if (!t || typeof t !== "object") continue;
+    const task = t as Record<string, unknown>;
+    const fields = task.custom_fields;
+    if (!Array.isArray(fields)) continue;
+    for (const item of fields) {
+      if (!item || typeof item !== "object") continue;
+      const f = item as Record<string, unknown>;
+      const name = typeof f.name === "string" ? f.name : "";
+      const id = f.id != null ? String(f.id) : "";
+      const type = typeof f.type === "string" ? f.type : "";
+      const key = id || `name:${name}`;
+      if (name.trim()) nameSet.add(name);
+      const shape = valueShape(f.value);
+      const cur = inv.get(key);
+      if (cur) {
+        cur.shapes.add(shape);
+      } else {
+        inv.set(key, {
+          id,
+          name,
+          type,
+          shapes: new Set([shape]),
+        });
+      }
+    }
+  }
+
+  const first = tasks[0];
+  const firstTaskTopLevelKeys =
+    first && typeof first === "object"
+      ? Object.keys(first as object).sort()
+      : null;
+
+  const customFieldsInventory = [...inv.values()]
+    .map((v) => ({
+      id: v.id,
+      name: v.name,
+      type: v.type,
+      valueShapes: [...v.shapes].sort().join(" | "),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "th"));
+
+  return {
+    responseTopLevelKeys,
+    taskCount: tasks.length,
+    firstTaskTopLevelKeys,
+    customFieldNamesOnPage: [...nameSet].sort((a, b) => a.localeCompare(b, "th")),
+    customFieldsInventory,
+  };
+}
 
 export const clickupRouter = createTRPCRouter({
   getTeamRaw: publicProcedure.query(async (): Promise<ClickupTeamPayload> => {
@@ -169,8 +336,11 @@ export const clickupRouter = createTRPCRouter({
   }),
 
   getTeamMembers: publicProcedure.query(
-    async (): Promise<ClickupTeamMembersPayload> => {
-      const r = await fetchClickupTeamJson();
+    async ({ ctx }): Promise<ClickupTeamMembersPayload> => {
+      const [r, existingUsers] = await Promise.all([
+        fetchClickupTeamJson(),
+        ctx.db.mstUser.findMany({ select: { id: true } }),
+      ]);
       if (!r.ok) {
         if (r.skipped) return { kind: "skipped", message: r.skipped };
         return {
@@ -179,19 +349,26 @@ export const clickupRouter = createTRPCRouter({
           body: r.body ?? "",
         };
       }
+      const existingIds = new Set(existingUsers.map((u) => u.id));
       const teamName = extractTeamName(r.data);
-      const members = mapClickupTeamPayloadToMembers(r.data);
+      const members = mapClickupTeamPayloadToMembers(r.data).map((m) => ({
+        ...m,
+        isInMstUser: existingIds.has(m.id),
+      }));
       return { kind: "ok", teamName, members };
     },
   ),
 
   /** รายการ Space (Project) ใน workspace — GET /team/{id}/space */
   getTeamSpaces: publicProcedure.query(
-    async (): Promise<ClickupTeamSpacesPayload> => {
-      const [teamR, spaceR] = await Promise.all([
+    async ({ ctx }): Promise<ClickupTeamSpacesPayload> => {
+      const [teamR, spaceR, existingSpaces] = await Promise.all([
         fetchClickupTeamJson(),
         fetchClickupSpacesJson(),
+        ctx.db.mstSpace.findMany({ select: { id: true } }),
       ]);
+      
+      const existingIds = new Set(existingSpaces.map((s) => s.id));
 
       if (!teamR.ok) {
         if (teamR.skipped) return { kind: "skipped", message: teamR.skipped };
@@ -211,7 +388,10 @@ export const clickupRouter = createTRPCRouter({
       }
 
       const teamName = extractTeamName(teamR.data);
-      const spaces = mapClickupSpacesPayload(spaceR.data);
+      const spaces = mapClickupSpacesPayload(spaceR.data).map((s) => ({
+        ...s,
+        isInMstSpace: existingIds.has(s.id),
+      }));
       return { kind: "ok", teamName, spaces };
     },
   ),
@@ -227,12 +407,18 @@ export const clickupRouter = createTRPCRouter({
               role: z.string(),
               team: z.string(),
               status: z.string(),
+              profilePictureUrl: z.string().max(2048).optional().nullable(),
             }),
-          )
-          .min(1),
+          ),
+        userIdsToDelete: z.array(z.string()).default([]),
       }),
     )
     .mutation(async ({ ctx, input }): Promise<ClickupSaveUserScopePayload> => {
+      if (input.userIdsToDelete.length > 0) {
+        await ctx.db.mstUser.deleteMany({
+          where: { id: { in: input.userIdsToDelete } },
+        });
+      }
       for (const u of input.users) {
         await ctx.db.mstUser.upsert({
           where: { id: u.id },
@@ -242,12 +428,14 @@ export const clickupRouter = createTRPCRouter({
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
           update: {
             name: u.name,
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
         });
       }
@@ -269,11 +457,16 @@ export const clickupRouter = createTRPCRouter({
               owner: z.string(),
               status: z.string(),
             }),
-          )
-          .min(1),
+          ),
+        spaceIdsToDelete: z.array(z.string()).default([]),
       }),
     )
     .mutation(async ({ ctx, input }): Promise<ClickupSaveSpaceScopePayload> => {
+      if (input.spaceIdsToDelete.length > 0) {
+        await ctx.db.mstSpace.deleteMany({
+          where: { id: { in: input.spaceIdsToDelete } },
+        });
+      }
       for (const s of input.spaces) {
         await ctx.db.mstSpace.upsert({
           where: { id: s.id },
@@ -309,6 +502,7 @@ export const clickupRouter = createTRPCRouter({
               role: z.string(),
               team: z.string(),
               status: z.string(),
+              profilePictureUrl: z.string().max(2048).optional().nullable(),
             }),
           )
           .min(1),
@@ -326,12 +520,14 @@ export const clickupRouter = createTRPCRouter({
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
           update: {
             name: u.name,
             role: u.role || null,
             company: u.team || null,
             status: u.status || "Active",
+            profilePictureUrl: u.profilePictureUrl?.trim() || null,
           },
         });
       }
@@ -399,11 +595,14 @@ export const clickupRouter = createTRPCRouter({
       if (input.year !== "all") {
         if (input.month === "all") {
           rangeStart = Date.UTC(input.year, 0, 1, 0, 0, 0, 0);
-          rangeEnd = Date.UTC(input.year + 1, 0, 1, 0, 0, 0, 0) - 1;
+          rangeEnd = Date.UTC(input.year + 1, 0, 1, 0, 0, 0, 0);
         } else {
           rangeStart = Date.UTC(input.year, input.month - 1, 1, 0, 0, 0, 0);
-          rangeEnd = Date.UTC(input.year, input.month, 1, 0, 0, 0, 0) - 1;
+          rangeEnd = Date.UTC(input.year, input.month, 1, 0, 0, 0, 0);
         }
+        // Adjust for Asia/Bangkok (UTC+7): 00:00 BKK is 17:00 Previous Day UTC
+        rangeStart -= 7 * 60 * 60 * 1000;
+        rangeEnd -= 7 * 60 * 60 * 1000;
       }
 
       const rows: ClickupTaskOverviewRow[] = [];
@@ -457,6 +656,409 @@ export const clickupRouter = createTRPCRouter({
         },
         tasks,
       };
+    }),
+
+  /**
+   * Debug: ยิง GET /team/{id}/task แบบเดียวกับ load task — คืน JSON ดิบ + สรุป keys / custom_fields
+   * ขอบเขต user/space ต้องอยู่ใน MST_* ที่ Active (เหมือนตอน sync)
+   */
+  debugTeamTasksRaw: publicProcedure
+    .input(
+      z.object({
+        assigneeId: z.string().min(1),
+        spaceId: z.string().min(1),
+        page: z.number().int().min(0).max(99).default(0),
+      }),
+    )
+    .mutation(async ({ ctx, input }): Promise<ClickupDebugTeamTasksPayload> => {
+      const [activeUser, activeSpaces] = await Promise.all([
+        ctx.db.mstUser.findFirst({
+          where: { id: input.assigneeId, status: "Active" },
+          select: { id: true, name: true },
+        }),
+        ctx.db.mstSpace.findMany({
+          where: { status: "Active" },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        }),
+      ]);
+
+      if (!activeUser) {
+        return {
+          kind: "client_error",
+          message:
+            "assigneeId ไม่อยู่ใน MST_USER หรือไม่ใช่สถานะ Active — เลือกผู้ใช้จากรายการในระบบ",
+        };
+      }
+
+      const allSpaceIds = activeSpaces.map((s) => s.id);
+      let spaceIdsSent: string[];
+      let truncated = false;
+
+      if (input.spaceId === "all") {
+        spaceIdsSent = allSpaceIds.slice(0, CLICKUP_SPACE_IDS_CHUNK);
+        truncated = allSpaceIds.length > CLICKUP_SPACE_IDS_CHUNK;
+      } else {
+        if (!allSpaceIds.includes(input.spaceId)) {
+          return {
+            kind: "client_error",
+            message:
+              "spaceId ไม่อยู่ใน MST_SPACE หรือไม่ใช่สถานะ Active — เลือก Space จากรายการในระบบ",
+          };
+        }
+        spaceIdsSent = [input.spaceId];
+      }
+
+      if (spaceIdsSent.length === 0) {
+        return {
+          kind: "client_error",
+          message:
+            "ไม่มี MST_SPACE สถานะ Active — เพิ่ม Space ใน Space scope ก่อน",
+        };
+      }
+
+      const apiQueryDescription =
+        `GET /api/v2/team/{CLICKUP_TEAM_ID}/task?include_closed=true&subtasks=true&page=${String(input.page)}&assignees[]={assigneeId}&space_ids[]=` +
+        spaceIdsSent.join("&space_ids[]=");
+
+      const r = await fetchClickupTeamTasksJson({
+        assigneeId: input.assigneeId,
+        spaceIds: spaceIdsSent,
+        page: input.page,
+      });
+
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped", message: r.skipped };
+        return {
+          kind: "error",
+          status: r.status ?? 0,
+          body: r.body ?? "",
+        };
+      }
+
+      const summary = summarizeClickupTeamTasksBody(r.data);
+
+      return {
+        kind: "ok",
+        query: {
+          assigneeId: input.assigneeId,
+          assigneeName: activeUser.name,
+          spaceId: input.spaceId,
+          page: input.page,
+          spaceIdsSentToApi: spaceIdsSent,
+          spaceIdsTruncated: truncated,
+          apiQueryDescription,
+        },
+        summary,
+        raw: r.data,
+      };
+    }),
+
+  /**
+   * Create Task UI helpers (Space/Folder/List + create)
+   * จำกัด scope ตาม MST_* (Active) เพื่อให้สอดคล้องกับการ sync
+   */
+  createTaskGetSpaces: publicProcedure.query(async ({ ctx }) => {
+    const spaces = await ctx.db.mstSpace.findMany({
+      where: { status: "Active" },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    return { kind: "ok" as const, spaces };
+  }),
+
+  createTaskGetAssignees: publicProcedure.query(async ({ ctx }) => {
+    const [teamR, mstUsers] = await Promise.all([
+      fetchClickupTeamJson(),
+      ctx.db.mstUser.findMany({
+        where: { status: "Active" },
+        select: { id: true },
+      }),
+    ]);
+    if (!teamR.ok) {
+      if (teamR.skipped) return { kind: "skipped" as const, message: teamR.skipped };
+      return {
+        kind: "error" as const,
+        status: teamR.status ?? 0,
+        body: teamR.body ?? "",
+      };
+    }
+    const allowed = new Set(mstUsers.map((u) => u.id));
+    const members = mapClickupTeamPayloadToMembers(teamR.data).filter(
+      (m) => m.status === "Active" && allowed.has(m.id),
+    );
+    return { kind: "ok" as const, members };
+  }),
+
+  createTaskGetFolders: publicProcedure
+    .input(z.object({ spaceId: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: input.spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return { kind: "client_error" as const, message: "Space นี้ไม่ได้อยู่ใน scope (Active)" };
+      }
+      const r = await fetchClickupSpaceFoldersJson(input.spaceId);
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+      const foldersRaw =
+        r.data && typeof r.data === "object"
+          ? (r.data as { folders?: unknown }).folders
+          : undefined;
+      const folders = Array.isArray(foldersRaw)
+        ? foldersRaw
+            .map((f) => {
+              if (!f || typeof f !== "object") return null;
+              const o = f as Record<string, unknown>;
+              const id = o.id != null ? String(o.id) : "";
+              const name = typeof o.name === "string" ? o.name : "";
+              if (!id || !name) return null;
+              return { id, name };
+            })
+            .filter(Boolean)
+        : [];
+      return { kind: "ok" as const, folders };
+    }),
+
+  createTaskGetLists: publicProcedure
+    .input(
+      z.object({
+        spaceId: z.string().min(1),
+        folderId: z.string().min(1),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: input.spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return { kind: "client_error" as const, message: "Space นี้ไม่ได้อยู่ใน scope (Active)" };
+      }
+
+      const r =
+        input.folderId === CREATE_TASK_FOLDERLESS
+          ? await fetchClickupSpaceListsJson(input.spaceId)
+          : await fetchClickupFolderListsJson(input.folderId);
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+      const listsRaw =
+        r.data && typeof r.data === "object"
+          ? (r.data as { lists?: unknown }).lists
+          : undefined;
+      const lists = Array.isArray(listsRaw)
+        ? listsRaw
+            .map((f) => {
+              if (!f || typeof f !== "object") return null;
+              const o = f as Record<string, unknown>;
+              const id = o.id != null ? String(o.id) : "";
+              const name = typeof o.name === "string" ? o.name : "";
+              if (!id || !name) return null;
+              return { id, name };
+            })
+            .filter(Boolean)
+        : [];
+      return { kind: "ok" as const, lists };
+    }),
+
+  createTaskGetListDetails: publicProcedure
+    .input(z.object({ listId: z.string().min(1) }))
+    .query(async ({ input }) => {
+      const [listR, fieldsR] = await Promise.all([
+        fetchClickupListDetailsJson(input.listId),
+        fetchClickupListFieldsJson(input.listId),
+      ]);
+      if (!listR.ok) {
+        if (listR.skipped) return { kind: "skipped" as const, message: listR.skipped };
+        return { kind: "error" as const, status: listR.status ?? 0, body: listR.body ?? "" };
+      }
+      if (!fieldsR.ok) {
+        if (fieldsR.skipped) return { kind: "skipped" as const, message: fieldsR.skipped };
+        return { kind: "error" as const, status: fieldsR.status ?? 0, body: fieldsR.body ?? "" };
+      }
+
+      const listData = listR.data && typeof listR.data === "object" ? (listR.data as Record<string, unknown>) : {};
+      const statusesRaw = listData.statuses;
+      const statuses = Array.isArray(statusesRaw)
+        ? statusesRaw
+            .map((s) => {
+              if (!s || typeof s !== "object") return null;
+              const o = s as Record<string, unknown>;
+              const status = typeof o.status === "string" ? o.status : "";
+              const color = typeof o.color === "string" ? o.color : null;
+              if (!status) return null;
+              return { status, color };
+            })
+            .filter((x): x is { status: string; color: string | null } => x != null)
+        : [];
+
+      const fieldsRoot =
+        fieldsR.data && typeof fieldsR.data === "object"
+          ? (fieldsR.data as { fields?: unknown }).fields
+          : undefined;
+      const fromFields = Array.isArray(fieldsRoot) ? fieldsRoot : [];
+      const listCf = listData.custom_fields;
+      const fromList = Array.isArray(listCf) ? listCf : [];
+      const merged = fromFields.length > 0 ? fromFields : fromList;
+
+      const customFields = merged
+        .map((x) =>
+          x && typeof x === "object" ? mapListCustomFieldForUi(x as Record<string, unknown>) : null,
+        )
+        .filter((x): x is NonNullable<typeof x> => x != null);
+
+      return { kind: "ok" as const, statuses, customFields };
+    }),
+
+  createTaskGetParentTasks: publicProcedure
+    .input(z.object({ listId: z.string().min(1) }))
+    .query(async ({ input }) => {
+      const r = await fetchClickupListTasksJson(input.listId);
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+      const tasksRaw =
+        r.data && typeof r.data === "object"
+          ? (r.data as { tasks?: unknown }).tasks
+          : undefined;
+      const tasks = Array.isArray(tasksRaw)
+        ? tasksRaw
+            .map((t) => {
+              if (!t || typeof t !== "object") return null;
+              const o = t as Record<string, unknown>;
+              const id = o.id != null ? String(o.id) : "";
+              const name = typeof o.name === "string" ? o.name : "";
+              if (!id || !name) return null;
+              return { id, name };
+            })
+            .filter(Boolean)
+        : [];
+      return { kind: "ok" as const, tasks };
+    }),
+
+  createTask: publicProcedure
+    .input(
+      z.object({
+        spaceId: z.string().min(1),
+        listId: z.string().min(1),
+        name: z.string().trim().min(1).max(500),
+        description: z.string().max(100_000).optional(),
+        markdownDescription: z.string().max(100_000).optional(),
+        status: z.string().max(200).optional(),
+        assigneeIds: z.array(z.string()).default([]),
+        startDateMs: z.number().int().positive().optional(),
+        dueDateMs: z.number().int().positive().optional(),
+        points: z.number().finite().optional(),
+        timeEstimateMs: z.number().int().nonnegative().optional(),
+        parentTaskId: z.string().max(64).optional(),
+        customFieldUpdates: z
+          .array(
+            z.object({
+              fieldId: z.string().min(1),
+              value: z.any(),
+            }),
+          )
+          .default([]),
+        actualTimeMs: z.number().int().nonnegative().optional(),
+        attachments: z
+          .array(
+            z.object({
+              filename: z.string().min(1).max(260),
+              contentType: z.string().max(120).default("application/octet-stream"),
+              base64: z.string().min(1).max(12_000_000),
+            }),
+          )
+          .default([]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: input.spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return { kind: "client_error" as const, message: "Space นี้ไม่ได้อยู่ใน scope (Active)" };
+      }
+
+      const r = await createClickupTaskJson({
+        listId: input.listId,
+        name: input.name,
+        description: input.description,
+        markdownDescription: input.markdownDescription,
+        assigneeIds: input.assigneeIds,
+        startDateMs: input.startDateMs,
+        dueDateMs: input.dueDateMs,
+        points: input.points,
+        timeEstimateMs: input.timeEstimateMs,
+        status: input.status,
+        parentTaskId: input.parentTaskId,
+      });
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+
+      const task = r.data && typeof r.data === "object" ? (r.data as Record<string, unknown>) : null;
+      const taskId = task?.id != null ? String(task.id) : "";
+      const url = typeof task?.url === "string" ? task.url : null;
+      if (!taskId) {
+        return { kind: "error" as const, status: 0, body: "ClickUp ไม่คืน task id" };
+      }
+
+      const warnings: string[] = [];
+
+      for (const cf of input.customFieldUpdates) {
+        const ur = await clickupPostTaskCustomFieldValue({
+          taskId,
+          fieldId: cf.fieldId,
+          value: cf.value,
+        });
+        if (!ur.ok) {
+          warnings.push(`Custom field ${cf.fieldId}: ${ur.body}`);
+        }
+      }
+
+      if (typeof input.actualTimeMs === "number" && input.actualTimeMs > 0) {
+        const tr = await clickupPostTaskTime({
+          taskId,
+          durationMs: input.actualTimeMs,
+        });
+        if (!tr.ok) {
+          warnings.push(`Log time: ${tr.body}`);
+        }
+      }
+
+      for (const att of input.attachments) {
+        let buf: Buffer;
+        try {
+          buf = Buffer.from(att.base64, "base64");
+        } catch {
+          warnings.push(`Attachment ${att.filename}: decode failed`);
+          continue;
+        }
+        if (buf.length > 8 * 1024 * 1024) {
+          warnings.push(`Attachment ${att.filename}: file too large (max 8MB)`);
+          continue;
+        }
+        const ar = await clickupPostTaskAttachment({
+          taskId,
+          filename: att.filename,
+          contentType: att.contentType || "application/octet-stream",
+          bytes: new Uint8Array(buf),
+        });
+        if (!ar.ok) {
+          warnings.push(`Attachment ${att.filename}: ${ar.body}`);
+        }
+      }
+
+      return { kind: "ok" as const, task: { id: taskId, url }, warnings };
     }),
 
   /** Sync: users + spaces + tasks → MST_* tables, log → MST_INT */

@@ -135,6 +135,7 @@ exports.Prisma.MstUserScalarFieldEnum = {
   role: 'role',
   company: 'company',
   status: 'status',
+  profilePictureUrl: 'profilePictureUrl',
   mstTeamId: 'mstTeamId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -165,6 +166,17 @@ exports.Prisma.MstTaskScalarFieldEnum = {
   estimatePoint: 'estimatePoint',
   timeTrackedMs: 'timeTrackedMs',
   url: 'url',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MstTaskAssigneeScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  assigneeId: 'assigneeId',
+  assigneeName: 'assigneeName',
+  spaceId: 'spaceId',
+  spaceName: 'spaceName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -218,7 +230,9 @@ exports.Prisma.UserScalarFieldEnum = {
   name: 'name',
   email: 'email',
   emailVerified: 'emailVerified',
-  image: 'image'
+  image: 'image',
+  mstUserId: 'mstUserId',
+  mstUserLinkSkippedAt: 'mstUserLinkSkippedAt'
 };
 
 exports.Prisma.VerificationTokenScalarFieldEnum = {
@@ -248,6 +262,7 @@ exports.Prisma.ModelName = {
   MstUser: 'MstUser',
   MstSpace: 'MstSpace',
   MstTask: 'MstTask',
+  MstTaskAssignee: 'MstTaskAssignee',
   MstInt: 'MstInt',
   Post: 'Post',
   Account: 'Account',

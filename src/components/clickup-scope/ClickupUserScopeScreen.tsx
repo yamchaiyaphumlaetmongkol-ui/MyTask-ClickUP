@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AppCard, DataTable, StatusPill, type DataTableColumn, LoadingOverlay, useAlert, Button, Input, PageHeader } from "~/components/ui";
+import { AppCard, DataTable, StatusPill, type DataTableColumn, useAlert, Button, Input, PageHeader, AvatarThumb } from "~/components/ui";
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
 
@@ -21,7 +21,18 @@ export function ClickupUserScopeScreen() {
     });
 
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  // Initialize selected from existing MST_USER scope (same idea as Space scope)
+  useEffect(() => {
+    if (data?.kind === "ok") {
+      const initial = new Set(
+        data.members.filter((m) => m.isInMstUser).map((m) => m.id),
+      );
+      setSelected(initial);
+    }
+  }, [data]);
+
   const utils = api.useUtils();
   const saveScope = api.clickup.saveUserScope.useMutation({
     onSuccess: async (result) => {
@@ -102,18 +113,45 @@ export function ClickupUserScopeScreen() {
   }, [filtered]);
 
   const confirmSelection = useCallback(() => {
-    const selectedRows = members.filter((m) => selected.has(m.id));
-    if (selectedRows.length === 0) return;
+    if (data?.kind !== "ok") return;
+
+    const currentlyInMstUser = new Set(
+      data.members.filter((m) => m.isInMstUser).map((m) => m.id),
+    );
+
+    const toSave = data.members.filter((m) => selected.has(m.id));
+    const toDelete = Array.from(currentlyInMstUser).filter(
+      (id) => !selected.has(id),
+    );
+
+    if (toSave.length === 0 && toDelete.length === 0) {
+      showAlert("ไม่มีการเปลี่ยนแปลง", "info");
+      return;
+    }
+
+    const message = [
+      toSave.length > 0 ? `เพิ่ม/อัปเดต ${toSave.length} คน` : "",
+      toDelete.length > 0 ? `ลบออก ${toDelete.length} คน` : "",
+    ]
+      .filter(Boolean)
+      .join(" และ ");
+
+    if (!window.confirm(`ยืนยันการบันทึกการเปลี่ยนแปลง: ${message}?`)) {
+      return;
+    }
+
     saveScope.mutate({
-      users: selectedRows.map((m) => ({
+      users: toSave.map((m) => ({
         id: m.id,
         name: m.name,
         role: m.role,
         team: m.team,
         status: m.status,
+        profilePictureUrl: m.profilePictureUrl,
       })),
+      userIdsToDelete: toDelete,
     });
-  }, [members, saveScope, selected]);
+  }, [data, saveScope, selected, showAlert]);
 
   const replaceSelection = useCallback(() => {
     const selectedRows = members.filter((m) => selected.has(m.id));
@@ -125,6 +163,7 @@ export function ClickupUserScopeScreen() {
         role: m.role,
         team: m.team,
         status: m.status,
+        profilePictureUrl: m.profilePictureUrl,
       })),
     });
   }, [members, replaceScope, selected]);
@@ -159,6 +198,20 @@ export function ClickupUserScopeScreen() {
         ),
       },
       {
+        key: "avatar",
+        header: "",
+        thClassName: "w-12 pl-3",
+        tdClassName: "pl-3",
+        render: (row) => (
+          <AvatarThumb
+            label={row.name}
+            imageUrl={row.profilePictureUrl}
+            sizeClassName="h-8 w-8"
+            textClassName="text-[10px] font-bold"
+          />
+        ),
+      },
+      {
         key: "name",
         header: "Name",
         render: (row) => <span className="font-medium text-slate-900">{row.name}</span>,
@@ -181,10 +234,9 @@ export function ClickupUserScopeScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
-      <LoadingOverlay isLoading={saveScope.isPending || replaceScope.isPending} showProgress={true} />
       <PageHeader
         title="กำหนดว่าจะกวาดข้อมูลใครบ้าง"
-        description="เลือกสมาชิก workspace จาก ClickUp API — ค้นหา กรอง และยืนยันรายชื่อที่จะดึงข้อมูล"
+        description="เลือกสมาชิก workspace จาก ClickUp API"
       />
 
       <AppCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">
@@ -265,7 +317,8 @@ export function ClickupUserScopeScreen() {
             className="mt-3"
           >
             ลองใหม่
-          </Button>        </div>
+          </Button>
+        </div>
       )}
 
       {!isLoading && !isError && data?.kind === "ok" && (

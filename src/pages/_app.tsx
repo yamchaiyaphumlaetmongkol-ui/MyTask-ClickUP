@@ -5,7 +5,12 @@ import dynamic from "next/dynamic";
 import { Geist } from "next/font/google";
 
 import { api } from "~/utils/api";
-import { AlertProvider } from "~/components/ui";
+import {
+  AlertProvider,
+  PointDisplayProvider,
+  TopRightQueryLoadingIndicator,
+} from "~/components/ui";
+import { IdentityOnboardingGate } from "~/components/user-identity";
 
 import "~/styles/globals.css";
 
@@ -26,8 +31,13 @@ const MyApp: AppType<{ session: Session | null }> = ({
     <SessionProvider session={session}>
       <div className={geist.className}>
         <AlertProvider>
-          <AppNavbar />
-          <Component {...pageProps} />
+          <PointDisplayProvider>
+            <TopRightQueryLoadingIndicator />
+            <IdentityOnboardingGate>
+              <AppNavbar />
+              <Component {...pageProps} />
+            </IdentityOnboardingGate>
+          </PointDisplayProvider>
         </AlertProvider>
       </div>
     </SessionProvider>
