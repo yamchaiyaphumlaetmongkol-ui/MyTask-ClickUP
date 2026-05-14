@@ -253,7 +253,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "C:\\Softsquare\\ss-my-task\\generated\\prisma",
+      "value": "C:\\SS-MyTask\\sig-job-report\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -267,7 +267,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "C:\\Softsquare\\ss-my-task\\prisma\\schema.prisma",
+    "sourceFilePath": "C:\\SS-MyTask\\sig-job-report\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
