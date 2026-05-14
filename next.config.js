@@ -1,8 +1,9 @@
 /**
- * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
- * for Docker builds.
+ * ห้าม `import "./src/env.js"` ที่นี่ — ใช้โมดูลเดียวกับ `~/server/db` ทำให้ Turbopack/NFT รวม
+ * `next.config.js` เข้ากับ dependency graph ของ App Route → trace ทั้งโปรเจกต์ (เตือน
+ * "whole project was traced unintentionally") และบวม bundle Netlify ~250MB cap
+ * การตรวจ env ยังทำงานเมื่อโค้ด import `~/env` ตอน build/runtime
  */
-import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -17,14 +18,25 @@ const config = {
     "prisma",
     "exceljs",
     "file-saver",
-    "trpc-ui",
   ],
 
   /**
    * ตัดไฟล์ทดสอบออกจาก output tracing (ไม่ใช้ในรันไทม์)
    */
   outputFileTracingExcludes: {
-    "*": ["./**/*.test.ts", "./**/*.test.tsx"],
+    "*": [
+      "./**/*.test.ts",
+      "./**/*.test.tsx",
+      // Prisma @ default output: ตัด edge/wasm ออกจาก server function (ใช้แค่ library engine)
+      "./node_modules/.prisma/client/wasm.js",
+      "./node_modules/.prisma/client/wasm.d.ts",
+      "./node_modules/.prisma/client/wasm-worker-loader.mjs",
+      "./node_modules/.prisma/client/wasm-edge-light-loader.mjs",
+      "./node_modules/.prisma/client/edge.js",
+      "./node_modules/.prisma/client/edge.d.ts",
+      "./node_modules/.prisma/client/index-browser.js",
+      "./node_modules/.prisma/client/query_engine_bg.js",
+    ],
   },
 
   /**
