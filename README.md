@@ -59,19 +59,32 @@ npm run db:generate
 
 ### 5. Start the Development Server
 
-Start the Next.js application in development mode:
+`npm run dev` starts the Next.js dev server and the ClickUp sync scheduler in one process group (via `concurrently`). The app is at [http://localhost:3000](http://localhost:3000). The scheduler uses the same cron expression as in production intent (see `src/scripts/scheduler.ts`).
 
-```bash
-npm run dev
-```
+To run the scheduler alone (without Next), use:
 
-The application will be available at [http://localhost:3000](http://localhost:3000).
-6. Run the Background Scheduler
-To start the automated ClickUp synchronization task, open a new terminal and run:
 ```bash
 npm run scheduler
 ```
-This will start the cron job based on the schedule configured in `src/scripts/scheduler.ts`.
+
+## Netlify production: scheduled sync
+
+Deploys use a **Netlify Scheduled Function** ([`netlify/functions/cron-sync-clickup.mts`](netlify/functions/cron-sync-clickup.mts)) that runs on the schedule in [`netlify.toml`](netlify.toml) (**UTC**). It performs a `GET` to `/api/cron/sync-tasks` with `Authorization: Bearer <CRON_SECRET>`, so the heavy work still runs in the Next.js route (same as manual HTTP cron).
+
+### Environment variables (Netlify UI)
+
+| Variable | Purpose |
+|----------|---------|
+| `CRON_SECRET` | **Required in production** for `/api/cron/sync-tasks`. The scheduled function sends this as the Bearer token. |
+| `URL` | Usually set automatically by Netlify to the primary site URL. Used as the base for the internal cron request. |
+| `DEPLOY_PRIME_URL` or `SITE_URL` | Optional overrides if the site should be called at a specific URL instead of `URL`. |
+| `DATABASE_URL`, `CLICKUP_API_TOKEN`, `CLICKUP_TEAM_ID` | Required for the Next app when the cron route runs (same as the rest of the app). |
+| `CRON_MST_INT_MODE` | Optional: `per-user` (default) or `aggregate` for `MST_INT` logging. |
+
+**Notes**
+
+- Scheduled functions only run on **published** production deploys (not on every Deploy Preview). Test from the Netlify dashboard (Functions → Run now) or invoke locally with Netlify CLI.
+- Netlify caps scheduled function duration (about **30 seconds**). The function waits for the HTTP response from `/api/cron/sync-tasks`; if a full sync regularly exceeds that, consider shortening scope, optimizing sync, or moving the job to a long-running worker.
 
 ## 🗺️ Important URLs & Tools
 
