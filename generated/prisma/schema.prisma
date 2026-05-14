@@ -36,8 +36,14 @@ model MstUser {
   company String?
   status  String  @default("Active")
 
+  /// URL รูปโปรไฟล์จาก ClickUp (เช่น user.profile_picture)
+  profilePictureUrl String?
+
   mstTeamId Int?
   mstTeam   MstTeam? @relation(fields: [mstTeamId], references: [id])
+
+  /// NextAuth user ที่ผูกกับรายการ MST_USER นี้ (อย่างมากหนึ่งบัญชี)
+  linkedAuthUser User?
 
   tasks MstTask[]
   ints  MstInt[]
@@ -95,11 +101,33 @@ model MstTask {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  assignees MstTaskAssignee[]
+
   @@index([assigneeId])
   @@index([spaceId])
   @@index([dueDate])
   @@index([status])
   @@map("MST_TASK")
+}
+
+/// ความสัมพันธ์ Task ↔ Assignee จาก ClickUp (หลายคนต่อ 1 task)
+model MstTaskAssignee {
+  id           String   @id @map("ID") @db.VarChar(50)
+  taskId       String   @map("TASK_ID") @db.VarChar(100)
+  assigneeId   String   @map("ASSIGNEE_ID") @db.VarChar(100)
+  assigneeName String?  @map("ASSIGNEE_NAME") @db.VarChar(255)
+  spaceId      String?  @map("SPACE_ID") @db.VarChar(100)
+  spaceName    String?  @map("SPACE_NAME") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("CREATED_AT")
+  updatedAt    DateTime @updatedAt @map("UPDATED_AT")
+
+  task MstTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, assigneeId], map: "UQ_MST_TASK_ASSIGNEE_TASK_USER")
+  @@index([taskId], map: "IDX_MST_TASK_ASSIGNEE_TASK_ID")
+  @@index([assigneeId], map: "IDX_MST_TASK_ASSIGNEE_ASSIGNEE_ID")
+  @@index([spaceId], map: "IDX_MST_TASK_ASSIGNEE_SPACE_ID")
+  @@map("MST_TASK_ASSIGNEE")
 }
 
 model MstInt {
@@ -172,9 +200,17 @@ model User {
   email         String?   @unique
   emailVerified DateTime?
   image         String?
-  accounts      Account[]
-  sessions      Session[]
-  posts         Post[]
+
+  /// รหัสผู้ใช้ใน MST_USER — ระบุว่า login นี้คือใครในโดเมน
+  mstUserId String?  @unique
+  mstUser   MstUser? @relation(fields: [mstUserId], references: [id], onDelete: SetNull)
+
+  /// ผู้ใช้กด Skip ระหว่าง onboarding — ไม่บังคับหน้าเลือกอีก แต่ยังไม่มี mstUserId
+  mstUserLinkSkippedAt DateTime?
+
+  accounts Account[]
+  sessions Session[]
+  posts    Post[]
 }
 
 model VerificationToken {
