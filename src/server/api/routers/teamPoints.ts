@@ -23,7 +23,7 @@ export const teamPointsRouter = createTRPCRouter({
       const month = input?.month ?? "all";
       const statuses = input?.statuses ?? [];
 
-      const teams = await ctx.db.$queryRaw<Array<{ id: number; teamName: string }>>`
+      const teams: Array<{ id: number; teamName: string }> = await ctx.db.$queryRaw`
         SELECT "id", "teamName"
         FROM "MST_TEAM"
         ORDER BY "teamName" ASC
@@ -33,19 +33,37 @@ export const teamPointsRouter = createTRPCRouter({
         ...teams.map((t) => ({ value: String(t.id), label: t.teamName })),
       ];
 
+      type UserRow = { id: string; name: string; profilePictureUrl: string | null };
+
       const users =
         team === "all"
-          ? await ctx.db.$queryRaw<Array<{ id: string; name: string; profilePictureUrl: string | null }>>`
+          ? ((await ctx.db.$queryRaw`
               SELECT "id", "name", "profilePictureUrl"
               FROM "MST_USER"
-              ORDER BY "name" ASC
-            `
-          : await ctx.db.$queryRaw<Array<{ id: string; name: string; profilePictureUrl: string | null }>>`
+              ORDER BY
+                (
+                  CASE
+                    WHEN NULLIF(TRIM(COALESCE("seqTeamPoint", '')), '') IS NULL THEN 100::numeric
+                    WHEN TRIM("seqTeamPoint") ~ '^[0-9]+(\\.[0-9]+)?$' THEN TRIM("seqTeamPoint")::numeric
+                    ELSE 100::numeric
+                  END
+                ) ASC,
+                "name" ASC
+            `) as UserRow[])
+          : ((await ctx.db.$queryRaw`
               SELECT "id", "name", "profilePictureUrl"
               FROM "MST_USER"
               WHERE "mstTeamId" = ${Number(team)}
-              ORDER BY "name" ASC
-            `;
+              ORDER BY
+                (
+                  CASE
+                    WHEN NULLIF(TRIM(COALESCE("seqTeamPoint", '')), '') IS NULL THEN 100::numeric
+                    WHEN TRIM("seqTeamPoint") ~ '^[0-9]+(\\.[0-9]+)?$' THEN TRIM("seqTeamPoint")::numeric
+                    ELSE 100::numeric
+                  END
+                ) ASC,
+                "name" ASC
+            `) as UserRow[]);
 
       const dueWin = mstTaskDueDateRangeFilter(year, month);
       if (dueWin.kind !== "range") {
@@ -76,9 +94,14 @@ export const teamPointsRouter = createTRPCRouter({
 
       const userIds = users.map((u) => u.id);
 
-      const tasks = await ctx.db.$queryRawUnsafe<
-        Array<{ assigneeId: string | null; dueDate: Date | null; actualPoint: number }>
-      >(
+      type TaskAggRow = {
+        assigneeId: string | null;
+        dueDate: Date | null;
+        actualPoint: number;
+      };
+      type DistinctTaskRow = { id: string; dueDate: Date | null; actualPoint: number };
+
+      const tasks = (await ctx.db.$queryRawUnsafe(
         `
         SELECT a."ASSIGNEE_ID" AS "assigneeId", t."dueDate", t."actualPoint"
         FROM "MST_TASK" t
@@ -93,11 +116,9 @@ export const teamPointsRouter = createTRPCRouter({
         rangeStart,
         rangeEnd,
         statuses,
-      );
+      )) as TaskAggRow[];
 
-      const distinctTasks = await ctx.db.$queryRawUnsafe<
-        Array<{ id: string; dueDate: Date | null; actualPoint: number }>
-      >(
+      const distinctTasks = (await ctx.db.$queryRawUnsafe(
         `
         SELECT DISTINCT ON (t."id") t."id", t."dueDate", t."actualPoint"
         FROM "MST_TASK" t
@@ -113,7 +134,7 @@ export const teamPointsRouter = createTRPCRouter({
         rangeStart,
         rangeEnd,
         statuses,
-      );
+      )) as DistinctTaskRow[];
 
       const byUserMonth = new Map<string, number[]>();
       for (const u of users) {

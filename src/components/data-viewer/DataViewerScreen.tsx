@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { MstTaskDisplayTable } from "~/components/tasks";
 import { AppCard, AvatarThumb, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
@@ -31,6 +31,40 @@ function dueRangeCurrentCalendarMonth(): { from: string; to: string } {
   const first = new Date(now.getFullYear(), now.getMonth(), 1);
   const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return { from: formatLocalYmd(first), to: formatLocalYmd(last) };
+}
+
+function MstUserSeqTeamPointCell({
+  userId,
+  serverSeq,
+  disabled,
+  onCommit,
+}: {
+  userId: string;
+  serverSeq: unknown;
+  disabled: boolean;
+  onCommit: (userId: string, next: string | null) => void;
+}) {
+  const display =
+    serverSeq == null || String(serverSeq).trim() === ""
+      ? ""
+      : String(serverSeq).trim();
+  return (
+    <input
+      key={`${userId}:${display}`}
+      type="text"
+      inputMode="decimal"
+      defaultValue={display}
+      disabled={disabled}
+      className="w-20 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 tabular-nums disabled:opacity-50"
+      onBlur={(e) => {
+        const v = e.target.value.trim();
+        const next = v === "" ? null : v;
+        const prev = display === "" ? null : display;
+        if (next === prev) return;
+        onCommit(userId, next);
+      }}
+    />
+  );
 }
 
 export function DataViewerScreen() {
@@ -137,10 +171,56 @@ export function DataViewerScreen() {
   const users = useMemo(() => data?.rows.mstUser ?? [], [data]);
   const spaces = useMemo(() => data?.rows.mstSpace ?? [], [data]);
 
-  const rows = useMemo(() => data?.rows[activeTable] ?? [], [activeTable, data]);
+  const rows = useMemo(
+    () => (data?.rows[activeTable] ?? []) as Record<string, unknown>[],
+    [activeTable, data],
+  );
+
+  const setSeqMut = api.dataViewer.setMstUserSeqTeamPointByOrder.useMutation({
+    onSuccess: async (res) => {
+      await utils.dataViewer.getSnapshot.invalidate();
+      showAlert(`อัปเดต seqTeamPoint แล้ว ${res.updated} แถว`, "success");
+    },
+    onError: (err) => {
+      showAlert(`อัปเดตไม่สำเร็จ: ${err.message}`, "error");
+    },
+  });
+
+  const updateSeqMut = api.dataViewer.updateMstUserSeqTeamPoint.useMutation({
+    onSuccess: async () => {
+      await utils.dataViewer.getSnapshot.invalidate();
+    },
+    onError: (err) => {
+      showAlert(`บันทึก seqTeamPoint ไม่สำเร็จ: ${err.message}`, "error");
+    },
+  });
+
+  const commitSeqTeamPoint = useCallback(
+    (userId: string, next: string | null) => {
+      updateSeqMut.mutate({ userId, seqTeamPoint: next });
+    },
+    [updateSeqMut],
+  );
+
   const columns = useMemo(() => {
     if (rows.length === 0) return [] as string[];
     const keys = Object.keys(rows[0] as Record<string, unknown>);
+    if (activeTable === "mstUser") {
+      const preferred = [
+        "id",
+        "name",
+        "seqTeamPoint",
+        "role",
+        "company",
+        "status",
+        "mstTeamId",
+        "profilePictureUrl",
+        "createdAt",
+        "updatedAt",
+      ];
+      const rest = keys.filter((k) => !preferred.includes(k)).sort();
+      return [...preferred.filter((k) => keys.includes(k)), ...rest];
+    }
     // MST_INT — ซ่อนคอลัมน์ต่อไปนี้ใน UI เท่านั้น (แถวจาก API ยังมีครบ)
     // spaceId
     // spaceName
@@ -158,8 +238,23 @@ export function DataViewerScreen() {
         key: column,
         header: column,
         thClassName: "whitespace-nowrap",
-        tdClassName: "max-w-[320px] whitespace-nowrap text-slate-800",
+        tdClassName:
+          column === "seqTeamPoint" && activeTable === "mstUser"
+            ? "whitespace-nowrap py-1 text-slate-800"
+            : "max-w-[320px] whitespace-nowrap text-slate-800",
         render: (row) => {
+          if (column === "seqTeamPoint" && activeTable === "mstUser") {
+            const id = String(row.id ?? "").trim();
+            if (!id) return formatCell(row[column]);
+            return (
+              <MstUserSeqTeamPointCell
+                userId={id}
+                serverSeq={row.seqTeamPoint}
+                disabled={updateSeqMut.isPending}
+                onCommit={commitSeqTeamPoint}
+              />
+            );
+          }
           if (column === "url" && typeof row[column] === "string" && row[column]) {
             return (
               <a
@@ -209,8 +304,20 @@ export function DataViewerScreen() {
           return formatCell(row[column]);
         },
       })),
-    [columns, activeTable],
+    [columns, activeTable, updateSeqMut.isPending, commitSeqTeamPoint],
   );
+
+  const applySeqFromDisplayedOrder = () => {
+    const list = (data?.rows.mstUser ?? []) as Record<string, unknown>[];
+    const orderedUserIds = list
+      .map((r) => String(r.id ?? "").trim())
+      .filter((id) => id.length > 0);
+    if (orderedUserIds.length === 0) {
+      showAlert("ไม่มีแถวให้อัปเดต — ลอง Refresh", "warning");
+      return;
+    }
+    setSeqMut.mutate({ orderedUserIds, startAt: 1 });
+  };
 
   const onClearCurrentTable = () => {
     const tableName = tableLabels[activeTable];
@@ -290,6 +397,19 @@ export function DataViewerScreen() {
           </button>
         </div>
       </AppCard>
+
+      {activeTable === "mstUser" && (
+        <AppCard className="flex justify-end border-amber-100 bg-amber-50/40 p-2">
+          <button
+            type="button"
+            onClick={applySeqFromDisplayedOrder}
+            disabled={setSeqMut.isPending || rows.length === 0}
+            className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+          >
+            {setSeqMut.isPending ? "กำลังบันทึก…" : "ใส่เลขตามลำดับที่แสดง"}
+          </button>
+        </AppCard>
+      )}
 
       {activeTable === "mstTask" && (
         <AppCard className="flex flex-col gap-3 p-3 bg-sky-50/50 border-sky-100">
@@ -397,7 +517,11 @@ export function DataViewerScreen() {
           <DataTable<Record<string, unknown>>
             columns={tableColumns}
             rows={rows as Record<string, unknown>[]}
-            rowKey={(_, index) => `${activeTable}-${index}`}
+            rowKey={(row, index) =>
+              activeTable === "mstUser" && typeof row.id === "string"
+                ? row.id
+                : `${activeTable}-${index}`
+            }
             emptyMessage={`ไม่มีข้อมูลใน ${tableLabels[activeTable]}`}
             minWidthClassName="min-w-[900px]"
           />
