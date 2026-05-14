@@ -406,7 +406,7 @@ export function DataViewerScreen() {
             disabled={setSeqMut.isPending || rows.length === 0}
             className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
           >
-            {setSeqMut.isPending ? "กำลังบันทึก…" : "ใส่เลขตามลำดับที่แสดง"}
+            {setSeqMut.isPending ? "กำลังบันทึก…" : "SEQTEAMPOINT AUTO"}
           </button>
         </AppCard>
       )}
