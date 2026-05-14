@@ -11,10 +11,37 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
 /** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง due date (ClickUp API + ลบใน DB) */
-export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 180;
+export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 190;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
 export const CLICKUP_SPACE_IDS_CHUNK = 25;
+
+/** ClickUp ใช้ due_date_gt / due_date_lt แบบ strict — ขยาย query ±1 วันแล้วกรองฝั่งแอปด้วย dueDateStartMs/dueDateEndMs */
+export const CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS = 24 * 60 * 60 * 1000;
+
+/** ช่วง sync จาก date input = วันที่ปฏิทินไทย (Asia/Bangkok ไม่มี DST) */
+const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function parseCalendarYmd(raw: string): { y: number; m: number; d: number } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (!Number.isFinite(y) || !Number.isFinite(mo) || !Number.isFinite(d)) return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return { y, m: mo, d };
+}
+
+/** เริ่มวัน 00:00:00 ตามปฏิทิน Bangkok → epoch UTC ms */
+function bkkStartOfCalendarDayUtcMs(y: number, month1: number, day: number): number {
+  return Date.UTC(y, month1 - 1, day, 0, 0, 0, 0) - BANGKOK_OFFSET_MS;
+}
+
+/** สิ้นวัน 23:59:59.999 ตามปฏิทิน Bangkok → epoch UTC ms */
+function bkkEndOfCalendarDayUtcMs(y: number, month1: number, day: number): number {
+  return Date.UTC(y, month1 - 1, day, 23, 59, 59, 999) - BANGKOK_OFFSET_MS;
+}
 
 export type ClickupSyncStats = {
   syncRunId: string;
@@ -1165,38 +1192,40 @@ export async function executeClickupSyncToDb(
     dueDateEndMs = endMs;
   } else {
     if (input.dateFrom && input.dateFrom.trim() !== "") {
-      const d = new Date(input.dateFrom);
-      if (!isNaN(d.getTime())) {
-        dueDateStartMs = Date.UTC(
-          d.getFullYear(),
-          d.getMonth(),
-          d.getDate(),
-          0,
-          0,
-          0,
-          0,
-        );
+      const ymd = parseCalendarYmd(input.dateFrom);
+      if (ymd) {
+        dueDateStartMs = bkkStartOfCalendarDayUtcMs(ymd.y, ymd.m, ymd.d);
+      } else {
+        const d = new Date(input.dateFrom);
+        if (!isNaN(d.getTime())) {
+          dueDateStartMs = bkkStartOfCalendarDayUtcMs(
+            d.getUTCFullYear(),
+            d.getUTCMonth() + 1,
+            d.getUTCDate(),
+          );
+        }
       }
     }
     if (input.dateTo && input.dateTo.trim() !== "") {
-      const d = new Date(input.dateTo);
-      if (!isNaN(d.getTime())) {
-        dueDateEndMs = Date.UTC(
-          d.getFullYear(),
-          d.getMonth(),
-          d.getDate(),
-          23,
-          59,
-          59,
-          999,
-        );
+      const ymd = parseCalendarYmd(input.dateTo);
+      if (ymd) {
+        dueDateEndMs = bkkEndOfCalendarDayUtcMs(ymd.y, ymd.m, ymd.d);
+      } else {
+        const d = new Date(input.dateTo);
+        if (!isNaN(d.getTime())) {
+          dueDateEndMs = bkkEndOfCalendarDayUtcMs(
+            d.getUTCFullYear(),
+            d.getUTCMonth() + 1,
+            d.getUTCDate(),
+          );
+        }
       }
     }
   }
 
   const rangeLabel = !hasCustomDateRange
     ? `dueDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
-    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (dueDate)`;
+    : `${input.dateFrom || "…"}→${input.dateTo || "…"} (dueDate Asia/Bangkok day)`;
 
   const userIdsForDelete =
     input.userId !== "all"
@@ -1263,8 +1292,14 @@ export async function executeClickupSyncToDb(
         const r = await fetchClickupTeamTasksJson({
           assigneeId: u.id,
           spaceIds: spaceIdChunk,
-          dueDateStart: dueDateStartMs,
-          dueDateEnd: dueDateEndMs,
+          dueDateStart:
+            dueDateStartMs !== undefined
+              ? dueDateStartMs - CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
+              : undefined,
+          dueDateEnd:
+            dueDateEndMs !== undefined
+              ? dueDateEndMs + CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
+              : undefined,
           page,
         });
         if (!r.ok) {
