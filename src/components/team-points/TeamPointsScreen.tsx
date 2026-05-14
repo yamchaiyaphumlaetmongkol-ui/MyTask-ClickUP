@@ -2,7 +2,6 @@
 
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { saveAs } from "file-saver";
 
 import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
@@ -79,7 +78,10 @@ export function TeamPointsScreen() {
   const exportExcel = useCallback(async () => {
     if (!data) return;
 
-    const ExcelJS = (await import("exceljs")).default;
+    const [{ default: ExcelJS }, { saveAs }] = await Promise.all([
+      import("exceljs"),
+      import("file-saver"),
+    ]);
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Team Points");
 

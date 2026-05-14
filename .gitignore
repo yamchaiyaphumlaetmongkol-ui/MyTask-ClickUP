@@ -44,3 +44,6 @@ yarn-error.log*
 
 # idea files
 .idea
+
+# legacy Prisma custom output (ใช้ `@prisma/client` แทน)
+/generated

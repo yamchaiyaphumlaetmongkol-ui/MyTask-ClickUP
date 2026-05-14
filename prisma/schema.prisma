@@ -2,9 +2,10 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider      = "prisma-client-js"
-    output        = "../generated/prisma"
-    // Netlify/AWS Lambda (Linux) — ลด engine หลายแพลตฟอร์มที่ถูก trace เข้า bundle; Windows dev ใช้ native
+    provider = "prisma-client-js"
+    // ใช้ default output → `node_modules/.prisma/client` (import `@prisma/client`)
+    // ไม่ใช้ `output` ใต้โปรเจกต์ — Prisma จะใส่ path.join(process.cwd(), "generated/prisma/...")
+    // ใน client ทำให้ Next.js Turbopack/NFT trace ทั้ง workspace → bundle Netlify ~250MB+
     binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 

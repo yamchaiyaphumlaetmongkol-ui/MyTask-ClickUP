@@ -6,7 +6,7 @@ import {
 } from "~/server/api/lib/clickupMembers";
 import { mapClickupSpacesPayload } from "~/server/api/lib/clickupSpaces";
 import { env } from "~/env";
-import type { Prisma, PrismaClient } from "../../../generated/prisma";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
