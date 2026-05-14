@@ -10,6 +10,7 @@ import {
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 import {
   CLICKUP_SPACE_IDS_CHUNK,
+  CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS,
   clickupPostTaskAttachment,
   clickupPostTaskCustomFieldValue,
   clickupPostTaskTime,
@@ -670,7 +671,10 @@ export const clickupRouter = createTRPCRouter({
         const r = await fetchClickupTeamTasksJson({
           assigneeId: input.assigneeId,
           spaceId: input.spaceId === "all" ? undefined : input.spaceId,
-          dueDateStart: rangeStart,
+          dueDateStart:
+            rangeStart !== undefined
+              ? rangeStart - CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
+              : undefined,
           dueDateEnd: rangeEnd,
           page,
         });
@@ -689,7 +693,16 @@ export const clickupRouter = createTRPCRouter({
 
       const uniqueMap = new Map<string, ClickupTaskOverviewRow>();
       for (const row of rows) uniqueMap.set(row.id, row);
-      const tasks = [...uniqueMap.values()].sort((a, b) => {
+      let tasks = [...uniqueMap.values()];
+      if (rangeStart !== undefined && rangeEnd !== undefined) {
+        tasks = tasks.filter((row) => {
+          if (!row.dueDate) return false;
+          const t = new Date(row.dueDate).getTime();
+          if (Number.isNaN(t)) return false;
+          return t >= rangeStart && t < rangeEnd;
+        });
+      }
+      tasks.sort((a, b) => {
         const aT = a.dueDate ? new Date(a.dueDate).getTime() : 0;
         const bT = b.dueDate ? new Date(b.dueDate).getTime() : 0;
         return aT - bT;
