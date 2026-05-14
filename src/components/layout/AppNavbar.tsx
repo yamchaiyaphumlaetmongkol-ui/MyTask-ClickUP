@@ -12,14 +12,14 @@ export type NavbarLink = {
 
 const defaultLinks: NavbarLink[] = [
   { label: "Overview", href: "/" },
+  { label: "Create task", href: "/create-task" },
   { label: "Team points", href: "/team-points" },
   { label: "Team setup", href: "/team-setup" },
   { label: "User scope", href: "/clickup-scope" },
   { label: "Space scope", href: "/clickup-spaces" },
-  // { label: "ClickUp API debug", href: "/clickup-api-debug" },
-  { label: "Create task", href: "/create-task" },
   { label: "Data viewer", href: "/data-viewer" },
   { label: "Profile", href: "/profile" },
+  // { label: "ClickUp API debug", href: "/clickup-api-debug" },
 ];
 
 type AppNavbarProps = {

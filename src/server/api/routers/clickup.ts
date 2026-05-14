@@ -16,7 +16,9 @@ import {
   createClickupTaskJson,
   executeClickupSyncToDb,
   extractActualPoint,
+  extractClickupAssigneeRows,
   extractEstimatePoint,
+  fetchClickupTaskJson,
   fetchClickupFolderListsJson,
   fetchClickupListFieldsJson,
   fetchClickupListTasksJson,
@@ -27,7 +29,11 @@ import {
   fetchClickupTeamTasksJson,
   fetchClickupListDetailsJson,
   pickClickupTaskStatus,
+  pickDueDate,
+  pickStartDate,
   toNum,
+  updateClickupTaskJson,
+  waitForClickupTaskToMatchExpected,
   type ClickupSyncToDbPayload,
 } from "~/server/lib/clickupTaskDbSync";
 import { z } from "zod";
@@ -37,6 +43,59 @@ export type { ClickupSyncToDbPayload };
 
 /** ค่าเดียวกับ click-down `FOLDERLESS` — เลือก List ระดับ Space (ไม่มี Folder) */
 export const CREATE_TASK_FOLDERLESS = "__folderless__";
+
+function dateToLocalYmd(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function folderIdFromClickupTask(task: Record<string, unknown>): string {
+  const f = task.folder;
+  if (f === false || f == null) return CREATE_TASK_FOLDERLESS;
+  if (typeof f === "object") {
+    const id = (f as Record<string, unknown>).id;
+    if (id != null && String(id).trim()) return String(id).trim();
+  }
+  return CREATE_TASK_FOLDERLESS;
+}
+
+function parentTaskIdFromClickupTask(task: Record<string, unknown>): string {
+  const p = task.parent;
+  if (p == null || p === false) return "";
+  if (typeof p === "string" && p.trim()) return p.trim();
+  if (typeof p === "object") {
+    const id = (p as Record<string, unknown>).id;
+    if (id != null) return String(id);
+  }
+  return "";
+}
+
+function customFieldValueString(field: Record<string, unknown>): string {
+  const ft = typeof field.type === "string" ? field.type : "";
+  const val = field.value;
+  if (val == null || val === "") return "";
+  if (ft === "drop_down") {
+    if (typeof val === "object" && val !== null && "id" in val) {
+      const id = (val as Record<string, unknown>).id;
+      return id != null ? String(id) : "";
+    }
+    return String(val);
+  }
+  if (ft === "date") {
+    const ms = toNum(val);
+    if (!ms) return "";
+    return dateToLocalYmd(new Date(ms));
+  }
+  if (ft === "number") {
+    const n = toNum(val);
+    return n ? String(n) : "";
+  }
+  if (typeof val === "string") return val;
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  return "";
+}
 
 function mapListCustomFieldForUi(f: Record<string, unknown>): {
   id: string;
@@ -943,6 +1002,116 @@ export const clickupRouter = createTRPCRouter({
       return { kind: "ok" as const, tasks };
     }),
 
+  getTaskForEdit: publicProcedure
+    .input(z.object({ taskId: z.string().min(1).max(64) }))
+    .query(async ({ ctx, input }) => {
+      const r = await fetchClickupTaskJson(input.taskId.trim());
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+      const task =
+        r.data && typeof r.data === "object" ? (r.data as Record<string, unknown>) : null;
+      if (!task) {
+        return { kind: "error" as const, status: 0, body: "empty task payload" };
+      }
+
+      const spaceObj =
+        task.space && typeof task.space === "object"
+          ? (task.space as Record<string, unknown>)
+          : null;
+      const spaceId = spaceObj?.id != null ? String(spaceObj.id) : "";
+      if (!spaceId) {
+        return { kind: "client_error" as const, message: "Task ไม่มี space id" };
+      }
+
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return {
+          kind: "client_error" as const,
+          message: "Space ของ Task นี้ไม่ได้อยู่ใน scope (Active)",
+        };
+      }
+
+      const listObj =
+        task.list && typeof task.list === "object"
+          ? (task.list as Record<string, unknown>)
+          : null;
+      const listId = listObj?.id != null ? String(listObj.id) : "";
+      if (!listId) {
+        return { kind: "client_error" as const, message: "Task ไม่มี list id" };
+      }
+
+      const folderId = folderIdFromClickupTask(task);
+      const parentTaskId = parentTaskIdFromClickupTask(task);
+
+      const name = typeof task.name === "string" ? task.name : "";
+      const markdownDescription =
+        typeof task.markdown_description === "string"
+          ? task.markdown_description
+          : typeof task.description === "string"
+            ? task.description
+            : "";
+
+      const status = pickClickupTaskStatus(task) ?? "";
+
+      const assigneeIds = extractClickupAssigneeRows(task).map((a) => a.id);
+
+      const sd = pickStartDate(task);
+      const dd = pickDueDate(task);
+      const startDateYmd = sd ? dateToLocalYmd(sd) : "";
+      const dueDateYmd = dd ? dateToLocalYmd(dd) : "";
+
+      const ptsNative = toNum(task.points);
+      const ptsCf = extractActualPoint(task);
+      const sprintPoints =
+        typeof ptsCf === "number" && Number.isFinite(ptsCf) && ptsCf !== 0
+          ? String(ptsCf)
+          : ptsNative
+            ? String(ptsNative)
+            : "";
+
+      const teMs = toNum(task.time_estimate);
+      const timeEstimateHours =
+        teMs > 0 ? String(Math.round((teMs / 3600000) * 1000) / 1000) : "";
+
+      const cfValues: Record<string, string> = {};
+      const fields = task.custom_fields;
+      if (Array.isArray(fields)) {
+        for (const item of fields) {
+          if (!item || typeof item !== "object") continue;
+          const f = item as Record<string, unknown>;
+          const fid = f.id != null ? String(f.id) : "";
+          if (!fid) continue;
+          const v = customFieldValueString(f);
+          if (v !== "") cfValues[fid] = v;
+        }
+      }
+
+      return {
+        kind: "ok" as const,
+        task: {
+          taskId: task.id != null ? String(task.id) : input.taskId.trim(),
+          spaceId,
+          folderId,
+          listId,
+          parentTaskId,
+          name,
+          markdownDescription,
+          status,
+          assigneeIds,
+          startDateYmd,
+          dueDateYmd,
+          sprintPoints,
+          timeEstimateHours,
+          cfValues,
+        },
+      };
+    }),
+
   createTask: publicProcedure
     .input(
       z.object({
@@ -1059,6 +1228,223 @@ export const clickupRouter = createTRPCRouter({
       }
 
       return { kind: "ok" as const, task: { id: taskId, url }, warnings };
+    }),
+
+  updateTask: publicProcedure
+    .input(
+      z.object({
+        taskId: z.string().min(1).max(64),
+        spaceId: z.string().min(1),
+        name: z.string().trim().min(1).max(500),
+        description: z.string().max(100_000).optional(),
+        markdownDescription: z.string().max(100_000).optional(),
+        status: z.string().max(200).optional(),
+        assigneeIds: z.array(z.string()).default([]),
+        startDateMs: z.number().int().positive().nullish(),
+        dueDateMs: z.number().int().positive().nullish(),
+        points: z.number().finite().optional(),
+        timeEstimateMs: z.number().int().nonnegative().nullish(),
+        customFieldUpdates: z
+          .array(
+            z.object({
+              fieldId: z.string().min(1),
+              value: z.any(),
+            }),
+          )
+          .default([]),
+        attachments: z
+          .array(
+            z.object({
+              filename: z.string().min(1).max(260),
+              contentType: z.string().max(120).default("application/octet-stream"),
+              base64: z.string().min(1).max(12_000_000),
+            }),
+          )
+          .default([]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: input.spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return { kind: "client_error" as const, message: "Space นี้ไม่ได้อยู่ใน scope (Active)" };
+      }
+
+      const startDateMs =
+        input.startDateMs === null
+          ? null
+          : typeof input.startDateMs === "number"
+            ? input.startDateMs
+            : undefined;
+      const dueDateMs =
+        input.dueDateMs === null
+          ? null
+          : typeof input.dueDateMs === "number"
+            ? input.dueDateMs
+            : undefined;
+      const timeEstimateMs =
+        input.timeEstimateMs === null
+          ? null
+          : typeof input.timeEstimateMs === "number"
+            ? input.timeEstimateMs
+            : undefined;
+
+      const r = await updateClickupTaskJson({
+        taskId: input.taskId.trim(),
+        name: input.name,
+        description: input.description,
+        markdownDescription: input.markdownDescription,
+        assigneeIds: input.assigneeIds,
+        startDateMs,
+        dueDateMs,
+        points: input.points,
+        timeEstimateMs,
+        status: input.status,
+      });
+      if (!r.ok) {
+        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
+        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      }
+
+      const task = r.data && typeof r.data === "object" ? (r.data as Record<string, unknown>) : null;
+      const taskId = task?.id != null ? String(task.id) : input.taskId.trim();
+      const url = typeof task?.url === "string" ? task.url : null;
+
+      const warnings: string[] = [];
+
+      for (const cf of input.customFieldUpdates) {
+        const ur = await clickupPostTaskCustomFieldValue({
+          taskId,
+          fieldId: cf.fieldId,
+          value: cf.value,
+        });
+        if (!ur.ok) {
+          warnings.push(`Custom field ${cf.fieldId}: ${ur.body}`);
+        }
+      }
+
+      for (const att of input.attachments) {
+        let buf: Buffer;
+        try {
+          buf = Buffer.from(att.base64, "base64");
+        } catch {
+          warnings.push(`Attachment ${att.filename}: decode failed`);
+          continue;
+        }
+        if (buf.length > 8 * 1024 * 1024) {
+          warnings.push(`Attachment ${att.filename}: file too large (max 8MB)`);
+          continue;
+        }
+        const ar = await clickupPostTaskAttachment({
+          taskId,
+          filename: att.filename,
+          contentType: att.contentType || "application/octet-stream",
+          bytes: new Uint8Array(buf),
+        });
+        if (!ar.ok) {
+          warnings.push(`Attachment ${att.filename}: ${ar.body}`);
+        }
+      }
+
+      return { kind: "ok" as const, task: { id: taskId, url }, warnings };
+    }),
+
+  /**
+   * Poll GET task จน field หลักตรงกับ expected (หลัง updateTask)
+   * — กันค่าใน ClickUp ยังไม่สะท้อนก่อน sync DB
+   */
+  waitTaskReflectsUpdate: publicProcedure
+    .input(
+      z.object({
+        taskId: z.string().min(1).max(64),
+        spaceId: z.string().min(1),
+        expected: z.object({
+          name: z.string().trim().min(1).max(500),
+          status: z.string().max(200),
+          assigneeIds: z.array(z.string()).default([]),
+          startDateMs: z.union([z.number().int().positive(), z.null()]).optional(),
+          dueDateMs: z.union([z.number().int().positive(), z.null()]).optional(),
+          points: z.number().finite().optional(),
+          timeEstimateMs: z.union([z.number().int().nonnegative(), z.null()]).optional(),
+        }),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const allowed = await ctx.db.mstSpace.findFirst({
+        where: { id: input.spaceId, status: "Active" },
+        select: { id: true },
+      });
+      if (!allowed) {
+        return {
+          kind: "client_error" as const,
+          message: "Space นี้ไม่ได้อยู่ใน scope (Active)",
+          matched: false,
+          attempts: 0,
+        };
+      }
+
+      const first = await fetchClickupTaskJson(input.taskId.trim());
+      if (!first.ok) {
+        if (first.skipped) {
+          return {
+            kind: "skipped" as const,
+            message: first.skipped,
+            matched: false,
+            attempts: 0,
+          };
+        }
+        return {
+          kind: "error" as const,
+          status: first.status ?? 0,
+          body: first.body ?? "",
+          matched: false,
+          attempts: 0,
+        };
+      }
+      const task =
+        first.data && typeof first.data === "object"
+          ? (first.data as Record<string, unknown>)
+          : null;
+      if (!task) {
+        return {
+          kind: "error" as const,
+          status: 0,
+          body: "empty task payload",
+          matched: false,
+          attempts: 0,
+        };
+      }
+
+      const spaceObj =
+        task.space && typeof task.space === "object"
+          ? (task.space as Record<string, unknown>)
+          : null;
+      const sid = spaceObj?.id != null ? String(spaceObj.id) : "";
+      if (sid !== input.spaceId) {
+        return {
+          kind: "client_error" as const,
+          message: "taskId ไม่ตรงกับ space ที่ระบุ",
+          matched: false,
+          attempts: 0,
+        };
+      }
+
+      const w = await waitForClickupTaskToMatchExpected({
+        taskId: input.taskId.trim(),
+        expected: input.expected,
+      });
+
+      if (w.ok) {
+        return { kind: "ok" as const, matched: true, attempts: w.attempts };
+      }
+      return {
+        kind: "ok" as const,
+        matched: false,
+        attempts: w.attempts,
+        detail: w.detail,
+      };
     }),
 
   /** Sync: users + spaces + tasks → MST_* tables, log → MST_INT */
