@@ -12,6 +12,12 @@ export async function GET(request: Request) {
   // ตรวจสอบ Secret Token จาก Environment Variable
   const cronSecret = process.env.CRON_SECRET;
 
+  if (process.env.NODE_ENV === "production" && !cronSecret) {
+    return new NextResponse("Cron not configured (set CRON_SECRET)", {
+      status: 503,
+    });
+  }
+
   if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
     return new NextResponse("Unauthorized", { status: 401 });
   }

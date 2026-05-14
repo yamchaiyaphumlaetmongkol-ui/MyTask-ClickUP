@@ -6,3 +6,7 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Daily ClickUp DB sync at 17:00 UTC (= 00:00 Asia/Bangkok, same calendar moment as scheduler.ts intent)
+[functions."cron-sync-clickup"]
+  schedule = "0 17 * * *"
