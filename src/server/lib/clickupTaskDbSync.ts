@@ -431,6 +431,145 @@ export async function createClickupTaskJson(opts: {
   }
 }
 
+export async function fetchClickupTaskJson(taskId: string): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const id = taskId.trim();
+  if (!id) {
+    return { ok: false, skipped: "missing task id" };
+  }
+  const res = await fetch(
+    `${CLICKUP_API}/task/${encodeURIComponent(id)}?include_subtasks=false`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: token.trim(),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
+export type UpdateClickupTaskJsonOpts = {
+  taskId: string;
+  name: string;
+  description?: string;
+  markdownDescription?: string;
+  assigneeIds?: string[];
+  status?: string;
+  /** ส่ง `null` เพื่อล้างวันที่ใน ClickUp */
+  startDateMs?: number | null;
+  dueDateMs?: number | null;
+  points?: number;
+  /** ส่ง `null` เพื่อล้าง time estimate */
+  timeEstimateMs?: number | null;
+};
+
+export async function updateClickupTaskJson(
+  opts: UpdateClickupTaskJsonOpts,
+): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; skipped?: string; status?: number; body?: string }
+> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return {
+      ok: false,
+      skipped: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อนเรียก API",
+    };
+  }
+  const taskId = opts.taskId.trim();
+  if (!taskId) {
+    return { ok: false, skipped: "missing task id" };
+  }
+
+  const payload: Record<string, unknown> = {
+    name: opts.name,
+  };
+
+  if (typeof opts.markdownDescription === "string") {
+    const md = opts.markdownDescription.trim();
+    if (md) payload.markdown_description = md;
+    else payload.markdown_description = "";
+  } else if (typeof opts.description === "string") {
+    const d = opts.description.trim();
+    if (d) payload.description = d;
+    else payload.description = "";
+  }
+
+  if (Array.isArray(opts.assigneeIds)) {
+    payload.assignees = opts.assigneeIds
+      .map((x) => Number(x))
+      .filter((n) => Number.isFinite(n));
+  }
+
+  if (typeof opts.status === "string" && opts.status.trim()) {
+    payload.status = opts.status.trim();
+  }
+
+  if (opts.startDateMs === null) {
+    payload.start_date = null;
+    payload.start_date_time = false;
+  } else if (typeof opts.startDateMs === "number" && Number.isFinite(opts.startDateMs)) {
+    payload.start_date = Math.trunc(opts.startDateMs);
+    payload.start_date_time = false;
+  }
+
+  if (opts.dueDateMs === null) {
+    payload.due_date = null;
+    payload.due_date_time = false;
+  } else if (typeof opts.dueDateMs === "number" && Number.isFinite(opts.dueDateMs)) {
+    payload.due_date = Math.trunc(opts.dueDateMs);
+    payload.due_date_time = false;
+  }
+
+  if (typeof opts.points === "number" && Number.isFinite(opts.points)) {
+    payload.points = opts.points;
+  }
+
+  if (opts.timeEstimateMs === null) {
+    payload.time_estimate = null;
+  } else if (
+    typeof opts.timeEstimateMs === "number" &&
+    Number.isFinite(opts.timeEstimateMs)
+  ) {
+    payload.time_estimate = Math.trunc(opts.timeEstimateMs);
+  }
+
+  const res = await fetch(`${CLICKUP_API}/task/${encodeURIComponent(taskId)}`, {
+    method: "PUT",
+    headers: {
+      Authorization: token.trim(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text };
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, status: res.status, body: text };
+  }
+}
+
 export async function clickupPostTaskCustomFieldValue(opts: {
   taskId: string;
   fieldId: string;
@@ -722,6 +861,148 @@ export function extractClickupAssigneeRows(
     out.push({ id, name });
   }
   return out;
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function localYmdFromMs(ms: number): string {
+  const d = new Date(ms);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/** สถานะที่เพิ่งบันทึกไป ClickUp — ใช้ poll GET จนกว่าจะสอดคล้องก่อน sync DB */
+export type ClickupTaskExpectedSnapshot = {
+  name: string;
+  status: string;
+  assigneeIds: string[];
+  /** ไม่ส่ง = ไม่เช็คฟิลด์นี้ */
+  startDateMs?: number | null;
+  dueDateMs?: number | null;
+  points?: number;
+  timeEstimateMs?: number | null;
+};
+
+function clickupTaskMatchesExpected(
+  task: Record<string, unknown>,
+  exp: ClickupTaskExpectedSnapshot,
+): { ok: true } | { ok: false; reason: string } {
+  const gotName =
+    typeof task.name === "string" ? task.name.trim() : String(task.name ?? "").trim();
+  if (gotName !== exp.name.trim()) {
+    return { ok: false, reason: `name: got "${gotName}" want "${exp.name.trim()}"` };
+  }
+
+  const gotStatus = pickClickupTaskStatus(task) ?? "";
+  if (gotStatus !== exp.status.trim()) {
+    return { ok: false, reason: `status: got "${gotStatus}" want "${exp.status.trim()}"` };
+  }
+
+  const gotIds = extractClickupAssigneeRows(task)
+    .map((r) => r.id)
+    .sort()
+    .join(",");
+  const wantIds = [...exp.assigneeIds].sort().join(",");
+  if (gotIds !== wantIds) {
+    return { ok: false, reason: `assignees: got [${gotIds}] want [${wantIds}]` };
+  }
+
+  if (exp.startDateMs !== undefined) {
+    const a = pickStartDate(task);
+    if (exp.startDateMs === null) {
+      if (a !== null) return { ok: false, reason: "start_date: expected cleared" };
+    } else {
+      if (a === null) return { ok: false, reason: "start_date: expected set" };
+      if (localYmdFromMs(a.getTime()) !== localYmdFromMs(exp.startDateMs)) {
+        return {
+          ok: false,
+          reason: `start_date: got ${localYmdFromMs(a.getTime())} want ${localYmdFromMs(exp.startDateMs)}`,
+        };
+      }
+    }
+  }
+
+  if (exp.dueDateMs !== undefined) {
+    const a = pickDueDate(task);
+    if (exp.dueDateMs === null) {
+      if (a !== null) return { ok: false, reason: "due_date: expected cleared" };
+    } else {
+      if (a === null) return { ok: false, reason: "due_date: expected set" };
+      if (localYmdFromMs(a.getTime()) !== localYmdFromMs(exp.dueDateMs)) {
+        return {
+          ok: false,
+          reason: `due_date: got ${localYmdFromMs(a.getTime())} want ${localYmdFromMs(exp.dueDateMs)}`,
+        };
+      }
+    }
+  }
+
+  if (typeof exp.points === "number" && Number.isFinite(exp.points)) {
+    const got = toNum(task.points);
+    if (got !== exp.points) {
+      return { ok: false, reason: `points: got ${got} want ${exp.points}` };
+    }
+  }
+
+  if (exp.timeEstimateMs !== undefined) {
+    const got = toNum(task.time_estimate);
+    if (exp.timeEstimateMs === null) {
+      if (got !== 0) return { ok: false, reason: `time_estimate: got ${got} want cleared` };
+    } else if (Math.trunc(got) !== Math.trunc(exp.timeEstimateMs)) {
+      return {
+        ok: false,
+        reason: `time_estimate: got ${got} want ${exp.timeEstimateMs}`,
+      };
+    }
+  }
+
+  return { ok: true };
+}
+
+/**
+ * Poll GET /task/{id} จน payload ตรงกับ expected หรือครบ maxAttempts
+ * (กันปัญหา ClickUp eventual consistency หลัง PUT)
+ */
+export async function waitForClickupTaskToMatchExpected(opts: {
+  taskId: string;
+  expected: ClickupTaskExpectedSnapshot;
+  maxAttempts?: number;
+  delayMs?: number;
+}): Promise<
+  | { ok: true; attempts: number }
+  | { ok: false; attempts: number; detail: string }
+> {
+  const maxAttempts = opts.maxAttempts ?? 10;
+  const delayMs = opts.delayMs ?? 300;
+  const id = opts.taskId.trim();
+  let lastDetail = "no data";
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const r = await fetchClickupTaskJson(id);
+    if (!r.ok) {
+      lastDetail = r.skipped ?? r.body ?? `http ${r.status ?? 0}`;
+      if (attempt < maxAttempts) await delay(delayMs);
+      continue;
+    }
+    const root = r.data && typeof r.data === "object" ? (r.data as Record<string, unknown>) : null;
+    if (!root) {
+      lastDetail = "empty task json";
+      if (attempt < maxAttempts) await delay(delayMs);
+      continue;
+    }
+    const m = clickupTaskMatchesExpected(root, opts.expected);
+    if (m.ok) {
+      return { ok: true, attempts: attempt };
+    }
+    lastDetail = m.reason;
+    if (attempt < maxAttempts) await delay(delayMs);
+  }
+
+  return { ok: false, attempts: maxAttempts, detail: lastDetail };
 }
 
 export async function executeClickupSyncToDb(

@@ -4,6 +4,7 @@ import type { MstTaskPageSize, MstTaskTableRow } from "~/types/mstTaskTableRow";
 import { MST_TASK_ALL_ROWS_CAP, MST_TASK_PAGE_SIZE_OPTIONS } from "~/types/mstTaskTableRow";
 import { AvatarThumb, usePointDisplay } from "~/components/ui";
 import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
+import Link from "next/link";
 
 export type MstTaskDisplayTablePagination = {
   page: number;
@@ -114,7 +115,7 @@ export function MstTaskDisplayTable({
       ) : null}
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full min-w-[1080px] border-collapse text-sm">
+        <table className="w-full min-w-[1160px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <th className="px-3 py-2.5">Space</th>
@@ -125,19 +126,20 @@ export function MstTaskDisplayTable({
               <th className="px-3 py-2.5 text-right">Estimate</th>
               <th className="px-3 py-2.5 text-right">Actual</th>
               <th className="px-3 py-2.5">Assignees</th>
+              <th className="px-3 py-2.5">แก้ไข</th>
               <th className="px-3 py-2.5">URL</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-slate-500">
+                <td colSpan={10} className="px-3 py-8 text-center text-slate-500">
                   กำลังโหลด…
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-slate-500">
+                <td colSpan={10} className="px-3 py-8 text-center text-slate-500">
                   {emptyMessage}
                 </td>
               </tr>
@@ -147,7 +149,11 @@ export function MstTaskDisplayTable({
                   <td className="px-3 py-2 text-slate-700">{t.spaceName}</td>
                   <td className="px-3 py-2 text-slate-700">{formatDate(t.startDate)}</td>
                   <td className="px-3 py-2 text-slate-700">{formatDate(t.dueDate)}</td>
-                  <td className="px-3 py-2 font-medium text-slate-900">{t.name}</td>
+                  <td className="max-w-[220px] px-3 py-2 font-medium text-slate-900">
+                    <span className="block truncate" title={t.name}>
+                      {t.name}
+                    </span>
+                  </td>
                   <td className="px-3 py-2 text-slate-700">{t.status}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-slate-800">
                     {formatPointsForDisplay(t.estimatePoint, fractionDigits)}
@@ -176,6 +182,14 @@ export function MstTaskDisplayTable({
                     ) : (
                       <span className="truncate">{t.assignees}</span>
                     )}
+                  </td>
+                  <td className="px-3 py-2 text-slate-700">
+                    <Link
+                      href={`/create-task?taskId=${encodeURIComponent(t.id)}`}
+                      className="inline-flex items-center justify-center rounded-md border border-sky-300 bg-white px-2.5 py-1 text-xs font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
+                    >
+                      แก้ไข
+                    </Link>
                   </td>
                   <td className="px-3 py-2 text-slate-700">
                     {t.url ? (
