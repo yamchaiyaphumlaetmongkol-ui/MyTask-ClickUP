@@ -42,6 +42,9 @@ model MstUser {
     /// URL รูปโปรไฟล์จาก ClickUp (เช่น user.profile_picture)
     profilePictureUrl String?
 
+    /// ลำดับแสดงในหน้า Team Points (สตริงตัวเลข เช่น "1"; ว่าง = ไปท้ายเมื่อเรียง)
+    seqTeamPoint String?
+
     mstTeamId Int?
     mstTeam   MstTeam? @relation(fields: [mstTeamId], references: [id])
 

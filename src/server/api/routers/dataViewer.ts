@@ -18,6 +18,18 @@ const clearInputSchema = z.object({
   target: z.enum(["mstTeam", "mstUser", "mstSpace", "mstTask", "mstInt", "all"]),
 });
 
+const setSeqTeamPointInputSchema = z.object({
+  /** ลำดับ id ตามที่แสดงบนจอ — จะได้เลข startAt, startAt+1, … */
+  orderedUserIds: z.array(z.string().min(1).max(200)).max(500),
+  startAt: z.number().int().min(0).max(999_999).default(1),
+});
+
+const updateMstUserSeqTeamPointSchema = z.object({
+  userId: z.string().min(1).max(200),
+  /** ว่าง = ล้างค่า (null) */
+  seqTeamPoint: z.string().max(50).nullable(),
+});
+
 export const dataViewerRouter = createTRPCRouter({
   getSnapshot: publicProcedure
     .input(inputSchema)
@@ -32,7 +44,15 @@ export const dataViewerRouter = createTRPCRouter({
         `,
         ctx.db.$queryRaw<Array<Record<string, unknown>>>`
           SELECT * FROM "MST_USER"
-          ORDER BY "updatedAt" DESC
+          ORDER BY
+            (
+              CASE
+                WHEN NULLIF(TRIM(COALESCE("seqTeamPoint", '')), '') IS NULL THEN 100::numeric
+                WHEN TRIM("seqTeamPoint") ~ '^[0-9]+(\\.[0-9]+)?$' THEN TRIM("seqTeamPoint")::numeric
+                ELSE 100::numeric
+              END
+            ) ASC,
+            "name" ASC
           LIMIT ${take}
         `,
         ctx.db.$queryRaw<Array<Record<string, unknown>>>`
@@ -78,6 +98,47 @@ export const dataViewerRouter = createTRPCRouter({
           mstInt: ints,
         },
       };
+    }),
+
+  /** ตั้งค่า seqTeamPoint ตามลำดับแถวที่ส่งมา (ใช้จาก Data Viewer แท็บ MST_USER) */
+  setMstUserSeqTeamPointByOrder: publicProcedure
+    .input(setSeqTeamPointInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { orderedUserIds, startAt } = input;
+      await ctx.db.$transaction(
+        orderedUserIds.map((id, i) =>
+          ctx.db.$executeRaw`
+            UPDATE "MST_USER"
+            SET "seqTeamPoint" = ${String(startAt + i)}, "updatedAt" = NOW()
+            WHERE "id" = ${id}
+          `,
+        ),
+      );
+      return { updated: orderedUserIds.length };
+    }),
+
+  /** แก้ seqTeamPoint ทีละคน (Data Viewer แท็บ MST_USER) */
+  updateMstUserSeqTeamPoint: publicProcedure
+    .input(updateMstUserSeqTeamPointSchema)
+    .mutation(async ({ ctx, input }) => {
+      const next =
+        input.seqTeamPoint == null || input.seqTeamPoint.trim() === ""
+          ? null
+          : input.seqTeamPoint.trim();
+      if (next === null) {
+        await ctx.db.$executeRaw`
+          UPDATE "MST_USER"
+          SET "seqTeamPoint" = NULL, "updatedAt" = NOW()
+          WHERE "id" = ${input.userId}
+        `;
+      } else {
+        await ctx.db.$executeRaw`
+          UPDATE "MST_USER"
+          SET "seqTeamPoint" = ${next}, "updatedAt" = NOW()
+          WHERE "id" = ${input.userId}
+        `;
+      }
+      return { ok: true as const };
     }),
 
   /**
