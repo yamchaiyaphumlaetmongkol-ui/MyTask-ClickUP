@@ -9,7 +9,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "dev": "concurrently -k -n next,scheduler -c blue,magenta \"next dev --turbo\" \"npx tsx --env-file=.env src/scripts/scheduler.ts\"",
+    "dev": "next dev --turbo",
     "dev:webpack": "next dev",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
@@ -19,12 +19,10 @@
     "preview": "next build && next start",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "npx --yes tsx@4.19.2 --test src/server/api/lib/mstTaskDueDateWindow.test.ts",
-    "scheduler": "npx tsx --env-file=.env src/scripts/scheduler.ts"
+    "test": "npx --yes tsx@4.19.2 --test src/server/api/lib/mstTaskDueDateWindow.test.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.2",
-    "@netlify/functions": "^5.2.1",
     "@prisma/client": "^6.6.0",
     "@t3-oss/env-nextjs": "^0.12.0",
     "@tanstack/react-query": "^5.69.0",
@@ -36,7 +34,6 @@
     "file-saver": "^2.0.5",
     "next": "^16.2.6",
     "next-auth": "^5.0.0-beta.31",
-    "node-cron": "^4.2.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "superjson": "^2.2.1",
@@ -51,7 +48,6 @@
     "@types/node": "^20.14.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "concurrently": "^9.2.1",
     "eslint": "^9.23.0",
     "eslint-config-next": "^15.2.3",
     "postcss": "^8.5.3",
