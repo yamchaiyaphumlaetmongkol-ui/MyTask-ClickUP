@@ -348,7 +348,7 @@ export function ClickupUserScopeScreen() {
               >
                 {saveScope.isPending ? "Saving..." : "Confirm Selection"}
               </Button>
-              <Button
+              {/* <Button
                 type="button"
                 variant="danger"
                 onClick={replaceSelection}
@@ -359,7 +359,7 @@ export function ClickupUserScopeScreen() {
                 }
               >
                 {replaceScope.isPending ? "Replacing..." : "Replace Scope"}
-              </Button>
+              </Button> */}
             </div>
           </AppCard>
           <DataTable<MemberRow>

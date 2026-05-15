@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { MstTaskDisplayTable, TaskStatusFilterBar } from "~/components/tasks";
 import {
@@ -18,7 +19,10 @@ import { TASK_STATUS_FILTER_NONE_SENTINEL } from "~/lib/taskStatusFilterSentinel
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
+const MAX_BULK_EDIT_TASKS = 20;
+
 export function PersonTaskOverviewScreen() {
+  const router = useRouter();
   const { status } = useSession();
   const { fractionDigits } = usePointDisplay();
   const [assigneeId, setAssigneeId] = useState("");
@@ -27,6 +31,7 @@ export function PersonTaskOverviewScreen() {
   const [year, setYear] = useState<number | "all">(new Date().getFullYear());
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState<MstTaskPageSize>(25);
+  const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(() => new Set());
   const appliedIdentityDefault = useRef(false);
 
   const identityQ = api.userIdentity.getMe.useQuery(undefined, {
@@ -74,6 +79,43 @@ export function PersonTaskOverviewScreen() {
   useEffect(() => {
     setPage(0);
   }, [assigneeId, spaceId, month, year, statusesForApi]);
+
+  useEffect(() => {
+    setSelectedTaskIds(new Set());
+  }, [assigneeId, spaceId, month, year, statusesForApi, page, pageSize]);
+
+  const tableRows = overviewQ.data?.tasks ?? [];
+
+  const onToggleTaskSelect = useCallback((taskId: string) => {
+    setSelectedTaskIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(taskId)) next.delete(taskId);
+      else next.add(taskId);
+      return next;
+    });
+  }, []);
+
+  const onToggleAllTasksOnPage = useCallback(() => {
+    if (tableRows.length === 0) return;
+    const idsOnPage = tableRows.map((t) => t.id);
+    setSelectedTaskIds((prev) => {
+      const allSelected = idsOnPage.every((id) => prev.has(id));
+      const next = new Set(prev);
+      if (allSelected) {
+        for (const id of idsOnPage) next.delete(id);
+      } else {
+        for (const id of idsOnPage) next.add(id);
+      }
+      return next;
+    });
+  }, [tableRows]);
+
+  const goBulkEdit = useCallback(() => {
+    if (selectedTaskIds.size === 0) return;
+    const ids = [...selectedTaskIds].slice(0, MAX_BULK_EDIT_TASKS);
+    const q = ids.map((id) => encodeURIComponent(id)).join(",");
+    void router.push(`/create-task?taskIds=${q}`);
+  }, [router, selectedTaskIds]);
 
   useEffect(() => {
     const p = overviewQ.data?.pagination;
@@ -193,22 +235,40 @@ export function PersonTaskOverviewScreen() {
       )}
 
       {canQuery && !overviewQ.isError && (
-        <MstTaskDisplayTable
-          rows={overviewQ.data?.tasks ?? []}
-          isLoading={overviewQ.isLoading || (overviewQ.isFetching && !overviewQ.data)}
-          pagination={{
-            page,
-            pageSize,
-            totalCount: overviewQ.data?.pagination.totalCount ?? 0,
-            totalPages: overviewQ.data?.pagination.totalPages ?? 1,
-            truncatedToMax: overviewQ.data?.pagination.truncatedToMax ?? false,
-            onPageChange: setPage,
-            onPageSizeChange: (size) => {
-              setPageSize(size);
-              setPage(0);
-            },
-          }}
-        />
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={selectedTaskIds.size === 0}
+              onClick={() => void goBulkEdit()}
+              className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              แก้ไขที่เลือก
+              {selectedTaskIds.size > 0 ? ` (${selectedTaskIds.size})` : ""}
+            </button>
+          </div>
+          <MstTaskDisplayTable
+            rows={tableRows}
+            isLoading={overviewQ.isLoading || (overviewQ.isFetching && !overviewQ.data)}
+            selection={{
+              selectedIds: selectedTaskIds,
+              onToggle: onToggleTaskSelect,
+              onToggleAllOnPage: onToggleAllTasksOnPage,
+            }}
+            pagination={{
+              page,
+              pageSize,
+              totalCount: overviewQ.data?.pagination.totalCount ?? 0,
+              totalPages: overviewQ.data?.pagination.totalPages ?? 1,
+              truncatedToMax: overviewQ.data?.pagination.truncatedToMax ?? false,
+              onPageChange: setPage,
+              onPageSizeChange: (size) => {
+                setPageSize(size);
+                setPage(0);
+              },
+            }}
+          />
+        </div>
       )}
     </div>
   );

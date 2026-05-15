@@ -458,14 +458,39 @@ export function DataViewerScreen() {
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900"
             />
           </div>
-          <button
-            type="button"
-            onClick={() => syncMutation.mutate({ userId: syncUserId, spaceId: syncSpaceId, dateFrom: syncDateFrom, dateTo: syncDateTo })}
-            disabled={syncMutation.isPending}
-            className="ml-auto rounded-md bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"
-          >
-            {syncMutation.isPending ? "Loading..." : "Load Task"}
-          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                syncMutation.mutate({
+                  userId: "all",
+                  spaceId: "all",
+                  dateFrom: "",
+                  dateTo: "",
+                })
+              }
+              disabled={syncMutation.isPending}
+              className="rounded-md border border-sky-700 bg-white px-4 py-1.5 text-sm font-medium text-sky-800 hover:bg-sky-50 disabled:opacity-50"
+              title="ทุก user/space ที่ Active — due ย้อนหลัง 190 วัน (ไม่ใช้ช่วงวันที่ด้านบน)"
+            >
+              {syncMutation.isPending ? "Loading..." : "Load Task (มาตรฐาน 190 วัน)"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                syncMutation.mutate({
+                  userId: syncUserId,
+                  spaceId: syncSpaceId,
+                  dateFrom: syncDateFrom,
+                  dateTo: syncDateTo,
+                })
+              }
+              disabled={syncMutation.isPending}
+              className="rounded-md bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50"
+            >
+              {syncMutation.isPending ? "Loading..." : "Load Task"}
+            </button>
+          </div>
         </div>
         </AppCard>
       )}

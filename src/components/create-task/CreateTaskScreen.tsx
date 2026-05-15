@@ -3,13 +3,23 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { AppCard, AvatarThumb, SearchableDropdown, useAlert } from "~/components/ui";
+import { AppCard, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
-/** ต้องตรงกับ `CREATE_TASK_FOLDERLESS` ใน `clickup` router */
-const FOLDERLESS = "__folderless__";
+import { CreateTaskGridRow } from "./CreateTaskGridRow";
+import {
+  buildCustomFieldUpdatesForRow,
+  createEmptyTaskRow,
+  type CfRow,
+  type TaskDraftRow,
+  taskDraftFromEditTask,
+} from "./taskDraft";
+
+const MAX_EDIT_TASK_IDS = 20;
+const MAX_GRID_ROWS = 20;
+const MAX_SYNC_SPACES = 10;
 
 function formatLocalYmd(d: Date): string {
   const y = d.getFullYear();
@@ -50,49 +60,95 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-type CfRow = {
-  id: string;
-  name: string;
-  type: string;
-  hideFromGuests: boolean;
-  options: Array<{ value: string; label: string }>;
-};
+function parseEditTaskIds(router: {
+  query: Record<string, string | string[] | undefined>;
+}): string[] {
+  const rawIds = router.query.taskIds;
+  const decodePart = (s: string) => {
+    const t = s.trim();
+    if (!t) return "";
+    try {
+      return decodeURIComponent(t);
+    } catch {
+      return t;
+    }
+  };
+  if (typeof rawIds === "string" && rawIds.trim()) {
+    return rawIds
+      .split(",")
+      .map(decodePart)
+      .filter(Boolean)
+      .slice(0, MAX_EDIT_TASK_IDS);
+  }
+  if (Array.isArray(rawIds) && rawIds[0]) {
+    return rawIds[0]
+      .split(",")
+      .map(decodePart)
+      .filter(Boolean)
+      .slice(0, MAX_EDIT_TASK_IDS);
+  }
+  const rawId = router.query.taskId;
+  const single =
+    typeof rawId === "string"
+      ? rawId.trim()
+      : Array.isArray(rawId)
+        ? (rawId[0] ?? "").trim()
+        : "";
+  return single ? [single] : [];
+}
+
+function syncUserIdFromRows(rows: TaskDraftRow[]): string {
+  const singles = rows.map((r) =>
+    r.assigneeIds.length === 1 ? r.assigneeIds[0]! : null,
+  );
+  const first = singles[0];
+  if (first && singles.every((s) => s === first)) return first;
+  return "all";
+}
+
+async function fetchCfRowsByListId(
+  utils: ReturnType<typeof api.useUtils>,
+  listIds: string[],
+): Promise<Map<string, CfRow[]>> {
+  const map = new Map<string, CfRow[]>();
+  const uniq = [...new Set(listIds.filter(Boolean))];
+  for (const lid of uniq) {
+    const d = await utils.client.clickup.createTaskGetListDetails.query({
+      listId: lid,
+    });
+    if (d.kind === "ok") {
+      map.set(
+        lid,
+        d.customFields.filter((f) => !f.hideFromGuests),
+      );
+    } else {
+      map.set(lid, []);
+    }
+  }
+  return map;
+}
 
 export function CreateTaskScreen() {
   const router = useRouter();
-  const rawTaskId = router.query.taskId;
-  const editTaskId =
-    typeof rawTaskId === "string"
-      ? rawTaskId.trim()
-      : Array.isArray(rawTaskId)
-        ? (rawTaskId[0] ?? "").trim()
-        : "";
+  const editTaskIds = useMemo(
+    () => parseEditTaskIds(router),
+    [router.query.taskId, router.query.taskIds],
+  );
+  const editIdsKey = editTaskIds.join("|");
+  const primaryEditId = editTaskIds[0] ?? "";
+  const isMultiEdit = editTaskIds.length > 1;
+  const isEditMode = editTaskIds.length > 0;
 
   const { showAlert } = useAlert();
   const { status: sessionStatus } = useSession();
 
   const appliedDefaultAssignee = useRef(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [spaceId, setSpaceId] = useState<string>("");
-  const [folderId, setFolderId] = useState<string>("");
-  const [listId, setListId] = useState<string>("");
-  const [parentTaskId, setParentTaskId] = useState<string>("");
-  const [status, setStatus] = useState<string>("");
-
-  const [name, setName] = useState("");
-  const [markdownDescription, setMarkdownDescription] = useState("");
-  const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
-
-  const [startDateYmd, setStartDateYmd] = useState<string>("");
-  const [dueDateYmd, setDueDateYmd] = useState<string>("");
-
-  const [sprintPoints, setSprintPoints] = useState("");
-  const [timeEstimateHours, setTimeEstimateHours] = useState("");
-  const [actualTimeHours, setActualTimeHours] = useState("");
-
-  const [cfValues, setCfValues] = useState<Record<string, string>>({});
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [rows, setRows] = useState<TaskDraftRow[]>(() => [createEmptyTaskRow()]);
+  const [bulkHydrating, setBulkHydrating] = useState(false);
+  const fileInputRefs = useRef<Partial<Record<string, HTMLInputElement | null>>>(
+    {},
+  );
 
   const initialRange = useMemo(() => monthRangeYmd(), []);
   const [dueFrom, setDueFrom] = useState<string>(initialRange.from);
@@ -114,27 +170,11 @@ export function CreateTaskScreen() {
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
-  const foldersQ = api.clickup.createTaskGetFolders.useQuery(
-    { spaceId },
-    { enabled: Boolean(spaceId), staleTime: 60_000, refetchOnWindowFocus: false },
-  );
-  const listsQ = api.clickup.createTaskGetLists.useQuery(
-    { spaceId, folderId },
-    { enabled: Boolean(spaceId) && Boolean(folderId), staleTime: 60_000, refetchOnWindowFocus: false },
-  );
-  const listDetailsQ = api.clickup.createTaskGetListDetails.useQuery(
-    { listId },
-    { enabled: Boolean(listId), staleTime: 60_000, refetchOnWindowFocus: false },
-  );
-  const parentTasksQ = api.clickup.createTaskGetParentTasks.useQuery(
-    { listId },
-    { enabled: Boolean(listId), staleTime: 60_000, refetchOnWindowFocus: false },
-  );
 
   const taskForEditQ = api.clickup.getTaskForEdit.useQuery(
-    { taskId: editTaskId },
+    { taskId: primaryEditId },
     {
-      enabled: Boolean(editTaskId),
+      enabled: editTaskIds.length === 1 && Boolean(primaryEditId),
       staleTime: 0,
       gcTime: 5 * 60_000,
       refetchOnMount: "always",
@@ -142,112 +182,128 @@ export function CreateTaskScreen() {
     },
   );
 
-  const hydratedEditTaskIdRef = useRef<string>("");
-  const prevEditTaskIdRef = useRef<string | undefined>(undefined);
+  const hydratedSingleEditKeyRef = useRef<string>("");
+  const prevEditIdsKeyRef = useRef<string>("");
 
   useEffect(() => {
-    const prev = prevEditTaskIdRef.current;
-    if (prev && !editTaskId) {
-      hydratedEditTaskIdRef.current = "";
+    const prev = prevEditIdsKeyRef.current;
+    prevEditIdsKeyRef.current = editIdsKey;
+    if (prev && !editIdsKey) {
+      hydratedSingleEditKeyRef.current = "";
       appliedDefaultAssignee.current = false;
       const range = monthRangeYmd();
-      setSpaceId("");
-      setFolderId("");
-      setListId("");
-      setParentTaskId("");
-      setStatus("");
-      setName("");
-      setMarkdownDescription("");
-      setAssigneeIds([]);
-      setStartDateYmd("");
-      setDueDateYmd("");
-      setSprintPoints("");
-      setTimeEstimateHours("");
-      setActualTimeHours("");
-      setCfValues({});
-      setAttachments([]);
+      setRows([createEmptyTaskRow()]);
       setDueFrom(range.from);
       setDueTo(range.to);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    prevEditTaskIdRef.current = editTaskId;
-  }, [editTaskId]);
+  }, [editIdsKey]);
 
   useEffect(() => {
-    if (!editTaskId) {
-      hydratedEditTaskIdRef.current = "";
+    if (editTaskIds.length !== 1) {
+      hydratedSingleEditKeyRef.current = "";
       return;
     }
+    const id = primaryEditId;
     const d = taskForEditQ.data;
     if (!d || d.kind !== "ok") return;
-    if (hydratedEditTaskIdRef.current === editTaskId) return;
+    if (hydratedSingleEditKeyRef.current === id) return;
     const t = d.task;
-    hydratedEditTaskIdRef.current = editTaskId;
+    hydratedSingleEditKeyRef.current = id;
     appliedDefaultAssignee.current = true;
 
-    setSpaceId(t.spaceId);
-    setFolderId(t.folderId);
-    setListId(t.listId);
-    setParentTaskId(t.parentTaskId);
-    setStatus(t.status);
-    setName(t.name);
-    setMarkdownDescription(t.markdownDescription);
-    setAssigneeIds(t.assigneeIds);
-    setStartDateYmd(t.startDateYmd);
-    setDueDateYmd(t.dueDateYmd);
     const syncRange = monthRangeYmd();
     setDueFrom(syncRange.from);
     setDueTo(syncRange.to);
-    setSprintPoints(t.sprintPoints);
-    setTimeEstimateHours(t.timeEstimateHours);
-    setActualTimeHours("");
-    setCfValues(t.cfValues);
-    setAttachments([]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }, [editTaskId, taskForEditQ.data]);
+    setRows([taskDraftFromEditTask(t)]);
+  }, [editTaskIds.length, primaryEditId, taskForEditQ.data]);
 
   useEffect(() => {
-    if (editTaskId) return;
-    setFolderId("");
-    setListId("");
-    setParentTaskId("");
-    setStatus("");
-    setCfValues({});
-  }, [spaceId, editTaskId]);
+    if (editTaskIds.length <= 1) {
+      setBulkHydrating(false);
+      return;
+    }
+    let cancelled = false;
+    setBulkHydrating(true);
+    hydratedSingleEditKeyRef.current = "";
+    void (async () => {
+      try {
+        const results = await Promise.all(
+          editTaskIds.map((id) =>
+            utils.client.clickup.getTaskForEdit.query({ taskId: id }),
+          ),
+        );
+        if (cancelled) return;
+        type OkTask = {
+          taskId: string;
+          spaceId: string;
+          folderId: string;
+          listId: string;
+          parentTaskId: string;
+          name: string;
+          markdownDescription: string;
+          status: string;
+          assigneeIds: string[];
+          startDateYmd: string;
+          dueDateYmd: string;
+          sprintPoints: string;
+          timeEstimateHours: string;
+          cfValues: Record<string, string>;
+        };
+        const okTasks: OkTask[] = [];
+        const failedIndices: number[] = [];
+        for (let i = 0; i < results.length; i++) {
+          const r = results[i]!;
+          if (r.kind === "ok") okTasks.push(r.task);
+          else failedIndices.push(i + 1);
+        }
+        if (okTasks.length === 0) {
+          showAlert("โหลดงานสำหรับแก้ไขไม่สำเร็จ", "error");
+          setRows([createEmptyTaskRow()]);
+          setBulkHydrating(false);
+          return;
+        }
+        if (failedIndices.length > 0) {
+          showAlert(
+            `โหลดได้ ${okTasks.length} งาน, ล้มเหลว ${failedIndices.length} งาน (ลำดับ: ${failedIndices.slice(0, 5).join(", ")}${failedIndices.length > 5 ? "…" : ""})`,
+            "warning",
+          );
+        }
+        const syncRange = monthRangeYmd();
+        setDueFrom(syncRange.from);
+        setDueTo(syncRange.to);
+        setRows(okTasks.map((t) => taskDraftFromEditTask(t)));
+        appliedDefaultAssignee.current = true;
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : "โหลดงานล้มเหลว";
+        showAlert(msg, "error");
+        setRows([createEmptyTaskRow()]);
+      } finally {
+        if (!cancelled) setBulkHydrating(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [editIdsKey, editTaskIds, showAlert, utils.client.clickup.getTaskForEdit]);
 
   useEffect(() => {
-    if (editTaskId) return;
-    setListId("");
-    setParentTaskId("");
-    setStatus("");
-    setCfValues({});
-  }, [folderId, editTaskId]);
-
-  useEffect(() => {
-    if (editTaskId) return;
-    setParentTaskId("");
-    setStatus("");
-    setCfValues({});
-  }, [listId, editTaskId]);
-
-  useEffect(() => {
-    if (editTaskId) return;
+    if (isEditMode) return;
     if (appliedDefaultAssignee.current) return;
     if (!me.isSuccess) return;
     appliedDefaultAssignee.current = true;
     const id = me.data?.mstUserPreview?.id;
-    if (id) setAssigneeIds([id]);
-  }, [me.isSuccess, me.data?.mstUserPreview?.id, editTaskId]);
-
-  useEffect(() => {
-    const d = listDetailsQ.data;
-    if (!d || d.kind !== "ok" || d.statuses.length === 0) return;
-    setStatus((prev) => (prev ? prev : d.statuses[0]!.status));
-  }, [listDetailsQ.data]);
+    if (!id) return;
+    setRows((prev) => {
+      if (prev.length !== 1) return prev;
+      const r0 = prev[0]!;
+      if (r0.assigneeIds.length > 0) return prev;
+      return [{ ...r0, assigneeIds: [id] }];
+    });
+  }, [me.isSuccess, me.data?.mstUserPreview?.id, isEditMode]);
 
   const spaceItems = useMemo(
     () =>
-      (spacesQ.data?.spaces ?? []).map((s) => ({
+      (spacesQ.data?.spaces ?? []).map((s: { id: string; name: string }) => ({
         id: s.id,
         label: s.name,
         meta: s.id,
@@ -255,62 +311,54 @@ export function CreateTaskScreen() {
     [spacesQ.data?.spaces],
   );
 
-  const folderItems = useMemo(() => {
-    if (!foldersQ.data || foldersQ.data.kind !== "ok") return [];
-    const rows = foldersQ.data.folders
-      .filter((f): f is { id: string; name: string } => Boolean(f?.id && f?.name))
-      .map((f) => ({
-        id: f.id,
-        label: f.name,
-        meta: f.id,
-      }));
-    return [
-      ...rows,
-      {
-        id: FOLDERLESS,
-        label: "— ไม่มี Folder (Folderless) —",
-        meta: "",
-      },
-    ];
-  }, [foldersQ.data]);
-
-  const listItems = useMemo(() => {
-    if (!listsQ.data || listsQ.data.kind !== "ok") return [];
-    return listsQ.data.lists
-      .filter((l): l is { id: string; name: string } => Boolean(l?.id && l?.name))
-      .map((l) => ({ id: l.id, label: l.name, meta: l.id }));
-  }, [listsQ.data]);
-
-  const parentTaskItems = useMemo(() => {
-    const head = { id: "", label: "— สร้างเป็น Task หลัก —", meta: "" };
-    if (!parentTasksQ.data || parentTasksQ.data.kind !== "ok") return [head];
-    const tasks = parentTasksQ.data.tasks.filter(
-      (t): t is { id: string; name: string } => Boolean(t?.id && t?.name),
-    );
-    return [
-      head,
-      ...tasks.map((t) => ({ id: t.id, label: t.name, meta: t.id })),
-    ];
-  }, [parentTasksQ.data]);
+  const spaceLabel = useCallback(
+    (id: string) => {
+      if (!id) return "—";
+      return spaceItems.find((x: { id: string; label: string }) => x.id === id)
+        ?.label ?? id;
+    },
+    [spaceItems],
+  );
 
   const members = assigneesQ.data?.kind === "ok" ? assigneesQ.data.members : [];
 
-  const [assigneePickerKey, setAssigneePickerKey] = useState(0);
+  const patchRow = useCallback((rowKey: string, patch: Partial<TaskDraftRow>) => {
+    setRows((prev) =>
+      prev.map((r) => {
+        if (r.rowKey !== rowKey) return r;
+        let next: TaskDraftRow = { ...r, ...patch };
+        if (patch.spaceId !== undefined && patch.spaceId !== r.spaceId) {
+          next = {
+            ...next,
+            folderId: "",
+            listId: "",
+            parentTaskId: "",
+            status: "",
+            cfValues: {},
+          };
+        } else if (patch.folderId !== undefined && patch.folderId !== r.folderId) {
+          next = {
+            ...next,
+            listId: "",
+            parentTaskId: "",
+            status: "",
+            cfValues: {},
+          };
+        } else if (patch.listId !== undefined && patch.listId !== r.listId) {
+          next = {
+            ...next,
+            parentTaskId: "",
+            status: "",
+            cfValues: {},
+          };
+        }
+        return next;
+      }),
+    );
+  }, []);
 
-  const statusItems = useMemo(() => {
-    const d = listDetailsQ.data;
-    if (!d || d.kind !== "ok") return [];
-    return d.statuses
-      .filter((s): s is { status: string; color: string | null } => Boolean(s?.status))
-      .map((s) => ({
-        id: s.status,
-        label: s.status,
-        meta: s.color ?? undefined,
-      }));
-  }, [listDetailsQ.data]);
-
-  const assigneeAddItems = useMemo(
-    () =>
+  const assigneeAddItemsFor = useCallback(
+    (assigneeIds: string[]) =>
       members
         .filter((m) => !assigneeIds.includes(m.id))
         .map((m) => ({
@@ -319,104 +367,72 @@ export function CreateTaskScreen() {
           meta: m.id,
           imageUrl: m.profilePictureUrl ?? null,
         })),
-    [members, assigneeIds],
+    [members],
   );
-
-  const customFields: CfRow[] = useMemo(() => {
-    const d = listDetailsQ.data;
-    if (!d || d.kind !== "ok") return [];
-    return d.customFields.filter((f) => !f.hideFromGuests);
-  }, [listDetailsQ.data]);
 
   const createMutation = api.clickup.createTask.useMutation();
   const updateMutation = api.clickup.updateTask.useMutation();
   const waitReflectMutation = api.clickup.waitTaskReflectsUpdate.useMutation();
   const syncMutation = api.clickup.syncToDb.useMutation();
 
-  const selectedSpaceName =
-    spaceItems.find((x) => x.id === spaceId)?.label ?? "";
+  const goToOverviewAndRefresh = async () => {
+    await utils.taskDashboard.getPersonTaskOverview.invalidate();
+    void router.push("/");
+  };
 
-  const toggleAssignee = (id: string) => {
-    setAssigneeIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+  const toggleAssigneeRow = (rowKey: string, memberId: string) => {
+    setRows((prev) =>
+      prev.map((r) => {
+        if (r.rowKey !== rowKey) return r;
+        const next = r.assigneeIds.includes(memberId)
+          ? r.assigneeIds.filter((x) => x !== memberId)
+          : [...r.assigneeIds, memberId];
+        return { ...r, assigneeIds: next };
+      }),
     );
   };
 
-  const onCreate = async () => {
-    if (!spaceId) {
-      showAlert("กรุณาเลือก Space", "warning");
+  const addTaskRow = () => {
+    if (!isEditMode && rows.length >= MAX_GRID_ROWS) {
+      showAlert(`เพิ่มได้สูงสุด ${MAX_GRID_ROWS} แถว`, "warning");
       return;
     }
-    if (!folderId) {
-      showAlert("กรุณาเลือก Folder (หรือ Folderless)", "warning");
-      return;
-    }
-    if (!listId) {
-      showAlert("กรุณาเลือก List", "warning");
-      return;
-    }
-    if (!name.trim()) {
-      showAlert("กรุณากรอกชื่อ Task", "warning");
-      return;
-    }
-
-    const startMs = startDateYmd ? ymdToMs(startDateYmd) : null;
-    const dueMs = dueDateYmd ? ymdToMs(dueDateYmd) : null;
-
-    let pts: number | undefined;
-    if (sprintPoints.trim() !== "") {
-      const n = Number(sprintPoints);
-      if (!Number.isFinite(n)) {
-        showAlert("Sprint Pts ต้องเป็นตัวเลข", "warning");
-        return;
+    const meId = me.data?.mstUserPreview?.id;
+    setRows((prev) => {
+      const template = prev.length > 0 ? prev[prev.length - 1]! : null;
+      const base = createEmptyTaskRow();
+      if (!isEditMode && template) {
+        return [
+          ...prev,
+          {
+            ...base,
+            spaceId: template.spaceId,
+            folderId: template.folderId,
+            listId: template.listId,
+            parentTaskId: template.parentTaskId,
+            status: template.status,
+            assigneeIds: meId ? [meId] : [],
+          },
+        ];
       }
-      pts = n;
-    }
-
-    let timeEstimateMs: number | undefined;
-    if (timeEstimateHours.trim() !== "") {
-      const h = Number(timeEstimateHours);
-      if (!Number.isFinite(h) || h < 0) {
-        showAlert("Est. (hrs) ต้องเป็นตัวเลข", "warning");
-        return;
+      if (!isEditMode && meId) {
+        return [...prev, { ...base, assigneeIds: [meId] }];
       }
-      timeEstimateMs = Math.round(h * 3600000);
-    }
+      return [...prev, base];
+    });
+  };
 
-    let actualTimeMs: number | undefined;
-    if (actualTimeHours.trim() !== "") {
-      const h = Number(actualTimeHours);
-      if (!Number.isFinite(h) || h < 0) {
-        showAlert("Actual (hrs) ต้องเป็นตัวเลข", "warning");
-        return;
-      }
-      actualTimeMs = Math.round(h * 3600000);
-    }
+  const removeTaskRow = (rowKey: string) => {
+    setRows((prev) => {
+      if (prev.length <= 1) return prev;
+      return prev.filter((r) => r.rowKey !== rowKey);
+    });
+  };
 
-    const customFieldUpdates: { fieldId: string; value: unknown }[] = [];
-    for (const f of customFields) {
-      const raw = cfValues[f.id];
-      if (raw == null || raw === "") continue;
-      if (f.type === "number") {
-        const n = Number(raw);
-        if (!Number.isFinite(n)) continue;
-        customFieldUpdates.push({ fieldId: f.id, value: n });
-      } else if (f.type === "date") {
-        const ms = ymdToMs(raw);
-        if (ms != null) customFieldUpdates.push({ fieldId: f.id, value: ms });
-      } else if (f.type === "drop_down") {
-        const n = Number(raw);
-        customFieldUpdates.push({
-          fieldId: f.id,
-          value: Number.isFinite(n) ? n : raw,
-        });
-      } else {
-        customFieldUpdates.push({ fieldId: f.id, value: raw });
-      }
-    }
-
-    const attPayload: { filename: string; contentType: string; base64: string }[] = [];
-    for (const file of attachments) {
+  const buildAttachmentsPayloadForRow = async (row: TaskDraftRow) => {
+    const attPayload: { filename: string; contentType: string; base64: string }[] =
+      [];
+    for (const file of row.attachments) {
       if (!file.type.startsWith("image/")) continue;
       try {
         const base64 = await fileToBase64(file);
@@ -427,331 +443,470 @@ export function CreateTaskScreen() {
         });
       } catch {
         showAlert(`อ่านไฟล์ ${file.name} ไม่สำเร็จ`, "error");
-        return;
+        return null;
       }
     }
+    return attPayload;
+  };
 
-    try {
-      const created = await createMutation.mutateAsync({
-        spaceId,
-        listId,
-        name: name.trim(),
-        markdownDescription: markdownDescription.trim()
-          ? markdownDescription.trim()
-          : undefined,
-        status: status.trim() ? status.trim() : undefined,
-        assigneeIds,
-        startDateMs: startMs ?? undefined,
-        dueDateMs: dueMs ?? undefined,
-        points: pts,
-        timeEstimateMs,
-        parentTaskId: parentTaskId.trim() || undefined,
-        customFieldUpdates,
-        actualTimeMs,
-        attachments: attPayload,
-      });
-
-      if (created.kind !== "ok") {
-        if (created.kind === "skipped") {
-          showAlert(created.message, "warning");
-        } else if (created.kind === "client_error") {
-          showAlert(created.message, "error");
-        } else {
-          showAlert(`Create task failed [${created.status}]: ${created.body}`, "error");
-        }
-        return;
-      }
-
-      if (created.warnings.length > 0) {
-        showAlert(`สร้าง Task แล้ว แต่มีคำเตือน: ${created.warnings.slice(0, 3).join(" | ")}`, "warning");
-      } else {
-        showAlert("สร้าง Task สำเร็จ — กำลัง Sync เข้า DB…", "success");
-      }
-
-      const [fromMs, toMs] = [ymdToMs(dueFrom), ymdToMs(dueTo)];
-      const from = fromMs ? dueFrom : "";
-      const to = toMs ? dueTo : "";
-
-      const syncUserId = assigneeIds.length === 1 ? assigneeIds[0]! : "all";
+  const runSyncForSpaces = async (
+    spaceIdsFromRows: string[],
+    rowsForSync: TaskDraftRow[],
+  ) => {
+    const fromMs = ymdToMs(dueFrom);
+    const toMs = ymdToMs(dueTo);
+    const from = fromMs ? dueFrom : "";
+    const to = toMs ? dueTo : "";
+    const syncUserId = syncUserIdFromRows(rowsForSync);
+    const unique = [...new Set(spaceIdsFromRows.filter(Boolean))];
+    const capped = unique.slice(0, MAX_SYNC_SPACES);
+    if (unique.length > MAX_SYNC_SPACES) {
+      showAlert(
+        `มี Space มากกว่า ${MAX_SYNC_SPACES} จะ Sync เฉพาะ ${capped.length} Space แรก`,
+        "warning",
+      );
+    }
+    const parts: string[] = [];
+    let hadHardError = false;
+    for (const sid of capped) {
       const syncRes = await syncMutation.mutateAsync({
         userId: syncUserId,
-        spaceId,
+        spaceId: sid,
         dateFrom: from,
         dateTo: to,
         maxPagesPerUser: 10,
       });
-
       if (syncRes.kind === "ok") {
-        showAlert(
-          `Sync สำเร็จ: tasks ${syncRes.synced.tasks}, logs ${syncRes.synced.logs}`,
-          "success",
+        parts.push(
+          `${spaceLabel(sid).slice(0, 24)}: tasks ${syncRes.synced.tasks}, logs ${syncRes.synced.logs}`,
         );
       } else if (syncRes.kind === "skipped") {
-        showAlert(`Sync ข้าม: ${syncRes.message}`, "warning");
+        parts.push(`${spaceLabel(sid).slice(0, 24)}: ข้าม — ${syncRes.message}`);
       } else {
-        showAlert(`Sync ผิดพลาด [${syncRes.status}]: ${syncRes.body}`, "error");
+        hadHardError = true;
+        parts.push(
+          `${spaceLabel(sid).slice(0, 24)}: ผิดพลาด [${syncRes.status}] ${syncRes.body}`,
+        );
       }
-
-      setName("");
-      setMarkdownDescription("");
-      setSprintPoints("");
-      setTimeEstimateHours("");
-      setActualTimeHours("");
-      setCfValues({});
-      setAttachments([]);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "เกิดข้อผิดพลาด";
-      showAlert(msg, "error");
+    }
+    if (parts.length > 0) {
+      showAlert(parts.join(" | "), hadHardError ? "warning" : "success");
     }
   };
 
-  const onUpdate = async () => {
-    if (!editTaskId) return;
-    if (!spaceId) {
-      showAlert("กรุณาเลือก Space", "warning");
-      return;
-    }
-    if (!folderId) {
-      showAlert("กรุณาเลือก Folder (หรือ Folderless)", "warning");
-      return;
-    }
-    if (!listId) {
-      showAlert("กรุณาเลือก List", "warning");
-      return;
-    }
-    if (!name.trim()) {
-      showAlert("กรุณากรอกชื่อ Task", "warning");
-      return;
-    }
-
-    const startDateMsPayload =
-      startDateYmd.trim() === ""
-        ? null
-        : (() => {
-            const ms = ymdToMs(startDateYmd);
-            return ms != null ? ms : undefined;
-          })();
-    const dueDateMsPayload =
-      dueDateYmd.trim() === ""
-        ? null
-        : (() => {
-            const ms = ymdToMs(dueDateYmd);
-            return ms != null ? ms : undefined;
-          })();
-
-    let pts: number | undefined;
-    if (sprintPoints.trim() !== "") {
-      const n = Number(sprintPoints);
-      if (!Number.isFinite(n)) {
-        showAlert("Sprint Pts ต้องเป็นตัวเลข", "warning");
+  const onCreateAll = async (rowSnapshot: TaskDraftRow[]) => {
+    for (let i = 0; i < rowSnapshot.length; i++) {
+      const row = rowSnapshot[i]!;
+      if (!row.spaceId) {
+        showAlert(`แถว ${i + 1}: กรุณาเลือก Space`, "warning");
         return;
       }
-      pts = n;
-    }
-
-    let timeEstimateMsPayload: number | null | undefined;
-    if (timeEstimateHours.trim() === "") {
-      timeEstimateMsPayload = null;
-    } else {
-      const h = Number(timeEstimateHours);
-      if (!Number.isFinite(h) || h < 0) {
-        showAlert("Est. (hrs) ต้องเป็นตัวเลข", "warning");
+      if (!row.folderId) {
+        showAlert(`แถว ${i + 1}: กรุณาเลือก Folder (หรือ Folderless)`, "warning");
         return;
       }
-      timeEstimateMsPayload = Math.round(h * 3600000);
-    }
-
-    const customFieldUpdates: { fieldId: string; value: unknown }[] = [];
-    for (const f of customFields) {
-      const raw = cfValues[f.id];
-      if (raw == null || raw === "") continue;
-      if (f.type === "number") {
-        const n = Number(raw);
-        if (!Number.isFinite(n)) continue;
-        customFieldUpdates.push({ fieldId: f.id, value: n });
-      } else if (f.type === "date") {
-        const ms = ymdToMs(raw);
-        if (ms != null) customFieldUpdates.push({ fieldId: f.id, value: ms });
-      } else if (f.type === "drop_down") {
-        const n = Number(raw);
-        customFieldUpdates.push({
-          fieldId: f.id,
-          value: Number.isFinite(n) ? n : raw,
-        });
-      } else {
-        customFieldUpdates.push({ fieldId: f.id, value: raw });
+      if (!row.listId) {
+        showAlert(`แถว ${i + 1}: กรุณาเลือก List`, "warning");
+        return;
       }
-    }
-
-    const attPayload: { filename: string; contentType: string; base64: string }[] = [];
-    for (const file of attachments) {
-      if (!file.type.startsWith("image/")) continue;
-      try {
-        const base64 = await fileToBase64(file);
-        attPayload.push({
-          filename: file.name,
-          contentType: file.type || "image/png",
-          base64,
-        });
-      } catch {
-        showAlert(`อ่านไฟล์ ${file.name} ไม่สำเร็จ`, "error");
+      if (!row.name.trim()) {
+        showAlert(`แถว ${i + 1}: กรุณากรอกชื่อ Task`, "warning");
         return;
       }
     }
 
-    try {
-      const updated = await updateMutation.mutateAsync({
-        taskId: editTaskId,
-        spaceId,
-        name: name.trim(),
-        markdownDescription: markdownDescription.trim()
-          ? markdownDescription.trim()
-          : undefined,
-        status: status.trim() ? status.trim() : undefined,
-        assigneeIds,
-        startDateMs: startDateMsPayload,
-        dueDateMs: dueDateMsPayload,
-        points: pts,
-        timeEstimateMs: timeEstimateMsPayload,
-        customFieldUpdates,
-        attachments: attPayload,
-      });
+    const cfByList = await fetchCfRowsByListId(
+      utils,
+      rowSnapshot.map((r) => r.listId),
+    );
 
-      if (updated.kind !== "ok") {
-        if (updated.kind === "skipped") {
-          showAlert(updated.message, "warning");
-        } else if (updated.kind === "client_error") {
-          showAlert(updated.message, "error");
-        } else {
-          showAlert(`Update task failed [${updated.status}]: ${updated.body}`, "error");
+    let okCount = 0;
+    let failCount = 0;
+    const failLines: string[] = [];
+    const successfulSpaceIds: string[] = [];
+
+    for (let i = 0; i < rowSnapshot.length; i++) {
+      const row = rowSnapshot[i]!;
+      const startMs = row.startDateYmd ? ymdToMs(row.startDateYmd) : null;
+      const dueMs = row.dueDateYmd ? ymdToMs(row.dueDateYmd) : null;
+
+      let pts: number | undefined;
+      if (row.sprintPoints.trim() !== "") {
+        const n = Number(row.sprintPoints);
+        if (!Number.isFinite(n)) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Sprint Pts ต้องเป็นตัวเลข`);
+          continue;
         }
-        return;
+        pts = n;
       }
 
-      if (updated.warnings.length > 0) {
-        showAlert(`บันทึกแล้ว แต่มีคำเตือน: ${updated.warnings.slice(0, 3).join(" | ")}`, "warning");
-      } else {
-        showAlert("อัปเดต Task สำเร็จ — กำลังตรวจสอบ ClickUp ก่อน Sync…", "success");
+      let timeEstimateMs: number | undefined;
+      if (row.timeEstimateHours.trim() !== "") {
+        const h = Number(row.timeEstimateHours);
+        if (!Number.isFinite(h) || h < 0) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Est. (hrs) ต้องเป็นตัวเลข`);
+          continue;
+        }
+        timeEstimateMs = Math.round(h * 3600000);
       }
 
-      void utils.clickup.getTaskForEdit.invalidate({ taskId: editTaskId });
+      let actualTimeMs: number | undefined;
+      if (row.actualTimeHours.trim() !== "") {
+        const h = Number(row.actualTimeHours);
+        if (!Number.isFinite(h) || h < 0) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Actual (hrs) ต้องเป็นตัวเลข`);
+          continue;
+        }
+        actualTimeMs = Math.round(h * 3600000);
+      }
 
-      const expected: {
-        name: string;
-        status: string;
-        assigneeIds: string[];
-        startDateMs?: number | null;
-        dueDateMs?: number | null;
-        points?: number;
-        timeEstimateMs?: number | null;
-      } = {
-        name: name.trim(),
-        status: status.trim(),
-        assigneeIds: [...assigneeIds],
-      };
-      if (startDateMsPayload !== undefined) {
-        expected.startDateMs = startDateMsPayload;
-      }
-      if (dueDateMsPayload !== undefined) {
-        expected.dueDateMs = dueDateMsPayload;
-      }
-      if (pts !== undefined) {
-        expected.points = pts;
-      }
-      if (timeEstimateMsPayload !== undefined) {
-        expected.timeEstimateMs = timeEstimateMsPayload;
-      }
+      const cfs = cfByList.get(row.listId) ?? [];
+      const customFieldUpdates = buildCustomFieldUpdatesForRow(row, cfs);
+      const attPayload = await buildAttachmentsPayloadForRow(row);
+      if (attPayload === null) return;
 
       try {
-        const wr = await waitReflectMutation.mutateAsync({
-          taskId: editTaskId,
-          spaceId,
-          expected,
+        const created = await createMutation.mutateAsync({
+          spaceId: row.spaceId,
+          listId: row.listId,
+          name: row.name.trim(),
+          markdownDescription: row.markdownDescription.trim()
+            ? row.markdownDescription.trim()
+            : undefined,
+          status: row.status.trim() ? row.status.trim() : undefined,
+          assigneeIds: row.assigneeIds,
+          startDateMs: startMs ?? undefined,
+          dueDateMs: dueMs ?? undefined,
+          points: pts,
+          timeEstimateMs,
+          parentTaskId: row.parentTaskId.trim() || undefined,
+          customFieldUpdates,
+          actualTimeMs,
+          attachments: attPayload,
         });
-        if (wr.kind === "client_error") {
-          showAlert(wr.message, "warning");
-        } else if (wr.kind === "skipped") {
-          showAlert(wr.message, "warning");
-        } else if (wr.kind === "error") {
-          showAlert(`ตรวจสอบ ClickUp ไม่สำเร็จ [${wr.status}]: ${wr.body}`, "warning");
-        } else if (!wr.matched) {
-          showAlert(
-            `ClickUp ยังไม่สะท้อนค่าครบภายใน ${wr.attempts} ครั้ง (${wr.detail ?? "unknown"}) — จะ Sync แบบ best-effort`,
-            "warning",
+
+        if (created.kind !== "ok") {
+          failCount++;
+          if (created.kind === "skipped") {
+            failLines.push(`แถว ${i + 1}: ${created.message}`);
+          } else if (created.kind === "client_error") {
+            failLines.push(`แถว ${i + 1}: ${created.message}`);
+          } else {
+            failLines.push(`แถว ${i + 1}: [${created.status}] ${created.body}`);
+          }
+          continue;
+        }
+
+        okCount++;
+        successfulSpaceIds.push(row.spaceId);
+        if (created.warnings.length > 0) {
+          failLines.push(
+            `แถว ${i + 1}: คำเตือน ${created.warnings.slice(0, 2).join(" | ")}`,
           );
         }
-      } catch {
-        showAlert("ตรวจสอบ ClickUp ล้มเหลว — จะ Sync แบบ best-effort", "warning");
-      }
-
-      const syncUserId = assigneeIds.length === 1 ? assigneeIds[0]! : "all";
-      const [fromMs, toMs] = [ymdToMs(dueFrom), ymdToMs(dueTo)];
-      const from = fromMs ? dueFrom : "";
-      const to = toMs ? dueTo : "";
-      const syncRes = await syncMutation.mutateAsync({
-        userId: syncUserId,
-        spaceId,
-        dateFrom: from,
-        dateTo: to,
-        maxPagesPerUser: 10,
-      });
-
-      if (syncRes.kind === "ok") {
-        showAlert(
-          `Sync สำเร็จ: tasks ${syncRes.synced.tasks}, logs ${syncRes.synced.logs}`,
-          "success",
+      } catch (err: unknown) {
+        failCount++;
+        failLines.push(
+          `แถว ${i + 1}: ${err instanceof Error ? err.message : "เกิดข้อผิดพลาด"}`,
         );
-        void router.push("/");
-      } else if (syncRes.kind === "skipped") {
-        showAlert(`Sync ข้าม: ${syncRes.message}`, "warning");
-        void router.push("/");
-      } else {
-        showAlert(`Sync ผิดพลาด [${syncRes.status}]: ${syncRes.body}`, "error");
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "เกิดข้อผิดพลาด";
-      showAlert(msg, "error");
+    }
+
+    if (okCount > 0) {
+      await runSyncForSpaces(successfulSpaceIds, rowSnapshot);
+    }
+    if (failCount === 0 && okCount > 0) {
+      showAlert(`สร้าง Task สำเร็จ ${okCount} รายการ`, "success");
+    } else if (okCount > 0 && failCount > 0) {
+      showAlert(
+        `สร้างสำเร็จ ${okCount} รายการ, ล้มเหลว ${failCount} รายการ${failLines.length ? ` — ${failLines.slice(0, 3).join("; ")}` : ""}`,
+        "warning",
+      );
+    } else if (okCount === 0 && failCount > 0) {
+      showAlert(
+        `สร้างไม่สำเร็จทั้งหมด (${failCount})${failLines.length ? ` — ${failLines.slice(0, 4).join("; ")}` : ""}`,
+        "error",
+      );
+    }
+
+    if (okCount > 0) {
+      await goToOverviewAndRefresh();
+    }
+  };
+
+  const onUpdateAll = async (rowSnapshot: TaskDraftRow[]) => {
+    for (let i = 0; i < rowSnapshot.length; i++) {
+      const row = rowSnapshot[i]!;
+      if (!row.editTaskId) {
+        showAlert(`แถว ${i + 1}: ไม่มี task id สำหรับแก้ไข`, "error");
+        return;
+      }
+      if (!row.spaceId) {
+        showAlert(`แถว ${i + 1}: ไม่มี Space`, "error");
+        return;
+      }
+      if (!row.name.trim()) {
+        showAlert(`แถว ${i + 1}: กรุณากรอกชื่อ Task`, "warning");
+        return;
+      }
+    }
+
+    const cfByList = await fetchCfRowsByListId(
+      utils,
+      rowSnapshot.map((r) => r.listId),
+    );
+
+    let okCount = 0;
+    let failCount = 0;
+    const failLines: string[] = [];
+    const successfulSpaceIds: string[] = [];
+
+    for (let i = 0; i < rowSnapshot.length; i++) {
+      const row = rowSnapshot[i]!;
+      const editTaskId = row.editTaskId!;
+
+      const startDateMsPayload =
+        row.startDateYmd.trim() === ""
+          ? null
+          : (() => {
+              const ms = ymdToMs(row.startDateYmd);
+              return ms != null ? ms : undefined;
+            })();
+      const dueDateMsPayload =
+        row.dueDateYmd.trim() === ""
+          ? null
+          : (() => {
+              const ms = ymdToMs(row.dueDateYmd);
+              return ms != null ? ms : undefined;
+            })();
+
+      let pts: number | undefined;
+      if (row.sprintPoints.trim() !== "") {
+        const n = Number(row.sprintPoints);
+        if (!Number.isFinite(n)) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Sprint Pts ต้องเป็นตัวเลข`);
+          continue;
+        }
+        pts = n;
+      }
+
+      let timeEstimateMsPayload: number | null | undefined;
+      if (row.timeEstimateHours.trim() === "") {
+        timeEstimateMsPayload = null;
+      } else {
+        const h = Number(row.timeEstimateHours);
+        if (!Number.isFinite(h) || h < 0) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Est. (hrs) ต้องเป็นตัวเลข`);
+          continue;
+        }
+        timeEstimateMsPayload = Math.round(h * 3600000);
+      }
+
+      const cfs = cfByList.get(row.listId) ?? [];
+      const customFieldUpdates = buildCustomFieldUpdatesForRow(row, cfs);
+      const attPayload = await buildAttachmentsPayloadForRow(row);
+      if (attPayload === null) return;
+
+      try {
+        const updated = await updateMutation.mutateAsync({
+          taskId: editTaskId,
+          spaceId: row.spaceId,
+          name: row.name.trim(),
+          markdownDescription: row.markdownDescription.trim()
+            ? row.markdownDescription.trim()
+            : undefined,
+          status: row.status.trim() ? row.status.trim() : undefined,
+          assigneeIds: row.assigneeIds,
+          startDateMs: startDateMsPayload,
+          dueDateMs: dueDateMsPayload,
+          points: pts,
+          timeEstimateMs: timeEstimateMsPayload,
+          customFieldUpdates,
+          attachments: attPayload,
+        });
+
+        if (updated.kind !== "ok") {
+          failCount++;
+          if (updated.kind === "skipped") {
+            failLines.push(`แถว ${i + 1}: ${updated.message}`);
+          } else if (updated.kind === "client_error") {
+            failLines.push(`แถว ${i + 1}: ${updated.message}`);
+          } else {
+            failLines.push(`แถว ${i + 1}: [${updated.status}] ${updated.body}`);
+          }
+          continue;
+        }
+
+        if (updated.warnings.length > 0) {
+          failLines.push(
+            `แถว ${i + 1}: คำเตือน ${updated.warnings.slice(0, 2).join(" | ")}`,
+          );
+        }
+
+        void utils.clickup.getTaskForEdit.invalidate({ taskId: editTaskId });
+
+        const expected: {
+          name: string;
+          status: string;
+          assigneeIds: string[];
+          startDateMs?: number | null;
+          dueDateMs?: number | null;
+          points?: number;
+          timeEstimateMs?: number | null;
+        } = {
+          name: row.name.trim(),
+          status: row.status.trim(),
+          assigneeIds: [...row.assigneeIds],
+        };
+        if (startDateMsPayload !== undefined) {
+          expected.startDateMs = startDateMsPayload;
+        }
+        if (dueDateMsPayload !== undefined) {
+          expected.dueDateMs = dueDateMsPayload;
+        }
+        if (pts !== undefined) {
+          expected.points = pts;
+        }
+        if (timeEstimateMsPayload !== undefined) {
+          expected.timeEstimateMs = timeEstimateMsPayload;
+        }
+
+        try {
+          const wr = await waitReflectMutation.mutateAsync({
+            taskId: editTaskId,
+            spaceId: row.spaceId,
+            expected,
+          });
+          if (wr.kind === "client_error") {
+            showAlert(wr.message, "warning");
+          } else if (wr.kind === "skipped") {
+            showAlert(wr.message, "warning");
+          } else if (wr.kind === "error") {
+            showAlert(`ตรวจสอบ ClickUp ไม่สำเร็จ [${wr.status}]: ${wr.body}`, "warning");
+          } else if (!wr.matched) {
+            showAlert(
+              `แถว ${i + 1}: ClickUp ยังไม่สะท้อนค่าครบภายใน ${wr.attempts} ครั้ง (${wr.detail ?? "unknown"}) — จะ Sync แบบ best-effort`,
+              "warning",
+            );
+          }
+        } catch {
+          showAlert("ตรวจสอบ ClickUp ล้มเหลว — จะ Sync แบบ best-effort", "warning");
+        }
+
+        okCount++;
+        successfulSpaceIds.push(row.spaceId);
+      } catch (err: unknown) {
+        failCount++;
+        failLines.push(
+          `แถว ${i + 1}: ${err instanceof Error ? err.message : "เกิดข้อผิดพลาด"}`,
+        );
+      }
+    }
+
+    if (okCount > 0) {
+      await runSyncForSpaces(successfulSpaceIds, rowSnapshot);
+    }
+
+    if (failCount === 0 && okCount > 0) {
+      showAlert(`อัปเดต Task สำเร็จ ${okCount} รายการ`, "success");
+    } else if (okCount > 0 && failCount > 0) {
+      showAlert(
+        `อัปเดตสำเร็จ ${okCount} รายการ, ล้มเหลว ${failCount} รายการ${failLines.length ? ` — ${failLines.slice(0, 3).join("; ")}` : ""}`,
+        "warning",
+      );
+    } else if (okCount === 0 && failCount > 0) {
+      showAlert(
+        `อัปเดตไม่สำเร็จทั้งหมด (${failCount})${failLines.length ? ` — ${failLines.slice(0, 4).join("; ")}` : ""}`,
+        "error",
+      );
+    }
+
+    if (okCount > 0) {
+      await goToOverviewAndRefresh();
     }
   };
 
   const onSave = async () => {
-    if (editTaskId) await onUpdate();
-    else await onCreate();
+    const rowSnapshot = rows;
+    const allCreate = rowSnapshot.every((r) => !r.editTaskId);
+    const allEdit = rowSnapshot.every((r) => Boolean(r.editTaskId));
+    if (!allCreate && !allEdit) {
+      showAlert("ไม่สามารถปนโหมดสร้างและแก้ไขในรอบเดียวกันได้", "warning");
+      return;
+    }
+    if (allCreate) await onCreateAll(rowSnapshot);
+    else await onUpdateAll(rowSnapshot);
   };
 
-  const isSubTask = Boolean(parentTaskId);
+  const isSubTask = rows.some((r) => Boolean(r.parentTaskId));
+
+  const editHydrating =
+    (editTaskIds.length === 1 &&
+      Boolean(primaryEditId) &&
+      taskForEditQ.isLoading) ||
+    (isMultiEdit && bulkHydrating);
+  const editTaskForEditData = taskForEditQ.data;
   const editLoadFailed =
-    Boolean(editTaskId) &&
+    editTaskIds.length === 1 &&
+    Boolean(primaryEditId) &&
     !taskForEditQ.isLoading &&
-    Boolean(taskForEditQ.data) &&
-    taskForEditQ.data?.kind !== "ok";
+    editTaskForEditData != null &&
+    editTaskForEditData.kind !== "ok";
   const editLoadFailedMessage =
-    taskForEditQ.data?.kind === "skipped"
-      ? taskForEditQ.data.message
-      : taskForEditQ.data?.kind === "client_error"
-        ? taskForEditQ.data.message
-        : taskForEditQ.data?.kind === "error"
-          ? `[${taskForEditQ.data.status}] ${taskForEditQ.data.body}`
+    editTaskForEditData?.kind === "skipped"
+      ? editTaskForEditData.message
+      : editTaskForEditData?.kind === "client_error"
+        ? editTaskForEditData.message
+        : editTaskForEditData?.kind === "error"
+          ? `[${editTaskForEditData.status}] ${editTaskForEditData.body}`
           : "โหลดงานไม่สำเร็จ";
 
+  const singleEditNotReady =
+    editTaskIds.length === 1 &&
+    Boolean(primaryEditId) &&
+    (taskForEditQ.isLoading ||
+      editLoadFailed ||
+      !editTaskForEditData ||
+      editTaskForEditData.kind !== "ok");
+
+  const createLocationBlocked =
+    !isEditMode &&
+    rows.some((r) => !r.spaceId || !r.folderId || !r.listId);
+
+  const saveDisabled =
+    rows.some((r) => !r.name.trim()) ||
+    createLocationBlocked ||
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    waitReflectMutation.isPending ||
+    syncMutation.isPending ||
+    (isMultiEdit && bulkHydrating) ||
+    singleEditNotReady;
+
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-10">
+    <div className="mx-auto w-full max-w-[95vw] space-y-6 px-4 py-10 xl:max-w-7xl">
       <Head>
-        <title>{editTaskId ? "Update task" : "Create task"}</title>
+        <title>{isEditMode ? "Update task" : "Create task"}</title>
       </Head>
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {editTaskId ? "Update Task" : "Create Task"}
+          {isEditMode ? "Update Task" : "Create Task"}
         </h1>
         <p className="text-sm text-slate-600">
-          {editTaskId
-            ? "แก้ไข Task ใน ClickUp แล้ว Sync เข้า DB (ช่วง Due sync เริ่มต้นเป็นทั้งเดือนปัจจุบัน — ปรับได้)"
-            : "สร้าง Task ใน ClickUp แล้ว Sync เข้า DB"}
+          {isEditMode
+            ? isMultiEdit
+              ? `แก้ไข ${editTaskIds.length} งานใน ClickUp แล้ว Sync เข้า DB`
+              : "แก้ไข Task ใน ClickUp"
+            : "สร้าง Task ใน ClickUp"}
         </p>
       </header>
 
-      {editTaskId && taskForEditQ.isLoading ? (
+      {editHydrating ? (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
           กำลังโหลดข้อมูลงานจาก ClickUp…
         </p>
@@ -764,386 +919,73 @@ export function CreateTaskScreen() {
         </AppCard>
       ) : null}
 
-      <AppCard className="p-5 space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          ตำแหน่ง
-        </p>
-        <SearchableDropdown
-          label="Space"
-          items={spaceItems}
-          valueId={spaceId}
-          onChange={setSpaceId}
-          placeholder="เลือก Space…"
-          emptyText="ไม่พบ Space"
-          minWidthClassName="min-w-0"
-          disabled={Boolean(editTaskId) || spacesQ.isLoading}
-        />
-        <SearchableDropdown
-          label="Folder"
-          items={folderItems}
-          valueId={folderId}
-          onChange={setFolderId}
-          placeholder={spaceId ? "เลือก Folder…" : "เลือก Space ก่อน…"}
-          emptyText="ไม่พบ Folder"
-          minWidthClassName="min-w-0"
-          disabled={Boolean(editTaskId) || !spaceId || foldersQ.isLoading}
-        />
-        <SearchableDropdown
-          label="List *"
-          items={listItems}
-          valueId={listId}
-          onChange={setListId}
-          placeholder={
-            spaceId && folderId ? "เลือก List…" : "เลือก Space และ Folder ก่อน…"
-          }
-          emptyText="ไม่พบ List"
-          minWidthClassName="min-w-0"
-          disabled={Boolean(editTaskId) || !spaceId || !folderId || listsQ.isLoading}
-        />
-        <SearchableDropdown
-          label="Parent Task (ไม่บังคับ)"
-          items={parentTaskItems}
-          valueId={parentTaskId}
-          onChange={setParentTaskId}
-          placeholder="— สร้างเป็น Task หลัก —"
-          emptyText="ไม่มีงานใน List"
-          minWidthClassName="min-w-0"
-          disabled={
-            Boolean(editTaskId) || !listId || parentTasksQ.isLoading
-          }
-        />
-      </AppCard>
-
-      <AppCard className="p-5 space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          {isSubTask ? "รายละเอียด Sub Task" : "รายละเอียด Task"}
-        </p>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold uppercase text-slate-500">
-            ชื่อ Task *
-          </label>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) void onSave();
-            }}
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            placeholder="สิ่งที่ต้องทำ..."
-          />
+      <AppCard className="space-y-6 p-6 md:p-8 md:pb-12">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {isSubTask ? "งาน (มีบางแถวเป็น Sub Task)" : "งาน (หลายแถว)"}
+          </p>
+          {!isEditMode ? (
+            <button
+              type="button"
+              onClick={addTaskRow}
+              className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-800 transition hover:bg-sky-100"
+            >
+              + เพิ่มแถว
+            </button>
+          ) : null}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold uppercase text-slate-500">
-            Description (Markdown)
-          </label>
-          <textarea
-            value={markdownDescription}
-            onChange={(e) => setMarkdownDescription(e.target.value)}
-            rows={5}
-            className="w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            placeholder="รายละเอียดเพิ่มเติม (Markdown)…"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold uppercase text-slate-500">
-            แนบรูปภาพ (Attachments)
-          </label>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="rounded-lg border-2 border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-500 transition hover:border-sky-300 hover:bg-sky-50/40"
-          >
-            คลิกเพื่อเลือกรูปภาพ (หลายไฟล์ได้)
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              setAttachments((prev) => [...prev, ...files]);
-            }}
-          />
-          {attachments.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {attachments.map((f, i) => (
-                <span
-                  key={`${f.name}-${i}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700"
-                >
-                  <span className="max-w-[140px] truncate">{f.name}</span>
-                  <button
-                    type="button"
-                    className="text-slate-400 hover:text-rose-600"
-                    onClick={() =>
-                      setAttachments((prev) => prev.filter((_, j) => j !== i))
-                    }
-                  >
-                    ×
-                  </button>
-                </span>
+        {/* ความสูงแนวตั้งของกล่องตาราง: min-h + pb ด้านล่าง — ช่วยให้เมนู dropdown มีพื้นที่ลงไป (absolute ใน overflow-x ยังอาจถูกตัดถ้าเมนูยาวมาก) */}
+        <div className="min-h-[min(560px,58vh)] overflow-x-auto rounded-xl border border-slate-200 pb-52 shadow-sm">
+          <table className="min-w-[3000px] w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="w-10 px-2 py-3">#</th>
+                <th className="min-w-[13rem] px-2 py-3">Space</th>
+                <th className="min-w-[13rem] px-2 py-3">Folder</th>
+                <th className="min-w-[13rem] px-2 py-3">List</th>
+                <th className="min-w-[16rem] px-2 py-3">Parent</th>
+                <th className="min-w-[10rem] px-2 py-3">Status</th>
+                <th className="min-w-[11rem] px-2 py-3">ชื่อ *</th>
+                <th className="min-w-[12rem] px-2 py-3">รายละเอียด</th>
+                <th className="min-w-[12rem] px-2 py-3">มอบหมาย</th>
+                <th className="min-w-[9rem] px-2 py-3">Start</th>
+                <th className="min-w-[9rem] px-2 py-3">Due</th>
+                <th className="min-w-[4.5rem] px-2 py-3">Pts</th>
+                <th className="min-w-[5rem] px-2 py-3">Est</th>
+                <th className="min-w-[5.5rem] px-2 py-3">Actual</th>
+                <th className="min-w-[7rem] px-2 py-3">แนบ</th>
+                <th className="min-w-[28rem] px-2 py-3 border-l border-slate-200 bg-slate-50/80">
+                  Custom fields
+                </th>
+                <th className="w-12 px-2 py-3" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, idx) => (
+                <CreateTaskGridRow
+                  key={row.rowKey}
+                  row={row}
+                  rowIndex={idx}
+                  locationReadOnly={isEditMode}
+                  spacesLoading={spacesQ.isLoading}
+                  spaceItems={spaceItems}
+                  spaceLabel={spaceLabel}
+                  members={members}
+                  assigneesQ={assigneesQ}
+                  patchRow={patchRow}
+                  toggleAssigneeRow={toggleAssigneeRow}
+                  assigneeAddItemsFor={assigneeAddItemsFor}
+                  fileInputRefs={fileInputRefs}
+                  removeTaskRow={removeTaskRow}
+                  rowsLength={rows.length}
+                  isEditMode={isEditMode}
+                  onSave={() => void onSave()}
+                />
               ))}
-            </div>
-          )}
+            </tbody>
+          </table>
         </div>
-
-        {!listId ? (
-          <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            เลือก List ก่อนเพื่อดู Status
-          </p>
-        ) : listDetailsQ.isLoading ? (
-          <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            กำลังโหลด Status…
-          </p>
-        ) : listDetailsQ.data?.kind === "ok" && statusItems.length === 0 ? (
-          <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            ไม่พบ Status ใน List นี้
-          </p>
-        ) : (
-          <SearchableDropdown
-            label="Status"
-            items={statusItems}
-            valueId={status}
-            onChange={setStatus}
-            placeholder="เลือก Status…"
-            emptyText="ไม่พบ Status"
-            minWidthClassName="min-w-0"
-            disabled={!listId || listDetailsQ.isLoading}
-          />
-        )}
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Assignees{" "}
-              {assigneeIds.length > 0 ? (
-                <span className="font-normal normal-case text-sky-600">
-                  ({assigneeIds.length})
-                </span>
-              ) : null}
-            </label>
-            <span className="text-xs text-slate-500">
-              Space:{" "}
-              <span className="font-medium text-slate-800">{selectedSpaceName || "—"}</span>
-            </span>
-          </div>
-          {!spaceId ? (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-              เลือก Space ก่อนเพื่อดูสมาชิก
-            </p>
-          ) : assigneesQ.isLoading ? (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-              กำลังโหลดสมาชิก…
-            </p>
-          ) : (
-            <>
-              {assigneeIds.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {assigneeIds.map((id) => {
-                    const m = members.find((x) => x.id === id);
-                    if (!m) return null;
-                    return (
-                      <span
-                        key={id}
-                        className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800"
-                      >
-                        <AvatarThumb
-                          label={m.name}
-                          imageUrl={m.profilePictureUrl}
-                          sizeClassName="h-5 w-5"
-                          textClassName="text-[9px] font-bold"
-                        />
-                        {m.name}
-                        <button
-                          type="button"
-                          className="text-sky-500 hover:text-sky-800"
-                          onClick={() => toggleAssignee(id)}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-              <SearchableDropdown
-                key={assigneePickerKey}
-                label="เพิ่ม Assignee"
-                items={assigneeAddItems}
-                valueId=""
-                onChange={(id) => {
-                  if (!id) return;
-                  toggleAssignee(id);
-                  setAssigneePickerKey((k) => k + 1);
-                }}
-                placeholder="ค้นหาแล้วเลือกผู้รับผิดชอบ…"
-                emptyText={
-                  assigneeAddItems.length === 0
-                    ? "ไม่มีสมาชิกที่ยังไม่ได้เลือก"
-                    : "ไม่พบผล"
-                }
-                minWidthClassName="min-w-0"
-                disabled={
-                  !spaceId ||
-                  assigneesQ.isLoading ||
-                  assigneeAddItems.length === 0
-                }
-              />
-            </>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Start Date
-            </label>
-            <input
-              type="date"
-              value={startDateYmd}
-              onChange={(e) => setStartDateYmd(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Due Date
-            </label>
-            <input
-              type="date"
-              value={dueDateYmd}
-              onChange={(e) => setDueDateYmd(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Sprint Pts
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={sprintPoints}
-              onChange={(e) => setSprintPoints(e.target.value)}
-              placeholder="0"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Est. (hrs)
-            </label>
-            <input
-              type="number"
-              min={0}
-              step={0.5}
-              value={timeEstimateHours}
-              onChange={(e) => setTimeEstimateHours(e.target.value)}
-              placeholder="0.5"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Actual (hrs)
-            </label>
-            {editTaskId ? (
-              <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                โหมดแก้ไขไม่รองรับการบันทึก Actual จากหน้านี้ (จะซ้อน time log ใน ClickUp)
-              </p>
-            ) : (
-              <input
-                type="number"
-                min={0}
-                step={0.5}
-                value={actualTimeHours}
-                onChange={(e) => setActualTimeHours(e.target.value)}
-                placeholder="0.5"
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-              />
-            )}
-          </div>
-        </div>
-
-        {listDetailsQ.isLoading && listId ? (
-          <p className="text-center text-xs text-slate-500">โหลด custom fields…</p>
-        ) : null}
-
-        {customFields.map((f) => (
-          <div key={f.id}>
-            {f.type === "drop_down" ? (
-              <SearchableDropdown
-                label={f.name}
-                items={[
-                  { id: "", label: "— ไม่เลือก —", meta: "" },
-                  ...f.options.map((o) => ({
-                    id: o.value,
-                    label: o.label,
-                    meta: o.value,
-                  })),
-                ]}
-                valueId={cfValues[f.id] ?? ""}
-                onChange={(id) =>
-                  setCfValues((prev) => ({ ...prev, [f.id]: id }))
-                }
-                placeholder="— ไม่เลือก —"
-                emptyText="ไม่มีตัวเลือก"
-                minWidthClassName="min-w-0"
-              />
-            ) : f.type === "number" ? (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold uppercase text-slate-500">
-                  {f.name}
-                </label>
-                <input
-                  type="number"
-                  value={cfValues[f.id] ?? ""}
-                  onChange={(e) =>
-                    setCfValues((prev) => ({ ...prev, [f.id]: e.target.value }))
-                  }
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-                />
-              </div>
-            ) : f.type === "date" ? (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold uppercase text-slate-500">
-                  {f.name}
-                </label>
-                <input
-                  type="date"
-                  value={cfValues[f.id] ?? ""}
-                  onChange={(e) =>
-                    setCfValues((prev) => ({ ...prev, [f.id]: e.target.value }))
-                  }
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-                />
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold uppercase text-slate-500">
-                  {f.name}
-                </label>
-                <input
-                  type="text"
-                  value={cfValues[f.id] ?? ""}
-                  onChange={(e) =>
-                    setCfValues((prev) => ({ ...prev, [f.id]: e.target.value }))
-                  }
-                  placeholder={f.name}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-                />
-              </div>
-            )}
-          </div>
-        ))}
 
         <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
           <div className="flex flex-col gap-1">
@@ -1173,18 +1015,7 @@ export function CreateTaskScreen() {
         <button
           type="button"
           onClick={() => void onSave()}
-          disabled={
-            !listId ||
-            !name.trim() ||
-            createMutation.isPending ||
-            updateMutation.isPending ||
-            waitReflectMutation.isPending ||
-            syncMutation.isPending ||
-            (Boolean(editTaskId) &&
-              (taskForEditQ.isLoading ||
-                editLoadFailed ||
-                taskForEditQ.data?.kind !== "ok"))
-          }
+          disabled={saveDisabled}
           className={[
             "w-full rounded-lg py-2.5 text-sm font-semibold text-white transition disabled:bg-slate-200 disabled:text-slate-400",
             isSubTask
@@ -1200,8 +1031,10 @@ export function CreateTaskScreen() {
                 ? "กำลังยืนยัน ClickUp…"
                 : syncMutation.isPending
                   ? "กำลัง Sync…"
-                  : editTaskId
-                    ? "บันทึกการแก้ไข"
+                  : isEditMode
+                    ? isMultiEdit
+                      ? `บันทึกการแก้ไข (${rows.length})`
+                      : "บันทึกการแก้ไข"
                     : isSubTask
                       ? "➕ เพิ่ม Sub Task"
                       : "➕ เพิ่ม Task"}
