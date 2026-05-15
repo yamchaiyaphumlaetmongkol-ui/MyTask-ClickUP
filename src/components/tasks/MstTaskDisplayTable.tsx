@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import type { MstTaskPageSize, MstTaskTableRow } from "~/types/mstTaskTableRow";
 import { MST_TASK_ALL_ROWS_CAP, MST_TASK_PAGE_SIZE_OPTIONS } from "~/types/mstTaskTableRow";
 import { AvatarThumb, usePointDisplay } from "~/components/ui";
@@ -16,11 +18,20 @@ export type MstTaskDisplayTablePagination = {
   onPageSizeChange: (size: MstTaskPageSize) => void;
 };
 
+/** Optional row selection (e.g. Person Task Overview bulk edit). */
+export type MstTaskDisplayTableSelection = {
+  selectedIds: ReadonlySet<string>;
+  onToggle: (taskId: string) => void;
+  /** Select all ids on the current page, or clear selection for ids on this page if all are selected. */
+  onToggleAllOnPage: () => void;
+};
+
 type MstTaskDisplayTableProps = {
   rows: MstTaskTableRow[];
   pagination: MstTaskDisplayTablePagination;
   isLoading?: boolean;
   emptyMessage?: string;
+  selection?: MstTaskDisplayTableSelection;
 };
 
 function formatDate(iso: string | null) {
@@ -39,8 +50,10 @@ export function MstTaskDisplayTable({
   pagination,
   isLoading = false,
   emptyMessage = "ไม่พบ task",
+  selection,
 }: MstTaskDisplayTableProps) {
   const { fractionDigits } = usePointDisplay();
+  const headerSelectRef = useRef<HTMLInputElement>(null);
   const {
     page,
     pageSize,
@@ -55,6 +68,19 @@ export function MstTaskDisplayTable({
   const pageStart =
     totalCount === 0 || rows.length === 0 ? 0 : offset + 1;
   const pageEnd = totalCount === 0 || rows.length === 0 ? 0 : offset + rows.length;
+
+  const allOnPageSelected =
+    rows.length > 0 && rows.every((t) => selection?.selectedIds.has(t.id));
+  const someOnPageSelected =
+    Boolean(selection) && rows.some((t) => selection!.selectedIds.has(t.id));
+
+  useEffect(() => {
+    const el = headerSelectRef.current;
+    if (!el || !selection) return;
+    el.indeterminate = someOnPageSelected && !allOnPageSelected;
+  }, [selection, someOnPageSelected, allOnPageSelected]);
+
+  const colCount = selection ? 11 : 10;
 
   return (
     <div className="space-y-3">
@@ -118,6 +144,19 @@ export function MstTaskDisplayTable({
         <table className="w-full min-w-[1160px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+              {selection ? (
+                <th className="w-10 px-2 py-2.5">
+                  <input
+                    ref={headerSelectRef}
+                    type="checkbox"
+                    checked={allOnPageSelected}
+                    onChange={() => selection.onToggleAllOnPage()}
+                    disabled={isLoading || rows.length === 0}
+                    className="h-4 w-4 rounded border-slate-300 text-sky-600"
+                    aria-label="เลือกทั้งหน้า"
+                  />
+                </th>
+              ) : null}
               <th className="px-3 py-2.5">Space</th>
               <th className="px-3 py-2.5">Start date</th>
               <th className="px-3 py-2.5">Due date</th>
@@ -133,19 +172,30 @@ export function MstTaskDisplayTable({
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={10} className="px-3 py-8 text-center text-slate-500">
+                <td colSpan={colCount} className="px-3 py-8 text-center text-slate-500">
                   กำลังโหลด…
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-3 py-8 text-center text-slate-500">
+                <td colSpan={colCount} className="px-3 py-8 text-center text-slate-500">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               rows.map((t) => (
                 <tr key={t.id} className="hover:bg-slate-50/80">
+                  {selection ? (
+                    <td className="px-2 py-2 align-middle">
+                      <input
+                        type="checkbox"
+                        checked={selection.selectedIds.has(t.id)}
+                        onChange={() => selection.onToggle(t.id)}
+                        className="h-4 w-4 rounded border-slate-300 text-sky-600"
+                        aria-label={`เลือก ${t.name}`}
+                      />
+                    </td>
+                  ) : null}
                   <td className="px-3 py-2 text-slate-700">{t.spaceName}</td>
                   <td className="px-3 py-2 text-slate-700">{formatDate(t.startDate)}</td>
                   <td className="px-3 py-2 text-slate-700">{formatDate(t.dueDate)}</td>
