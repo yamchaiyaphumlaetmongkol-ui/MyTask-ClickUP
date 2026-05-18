@@ -41,6 +41,7 @@ export type CreateTaskGridRowProps = {
   removeTaskRow: (rowKey: string) => void;
   rowsLength: number;
   isEditMode: boolean;
+  saveInProgress: boolean;
   onSave: () => void;
 };
 
@@ -87,6 +88,7 @@ export function CreateTaskGridRow({
   removeTaskRow,
   rowsLength,
   isEditMode,
+  saveInProgress,
   onSave,
 }: CreateTaskGridRowProps) {
   const foldersQ = api.clickup.createTaskGetFolders.useQuery(
@@ -396,7 +398,10 @@ export function CreateTaskGridRow({
             value={row.name}
             onChange={(e) => patchRow(row.rowKey, { name: e.target.value })}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) void onSave();
+              if (e.key !== "Enter" || e.shiftKey || saveInProgress) return;
+              if (!(e.ctrlKey || e.metaKey)) return;
+              e.preventDefault();
+              void onSave();
             }}
             className="w-full min-w-[11rem] rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900"
             placeholder="ชื่อ *"

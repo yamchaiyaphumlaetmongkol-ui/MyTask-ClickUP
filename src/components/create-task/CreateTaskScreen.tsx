@@ -374,6 +374,8 @@ export function CreateTaskScreen() {
   const updateMutation = api.clickup.updateTask.useMutation();
   const waitReflectMutation = api.clickup.waitTaskReflectsUpdate.useMutation();
   const syncMutation = api.clickup.syncToDb.useMutation();
+  const saveInFlightRef = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const goToOverviewAndRefresh = async () => {
     await utils.taskDashboard.getPersonTaskOverview.invalidate();
@@ -523,7 +525,7 @@ export function CreateTaskScreen() {
     let okCount = 0;
     let failCount = 0;
     const failLines: string[] = [];
-    const successfulSpaceIds: string[] = [];
+    const successfulSpaceIds = new Set<string>();
 
     for (let i = 0; i < rowSnapshot.length; i++) {
       const row = rowSnapshot[i]!;
@@ -601,7 +603,7 @@ export function CreateTaskScreen() {
         }
 
         okCount++;
-        successfulSpaceIds.push(row.spaceId);
+        successfulSpaceIds.add(row.spaceId);
         if (created.warnings.length > 0) {
           failLines.push(
             `แถว ${i + 1}: คำเตือน ${created.warnings.slice(0, 2).join(" | ")}`,
@@ -616,7 +618,7 @@ export function CreateTaskScreen() {
     }
 
     if (okCount > 0) {
-      await runSyncForSpaces(successfulSpaceIds, rowSnapshot);
+      await runSyncForSpaces([...successfulSpaceIds], rowSnapshot);
     }
     if (failCount === 0 && okCount > 0) {
       showAlert(`สร้าง Task สำเร็จ ${okCount} รายการ`, "success");
@@ -662,7 +664,7 @@ export function CreateTaskScreen() {
     let okCount = 0;
     let failCount = 0;
     const failLines: string[] = [];
-    const successfulSpaceIds: string[] = [];
+    const successfulSpaceIds = new Set<string>();
 
     for (let i = 0; i < rowSnapshot.length; i++) {
       const row = rowSnapshot[i]!;
@@ -799,7 +801,7 @@ export function CreateTaskScreen() {
         }
 
         okCount++;
-        successfulSpaceIds.push(row.spaceId);
+        successfulSpaceIds.add(row.spaceId);
       } catch (err: unknown) {
         failCount++;
         failLines.push(
@@ -809,7 +811,7 @@ export function CreateTaskScreen() {
     }
 
     if (okCount > 0) {
-      await runSyncForSpaces(successfulSpaceIds, rowSnapshot);
+      await runSyncForSpaces([...successfulSpaceIds], rowSnapshot);
     }
 
     if (failCount === 0 && okCount > 0) {
@@ -832,15 +834,23 @@ export function CreateTaskScreen() {
   };
 
   const onSave = async () => {
-    const rowSnapshot = rows;
-    const allCreate = rowSnapshot.every((r) => !r.editTaskId);
-    const allEdit = rowSnapshot.every((r) => Boolean(r.editTaskId));
-    if (!allCreate && !allEdit) {
-      showAlert("ไม่สามารถปนโหมดสร้างและแก้ไขในรอบเดียวกันได้", "warning");
-      return;
+    if (saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
+    setIsSaving(true);
+    try {
+      const rowSnapshot = rows;
+      const allCreate = rowSnapshot.every((r) => !r.editTaskId);
+      const allEdit = rowSnapshot.every((r) => Boolean(r.editTaskId));
+      if (!allCreate && !allEdit) {
+        showAlert("ไม่สามารถปนโหมดสร้างและแก้ไขในรอบเดียวกันได้", "warning");
+        return;
+      }
+      if (allCreate) await onCreateAll(rowSnapshot);
+      else await onUpdateAll(rowSnapshot);
+    } finally {
+      saveInFlightRef.current = false;
+      setIsSaving(false);
     }
-    if (allCreate) await onCreateAll(rowSnapshot);
-    else await onUpdateAll(rowSnapshot);
   };
 
   const isSubTask = rows.some((r) => Boolean(r.parentTaskId));
@@ -879,6 +889,7 @@ export function CreateTaskScreen() {
     rows.some((r) => !r.spaceId || !r.folderId || !r.listId);
 
   const saveDisabled =
+    isSaving ||
     rows.some((r) => !r.name.trim()) ||
     createLocationBlocked ||
     createMutation.isPending ||
@@ -980,6 +991,7 @@ export function CreateTaskScreen() {
                   removeTaskRow={removeTaskRow}
                   rowsLength={rows.length}
                   isEditMode={isEditMode}
+                  saveInProgress={isSaving}
                   onSave={() => void onSave()}
                 />
               ))}
@@ -1023,7 +1035,9 @@ export function CreateTaskScreen() {
               : "bg-sky-600 hover:bg-sky-700",
           ].join(" ")}
         >
-          {createMutation.isPending
+          {isSaving
+            ? "กำลังดำเนินการ…"
+            : createMutation.isPending
             ? "กำลังสร้าง…"
             : updateMutation.isPending
               ? "กำลังบันทึก…"
