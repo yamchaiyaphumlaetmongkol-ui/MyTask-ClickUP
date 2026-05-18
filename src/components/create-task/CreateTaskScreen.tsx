@@ -952,8 +952,8 @@ export function CreateTaskScreen() {
                 <th className="min-w-[9rem] px-2 py-3">Start</th>
                 <th className="min-w-[9rem] px-2 py-3">Due</th>
                 <th className="min-w-[4.5rem] px-2 py-3">Pts</th>
-                <th className="min-w-[5rem] px-2 py-3">Est</th>
-                <th className="min-w-[5.5rem] px-2 py-3">Actual</th>
+                <th className="min-w-[5rem] px-2 py-3">Est hrs</th>
+                <th className="min-w-[7rem] px-2 py-3">Actual hrs</th>
                 <th className="min-w-[7rem] px-2 py-3">แนบ</th>
                 <th className="min-w-[28rem] px-2 py-3 border-l border-slate-200 bg-slate-50/80">
                   Custom fields

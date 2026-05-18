@@ -6,6 +6,7 @@ import { AvatarThumb, SearchableDropdown } from "~/components/ui";
 import { api } from "~/utils/api";
 
 import {
+  applyEstimateMdsFromEst,
   FOLDERLESS,
   type CfRow,
   type TaskDraftRow,
@@ -513,9 +514,17 @@ export function CreateTaskGridRow({
             min={0}
             step={0.5}
             value={row.timeEstimateHours}
-            onChange={(e) =>
-              patchRow(row.rowKey, { timeEstimateHours: e.target.value })
-            }
+            onChange={(e) => {
+              const timeEstimateHours = e.target.value;
+              patchRow(row.rowKey, {
+                timeEstimateHours,
+                cfValues: applyEstimateMdsFromEst(
+                  row.cfValues,
+                  customFields,
+                  timeEstimateHours,
+                ),
+              });
+            }}
             placeholder="0.5"
             className="w-full rounded-lg border border-slate-200 bg-white px-1 py-1 text-xs text-slate-900"
           />

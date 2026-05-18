@@ -103,6 +103,36 @@ export function taskDraftFromEditTask(t: {
   };
 }
 
+/** ชื่อ Custom field ตาม ClickUp / `extractEstimatePoint` */
+export const ESTIMATE_MDS_CF_NAME = "estimate mds";
+
+export function findEstimateMdsFieldId(customFields: CfRow[]): string | undefined {
+  return customFields.find(
+    (f) => f.name.trim().toLowerCase() === ESTIMATE_MDS_CF_NAME,
+  )?.id;
+}
+
+/** คืนค่า Estimate MDs จาก Est (ชม.); `""` เมื่อ Est ว่าง; `null` เมื่อ Est ไม่ใช่ตัวเลข */
+export function computeEstimateMdsFromEstHours(estHours: string): string | null {
+  const trimmed = estHours.trim();
+  if (trimmed === "") return "";
+  const h = Number(trimmed);
+  if (!Number.isFinite(h)) return null;
+  return String(h / 8);
+}
+
+export function applyEstimateMdsFromEst(
+  cfValues: Record<string, string>,
+  customFields: CfRow[],
+  timeEstimateHours: string,
+): Record<string, string> {
+  const fieldId = findEstimateMdsFieldId(customFields);
+  if (!fieldId) return cfValues;
+  const mds = computeEstimateMdsFromEstHours(timeEstimateHours);
+  if (mds === null) return cfValues;
+  return { ...cfValues, [fieldId]: mds };
+}
+
 export function buildCustomFieldUpdatesForRow(
   row: TaskDraftRow,
   customFields: CfRow[],
