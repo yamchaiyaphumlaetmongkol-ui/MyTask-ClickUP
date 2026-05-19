@@ -37,6 +37,10 @@ import {
   waitForClickupTaskToMatchExpected,
   type ClickupSyncToDbPayload,
 } from "~/server/lib/clickupTaskDbSync";
+import {
+  getSyncProgress,
+  setSyncProgress,
+} from "~/server/lib/clickupSyncProgress";
 import { z } from "zod";
 import { Buffer } from "node:buffer";
 
@@ -1468,10 +1472,30 @@ export const clickupRouter = createTRPCRouter({
         dateTo: z.string().default(""),
         userId: z.string().default("all"),
         spaceId: z.string().default("all"),
-        maxPagesPerUser: z.number().int().min(1).max(50).default(10),
+        maxPagesPerUser: z.number().int().min(1).max(100).default(30),
+        syncRunId: z.string().uuid().optional(),
       }),
     )
     .mutation(async ({ ctx, input }): Promise<ClickupSyncToDbPayload> => {
-      return executeClickupSyncToDb(ctx.db, input, { intLogMode: "per-user" });
+      try {
+        return await executeClickupSyncToDb(ctx.db, input, {
+          intLogMode: "per-user",
+          progressRunId: input.syncRunId,
+        });
+      } catch (err) {
+        if (input.syncRunId) {
+          setSyncProgress(input.syncRunId, {
+            status: "error",
+            phase: "error",
+            message:
+              err instanceof Error ? err.message : "โหลด Task ล้มเหลว",
+          });
+        }
+        throw err;
+      }
     }),
+
+  getSyncProgress: publicProcedure
+    .input(z.object({ syncRunId: z.string().uuid() }))
+    .query(({ input }) => getSyncProgress(input.syncRunId)),
 });

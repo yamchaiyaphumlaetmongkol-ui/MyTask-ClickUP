@@ -86,6 +86,7 @@ export function DataViewerScreen() {
   const [syncDateTo, setSyncDateTo] = useState(
     () => dueRangeCurrentCalendarMonth().to,
   );
+  const [activeSyncRunId, setActiveSyncRunId] = useState<string | null>(null);
 
   const me = api.userIdentity.getMe.useQuery(undefined, {
     enabled: sessionStatus === "authenticated",
@@ -149,6 +150,18 @@ export function DataViewerScreen() {
     },
   });
 
+  const syncProgressQ = api.clickup.getSyncProgress.useQuery(
+    { syncRunId: activeSyncRunId! },
+    {
+      enabled: Boolean(activeSyncRunId),
+      refetchInterval: (query) => {
+        const status = query.state.data?.status;
+        if (status === "done" || status === "error") return false;
+        return 1000;
+      },
+    },
+  );
+
   const syncMutation = api.clickup.syncToDb.useMutation({
     onSuccess: async (result) => {
       await Promise.all([
@@ -166,7 +179,34 @@ export function DataViewerScreen() {
     onError: (err) => {
       showAlert(`โหลด Task ล้มเหลว: ${err.message}`, "error");
     },
+    onSettled: () => {
+      window.setTimeout(() => setActiveSyncRunId(null), 2500);
+    },
   });
+
+  const startSync = useCallback(
+    (input: {
+      userId: string;
+      spaceId: string;
+      dateFrom: string;
+      dateTo: string;
+    }) => {
+      const syncRunId = crypto.randomUUID();
+      setActiveSyncRunId(syncRunId);
+      syncMutation.mutate({ ...input, syncRunId });
+    },
+    [syncMutation],
+  );
+
+  const syncProgress = syncProgressQ.data;
+  const showSyncProgress =
+    syncMutation.isPending ||
+    (syncProgress != null &&
+      (syncProgress.status === "running" || syncProgress.status === "done"));
+  const syncProgressMessage =
+    syncProgress?.message ??
+    (syncMutation.isPending ? "กำลัง sync จาก ClickUp…" : "");
+  const syncProgressPercent = syncProgress?.percent ?? 0;
 
   const users = useMemo(() => data?.rows.mstUser ?? [], [data]);
   const spaces = useMemo(() => data?.rows.mstSpace ?? [], [data]);
@@ -414,9 +454,9 @@ export function DataViewerScreen() {
       {activeTable === "mstTask" && (
         <AppCard className="flex flex-col gap-3 p-3 bg-sky-50/50 border-sky-100">
         <p className="text-xs text-slate-600">
-          Load Task กรองจาก ClickUp และลบ/อัปเดต MST_TASK ตาม{" "}
-          <span className="font-medium text-slate-800">due date</span> ในช่วงวันที่ (งานไม่มี due
-          date จะไม่ถูกดึงเข้าช่วง)
+          Load Task ดึงจาก ClickUp ตาม{" "}
+          <span className="font-medium text-slate-800">due date</span> แล้ว upsert — ลบเฉพาะงาน
+          ที่ไม่มีใน ClickUp หลัง sync สำเร็จต่อ user (งานไม่มี due date จะไม่ถูกดึง)
         </p>
         <div className="flex flex-wrap items-center gap-3">
         <SearchableDropdown
@@ -462,7 +502,7 @@ export function DataViewerScreen() {
             <button
               type="button"
               onClick={() =>
-                syncMutation.mutate({
+                startSync({
                   userId: "all",
                   spaceId: "all",
                   dateFrom: "",
@@ -478,7 +518,7 @@ export function DataViewerScreen() {
             <button
               type="button"
               onClick={() =>
-                syncMutation.mutate({
+                startSync({
                   userId: syncUserId,
                   spaceId: syncSpaceId,
                   dateFrom: syncDateFrom,
@@ -492,6 +532,30 @@ export function DataViewerScreen() {
             </button>
           </div>
         </div>
+        {showSyncProgress ? (
+          <div className="rounded-lg border border-sky-200 bg-white/80 px-3 py-2">
+            <p className="text-sm font-medium text-sky-900">{syncProgressMessage}</p>
+            {syncProgress && syncProgress.totalUsers > 0 ? (
+              <p className="mt-0.5 text-xs text-slate-600">
+                ผู้ใช้ {syncProgress.currentUserIndex}/{syncProgress.totalUsers}
+                {syncProgress.currentUserName
+                  ? ` — ${syncProgress.currentUserName}`
+                  : ""}
+              </p>
+            ) : null}
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sky-100">
+              <div
+                className="h-full bg-sky-600 transition-all duration-300 ease-out"
+                style={{
+                  width: `${Math.min(100, Math.max(0, syncProgressPercent))}%`,
+                }}
+              />
+            </div>
+            <p className="mt-1 text-right text-xs tabular-nums text-slate-500">
+              {Math.round(syncProgressPercent)}%
+            </p>
+          </div>
+        ) : null}
         </AppCard>
       )}
 

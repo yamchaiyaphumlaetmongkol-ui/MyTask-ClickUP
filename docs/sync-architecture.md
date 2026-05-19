@@ -14,9 +14,14 @@ Sync runs only when triggered from the app (or any caller of the same tRPC proce
 
 | Entry point | How it calls the shared sync |
 |-------------|------------------------------|
-| Data Viewer “Load Task” | tRPC `clickup.syncToDb` → `executeClickupSyncToDb(..., { intLogMode: "per-user" })` |
+| Data Viewer “Load Task” | tRPC `clickup.syncToDb` (optional `syncRunId`) → `executeClickupSyncToDb(..., { intLogMode: "per-user", progressRunId })` |
+| Data Viewer progress poll | tRPC `clickup.getSyncProgress` → in-memory store in [`clickupSyncProgress.ts`](../src/server/lib/clickupSyncProgress.ts) |
 
 The implementation lives in **`executeClickupSyncToDb`** in [`src/server/lib/clickupTaskDbSync.ts`](../src/server/lib/clickupTaskDbSync.ts).
+
+### DB persist (performance)
+
+Tasks validated per user are saved via **`persistValidatedTasks`**: chunks of `CLICKUP_SYNC_DB_CHUNK_SIZE` (50) per Prisma transaction. Each chunk upserts `MST_TASK` rows, then one `deleteMany` + one `createMany` for `MST_TASK_ASSIGNEE` (batch assignees). Timeout per chunk: 30s.
 
 ## Fetch flow (high level)
 
@@ -47,10 +52,10 @@ flowchart LR
 
 1. **Load scope** from `MST_USER` / `MST_SPACE` (Active). Logged at run start (`[ClickUpSync] MST scope loaded`).
 2. **Intersect** with ClickUp team members and team spaces (for master upserts and display names).
-3. **Delete** existing `MST_TASK` rows in the same assignee + space + due-date window before re-pulling (per configured range and filters).
-4. **Per configured user**: for each **chunk** of space ids (max 25 `space_ids[]` per request), paginate ClickUp tasks with `assignees[]`, `space_ids[]`, and due-date query params.
-5. **Process**: dedupe by task id; enforce due date and space id against MST scope; upsert `MST_TASK` and ensure `MST_SPACE` exists from task payload when needed.
-6. **Log**: `MST_INT` with `intLogMode: "per-user"` from the Data Viewer path; structured console log `[ClickUpSync] run complete` with counters.
+3. **Per configured user**: fetch ClickUp tasks until `last_page` (safety cap: `maxPagesPerUser` per space chunk, default 30).
+4. **Process**: dedupe by task id; enforce due date and space id against MST scope; upsert `MST_TASK` in DB chunks (50 per transaction, batched assignees).
+5. **Orphan delete** (per user, only after upsert succeeds): remove `MST_TASK` in the assignee + space + due-date window whose ids were **not** in this user’s synced set. No global delete before sync — failed runs keep prior DB rows.
+6. **Log**: `MST_INT` with `intLogMode: "per-user"`; `[ClickUpSync] run complete` with counters. If pagination is truncated, sync returns `error` (incomplete fetch).
 
 ## Environment
 
@@ -61,4 +66,11 @@ Required for ClickUp sync when using the app: `CLICKUP_API_TOKEN`, `CLICKUP_TEAM
 ### Library — `src/server/lib/clickupTaskDbSync.ts`
 
 - `fetchClickupTeamTasksJson` — supports chunked `space_ids[]`, optional due-date range.
-- `executeClickupSyncToDb` — full sync pipeline and stats.
+- `fetchAllClickupTasksForUser` — paginate until `last_page` (or empty page).
+- `persistValidatedTasks` — chunked DB writes with batched assignee rows.
+- `deleteOrphanMstTasksForUser` — per-user cleanup after successful upsert.
+- `executeClickupSyncToDb` — full sync pipeline and stats; updates progress when `progressRunId` is set.
+
+### Progress — `src/server/lib/clickupSyncProgress.ts`
+
+In-memory map keyed by `syncRunId` (TTL ~10 min). Phases: `scope`, `delete`, `fetch`, `save`, `done`, `error`. Used by Data Viewer while `syncToDb` runs (client polls every 1s).

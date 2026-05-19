@@ -6,6 +6,11 @@ import {
 } from "~/server/api/lib/clickupMembers";
 import { mapClickupSpacesPayload } from "~/server/api/lib/clickupSpaces";
 import { env } from "~/env";
+import {
+  computeSyncPercent,
+  initSyncProgress,
+  setSyncProgress,
+} from "~/server/lib/clickupSyncProgress";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
@@ -15,6 +20,9 @@ export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 190;
 
 /** จำกัด space_ids[] ต่อคำขอเพื่อลดความเสี่ยง URL ยาวเกิน */
 export const CLICKUP_SPACE_IDS_CHUNK = 25;
+
+/** จำนวน task ต่อ Prisma transaction ตอนบันทึกลง DB */
+export const CLICKUP_SYNC_DB_CHUNK_SIZE = 50;
 
 /** ClickUp ใช้ due_date_gt / due_date_lt แบบ strict — ขยาย query ±1 วันแล้วกรองฝั่งแอปด้วย dueDateStartMs/dueDateEndMs */
 export const CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS = 24 * 60 * 60 * 1000;
@@ -101,6 +109,276 @@ function chunkStringIds(ids: string[], chunkSize: number): string[][] {
   return out;
 }
 
+function chunkArray<T>(items: T[], chunkSize: number): T[][] {
+  if (items.length === 0) return [];
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += chunkSize) {
+    out.push(items.slice(i, i + chunkSize));
+  }
+  return out;
+}
+
+export type ValidatedClickupTask = {
+  id: string;
+  taskName: string;
+  assignee?: string;
+  assigneeId?: string;
+  spaceId?: string;
+  spaceName?: string | null;
+  startDate?: Date;
+  dueDate?: Date;
+  priority?: string;
+  status?: string;
+  actualPoint: number;
+  estimatePoint: number;
+  timeTrackedMs: number;
+  url?: string | null;
+  assigneeRows: Array<{ id: string; name: string }>;
+};
+
+export type PersistValidatedTasksResult = {
+  inserted: number;
+  updated: number;
+};
+
+export type PersistValidatedTasksOptions = {
+  onChunkProgress?: (info: {
+    chunkIndex: number;
+    totalChunks: number;
+  }) => void;
+};
+
+/** บันทึก tasks แบบ chunk — batch assignee delete/create ต่อ chunk */
+export async function persistValidatedTasks(
+  db: PrismaClient,
+  validatedTasks: ValidatedClickupTask[],
+  existingIds: Set<string>,
+  opts?: PersistValidatedTasksOptions,
+): Promise<PersistValidatedTasksResult> {
+  if (validatedTasks.length === 0) {
+    return { inserted: 0, updated: 0 };
+  }
+
+  const chunks = chunkArray(validatedTasks, CLICKUP_SYNC_DB_CHUNK_SIZE);
+  let inserted = 0;
+  let updated = 0;
+
+  for (let ci = 0; ci < chunks.length; ci += 1) {
+    const chunk = chunks[ci]!;
+    opts?.onChunkProgress?.({
+      chunkIndex: ci + 1,
+      totalChunks: chunks.length,
+    });
+
+    const uniqueSpaces = new Map<string, string>();
+    for (const t of chunk) {
+      if (t.spaceId && t.spaceName) {
+        uniqueSpaces.set(t.spaceId, t.spaceName);
+      }
+    }
+
+    await db.$transaction(
+      async (tx) => {
+        for (const [spaceId, spaceName] of uniqueSpaces) {
+          await tx.mstSpace.upsert({
+            where: { id: spaceId },
+            create: {
+              id: spaceId,
+              name: spaceName,
+              status: "Active",
+            },
+            update: { name: spaceName },
+          });
+        }
+
+        for (const task of chunk) {
+          const { spaceName: _sn, assigneeRows: _ar, ...taskData } = task;
+          await tx.mstTask.upsert({
+            where: { id: taskData.id },
+            create: taskData,
+            update: taskData,
+          });
+        }
+
+        const taskIds = chunk.map((t) => t.id);
+        await tx.mstTaskAssignee.deleteMany({
+          where: { taskId: { in: taskIds } },
+        });
+
+        const assigneeData: Prisma.MstTaskAssigneeCreateManyInput[] = [];
+        for (const task of chunk) {
+          const sn = task.spaceName ?? null;
+          for (const r of task.assigneeRows) {
+            assigneeData.push({
+              id: crypto.randomUUID(),
+              taskId: task.id,
+              assigneeId: r.id,
+              assigneeName: r.name,
+              spaceId: task.spaceId ?? null,
+              spaceName: sn,
+            });
+          }
+        }
+
+        if (assigneeData.length > 0) {
+          await tx.mstTaskAssignee.createMany({
+            data: assigneeData,
+            skipDuplicates: true,
+          });
+        }
+      },
+      { timeout: 30_000, maxWait: 10_000 },
+    );
+
+    for (const task of chunk) {
+      if (existingIds.has(task.id)) {
+        updated += 1;
+      } else {
+        inserted += 1;
+      }
+    }
+  }
+
+  return { inserted, updated };
+}
+
+function clickupTasksResponseIsLastPage(data: unknown): boolean {
+  if (!data || typeof data !== "object") return true;
+  const lastPage = (data as { last_page?: unknown }).last_page;
+  return typeof lastPage === "boolean" ? lastPage : false;
+}
+
+/** เงื่อนไขลบงานใน DB ที่ไม่อยู่ในชุด sync ล่าสุดของ user นี้ */
+export function buildOrphanDeleteWhereForUser(
+  userId: string,
+  syncedTaskIds: string[],
+  spaceIdsForDelete: string[],
+  dueDateStartMs?: number,
+  dueDateEndMs?: number,
+): Prisma.MstTaskWhereInput {
+  const where: Prisma.MstTaskWhereInput = {
+    assignees: { some: { assigneeId: userId } },
+  };
+  if (syncedTaskIds.length > 0) {
+    where.id = { notIn: syncedTaskIds };
+  }
+  if (spaceIdsForDelete.length > 0) {
+    where.spaceId = { in: spaceIdsForDelete };
+  }
+  if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
+    where.dueDate = {};
+    if (dueDateStartMs !== undefined) {
+      where.dueDate.gte = new Date(dueDateStartMs);
+    }
+    if (dueDateEndMs !== undefined) {
+      where.dueDate.lte = new Date(dueDateEndMs);
+    }
+  }
+  return where;
+}
+
+export async function deleteOrphanMstTasksForUser(
+  db: PrismaClient,
+  userId: string,
+  syncedTaskIds: string[],
+  spaceIdsForDelete: string[],
+  dueDateStartMs?: number,
+  dueDateEndMs?: number,
+): Promise<number> {
+  if (spaceIdsForDelete.length === 0) return 0;
+  const del = await db.mstTask.deleteMany({
+    where: buildOrphanDeleteWhereForUser(
+      userId,
+      syncedTaskIds,
+      spaceIdsForDelete,
+      dueDateStartMs,
+      dueDateEndMs,
+    ),
+  });
+  return del.count;
+}
+
+export type FetchUserClickupTasksResult =
+  | { ok: true; rows: Record<string, unknown>[]; truncated: boolean }
+  | { ok: false; skipped?: string; status?: number; body?: string };
+
+/** ดึง task จาก ClickUp จนหมดหน้า (ใช้ last_page) ภายใน safety cap ต่อ space chunk */
+export async function fetchAllClickupTasksForUser(opts: {
+  assigneeId: string;
+  spaceChunks: string[][];
+  dueDateStartMs?: number;
+  dueDateEndMs?: number;
+  maxPagesPerChunk: number;
+}): Promise<FetchUserClickupTasksResult> {
+  const allRows: Record<string, unknown>[] = [];
+  let truncated = false;
+
+  const dueStart =
+    opts.dueDateStartMs !== undefined
+      ? opts.dueDateStartMs - CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
+      : undefined;
+  const dueEnd =
+    opts.dueDateEndMs !== undefined
+      ? opts.dueDateEndMs + CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
+      : undefined;
+
+  for (const spaceIdChunk of opts.spaceChunks) {
+    let page = 0;
+    let chunkDone = false;
+    while (!chunkDone) {
+      if (page >= opts.maxPagesPerChunk) {
+        truncated = true;
+        chunkDone = true;
+        break;
+      }
+
+      const r = await fetchClickupTeamTasksJson({
+        assigneeId: opts.assigneeId,
+        spaceIds: spaceIdChunk,
+        dueDateStart: dueStart,
+        dueDateEnd: dueEnd,
+        page,
+      });
+
+      if (!r.ok) {
+        return {
+          ok: false,
+          skipped: r.skipped,
+          status: r.status,
+          body: r.body,
+        };
+      }
+
+      const data = r.data;
+      if (!data || typeof data !== "object") {
+        chunkDone = true;
+        break;
+      }
+
+      const tasks = (data as { tasks?: unknown }).tasks;
+      if (!Array.isArray(tasks) || tasks.length === 0) {
+        chunkDone = true;
+        break;
+      }
+
+      for (const t of tasks) {
+        if (t && typeof t === "object") {
+          allRows.push(t as Record<string, unknown>);
+        }
+      }
+
+      if (clickupTasksResponseIsLastPage(data)) {
+        chunkDone = true;
+        break;
+      }
+
+      page += 1;
+    }
+  }
+
+  return { ok: true, rows: allRows, truncated };
+}
+
 export type ClickupSyncToDbPayload =
   | {
       kind: "ok";
@@ -125,6 +403,8 @@ export type ClickupSyncIntLogMode = "per-user" | "aggregate";
 
 export type ExecuteClickupSyncToDbOptions = {
   intLogMode?: ClickupSyncIntLogMode;
+  /** Client-provided id for in-memory progress polling */
+  progressRunId?: string;
 };
 
 export async function fetchClickupTeamJson(): Promise<
@@ -1043,8 +1323,16 @@ export async function executeClickupSyncToDb(
   },
   execOpts?: ExecuteClickupSyncToDbOptions,
 ): Promise<ClickupSyncToDbPayload> {
-  const syncRunId = crypto.randomUUID();
+  const syncRunId = execOpts?.progressRunId ?? crypto.randomUUID();
+  const progressRunId = execOpts?.progressRunId;
   const intLogMode = execOpts?.intLogMode ?? "per-user";
+
+  const reportProgress = (
+    partial: Parameters<typeof setSyncProgress>[1],
+  ): void => {
+    if (!progressRunId) return;
+    setSyncProgress(progressRunId, partial);
+  };
 
   const [teamR, spaceR] = await Promise.all([
     fetchClickupTeamJson(),
@@ -1123,6 +1411,12 @@ export async function executeClickupSyncToDb(
     stats.scopedSpaceCount = activeDbSpaces.length;
     stats.effectiveMemberCount = effectiveMembers.length;
     stats.effectiveSpaceCount = effectiveSpaces.length;
+    reportProgress({
+      status: "done",
+      phase: "done",
+      message: "ไม่มี user/space ที่ต้อง sync",
+      percent: 100,
+    });
     return {
       kind: "ok",
       teamName,
@@ -1136,6 +1430,10 @@ export async function executeClickupSyncToDb(
       deletedTasks: 0,
       stats,
     };
+  }
+
+  if (progressRunId) {
+    initSyncProgress(progressRunId, effectiveMembers.length);
   }
 
   for (const u of effectiveMembers) {
@@ -1227,47 +1525,13 @@ export async function executeClickupSyncToDb(
     ? `dueDate last ${CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS}d (rolling→now)`
     : `${input.dateFrom || "…"}→${input.dateTo || "…"} (dueDate Asia/Bangkok day)`;
 
-  const userIdsForDelete =
-    input.userId !== "all"
-      ? [input.userId].filter((id) => scopedUserIds.has(id))
-      : [...scopedUserIds];
-
   const spaceIdsForDelete =
     input.spaceId !== "all"
       ? [input.spaceId].filter((id) => scopedSpaceIds.has(id))
       : [...scopedSpaceIds];
 
-  const deleteWhere: Prisma.MstTaskWhereInput = {};
-  if (userIdsForDelete.length > 0) {
-    deleteWhere.assignees = {
-      some: { assigneeId: { in: userIdsForDelete } },
-    };
-  }
-  if (spaceIdsForDelete.length > 0) {
-    deleteWhere.spaceId = { in: spaceIdsForDelete };
-  }
-
-  if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
-    deleteWhere.dueDate = {};
-    if (dueDateStartMs !== undefined) {
-      deleteWhere.dueDate.gte = new Date(dueDateStartMs);
-    }
-    if (dueDateEndMs !== undefined) {
-      deleteWhere.dueDate.lte = new Date(dueDateEndMs);
-    }
-  }
-
+  /** ลบ orphan ต่อ user หลัง upsert สำเร็จ — ไม่ลบทั้งก้อนก่อน sync */
   let deletedTasks = 0;
-  if (userIdsForDelete.length > 0 && spaceIdsForDelete.length > 0) {
-    const del = await db.mstTask.deleteMany({
-      where: deleteWhere,
-    });
-    deletedTasks = del.count;
-    console.log(
-      "[ClickUpSync] MST_TASK deleteMany",
-      JSON.stringify({ syncRunId, deletedTasks }),
-    );
-  }
 
   const spaceChunks = chunkStringIds(apiSpaceIds, CLICKUP_SPACE_IDS_CHUNK);
   const maxPagesPerChunk = Math.max(1, input.maxPagesPerUser);
@@ -1282,44 +1546,58 @@ export async function executeClickupSyncToDb(
   let totalFinalUpserts = 0;
   let totalLogRows = 0;
 
-  for (const u of effectiveMembers) {
+  for (let userIdx = 0; userIdx < effectiveMembers.length; userIdx += 1) {
+    const u = effectiveMembers[userIdx]!;
     console.log(`[ClickUpSync] Syncing user: ${u.name} (${u.id})`);
-    const allRows: Record<string, unknown>[] = [];
 
-    // 1. Fetch tasks from ClickUp
-    for (const spaceIdChunk of spaceChunks) {
-      for (let page = 0; page < maxPagesPerChunk; page += 1) {
-        const r = await fetchClickupTeamTasksJson({
-          assigneeId: u.id,
-          spaceIds: spaceIdChunk,
-          dueDateStart:
-            dueDateStartMs !== undefined
-              ? dueDateStartMs - CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
-              : undefined,
-          dueDateEnd:
-            dueDateEndMs !== undefined
-              ? dueDateEndMs + CLICKUP_TASK_DUE_DATE_GT_LT_PAD_MS
-              : undefined,
-          page,
-        });
-        if (!r.ok) {
-          console.error(`[ClickUpSync] Error fetching tasks for user ${u.name}:`, r.body);
-          if (r.skipped) return { kind: "skipped", message: r.skipped };
-          return { kind: "error", status: r.status ?? 0, body: r.body ?? "" };
-        }
+    reportProgress({
+      phase: "fetch",
+      message: `ดึงจาก ClickUp: ${u.name} (${userIdx + 1}/${effectiveMembers.length})`,
+      currentUserIndex: userIdx + 1,
+      totalUsers: effectiveMembers.length,
+      currentUserName: u.name,
+      percent: computeSyncPercent({
+        totalUsers: effectiveMembers.length,
+        userIndex: userIdx,
+        phase: "fetch",
+      }),
+    });
 
-        const data = r.data;
-        if (!data || typeof data !== "object") break;
-        const tasks = (data as { tasks?: unknown }).tasks;
-        if (!Array.isArray(tasks) || tasks.length === 0) break;
-        for (const t of tasks) {
-          if (t && typeof t === "object") {
-            allRows.push(t as Record<string, unknown>);
-          }
-        }
+    // 1. Fetch tasks from ClickUp (ทุกหน้าจน last_page)
+    const fetchResult = await fetchAllClickupTasksForUser({
+      assigneeId: u.id,
+      spaceChunks,
+      dueDateStartMs,
+      dueDateEndMs,
+      maxPagesPerChunk,
+    });
+
+    if (!fetchResult.ok) {
+      console.error(
+        `[ClickUpSync] Error fetching tasks for user ${u.name}:`,
+        fetchResult.body,
+      );
+      if (fetchResult.skipped) {
+        return { kind: "skipped", message: fetchResult.skipped };
       }
+      return {
+        kind: "error",
+        status: fetchResult.status ?? 0,
+        body: fetchResult.body ?? "",
+      };
     }
 
+    if (fetchResult.truncated) {
+      const msg = `ดึง ClickUp ไม่ครบสำหรับ ${u.name} (เกิน ${maxPagesPerChunk} หน้าต่อ space chunk) — เพิ่ม maxPagesPerUser`;
+      reportProgress({
+        status: "error",
+        phase: "error",
+        message: msg,
+      });
+      return { kind: "error", status: 0, body: msg };
+    }
+
+    const allRows = fetchResult.rows;
     const clickupTaskCount = allRows.length;
     totalRawFromApi += clickupTaskCount;
 
@@ -1333,7 +1611,7 @@ export async function executeClickupSyncToDb(
     totalDedupeDropped += duplicateCount;
 
     // 3. Validate and Standardize
-    const validatedTasks: any[] = [];
+    const validatedTasks: ValidatedClickupTask[] = [];
     let userDueDateFiltered = 0;
     let userSpaceFiltered = 0;
     let userAssigneeMismatch = 0;
@@ -1415,102 +1693,125 @@ export async function executeClickupSyncToDb(
        console.warn(`[ClickUpSync] Count Mismatch for user ${u.name}: validated(${validatedCount}) + filtered(${userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch}) != unique(${unique.size})`);
     }
 
-    // 4. Save to DB using Transaction
+    // 4. Save to DB (chunked transactions) แล้วลบ orphan เฉพาะเมื่อบันทึกสำเร็จ
     let userInserted = 0;
     let userUpdated = 0;
+    const syncedIds = validatedTasks.map((t) => t.id);
 
-    if (validatedTasks.length > 0) {
-      // Find existing tasks to distinguish between insert and update
-      const existingTasks = await db.mstTask.findMany({
-        where: { id: { in: validatedTasks.map((t) => t.id) } },
-        select: { id: true },
-      });
-      const existingIds = new Set(existingTasks.map((et) => et.id));
+    try {
+      if (validatedTasks.length > 0) {
+        const existingTasks = await db.mstTask.findMany({
+          where: { id: { in: syncedIds } },
+          select: { id: true },
+        });
+        const existingIds = new Set(existingTasks.map((et) => et.id));
 
-      // Collect unique spaces to avoid redundant upserts
-      const uniqueSpaces = new Map<string, string>();
-      for (const t of validatedTasks) {
-        if (t.spaceId && t.spaceName) {
-          uniqueSpaces.set(t.spaceId, t.spaceName);
-        }
+        const totalChunks = Math.max(
+          1,
+          Math.ceil(validatedTasks.length / CLICKUP_SYNC_DB_CHUNK_SIZE),
+        );
+
+        reportProgress({
+          phase: "save",
+          message: `บันทึก DB: ${u.name} — 0/${totalChunks} ชุด`,
+          currentChunkIndex: 0,
+          totalChunks,
+          percent: computeSyncPercent({
+            totalUsers: effectiveMembers.length,
+            userIndex: userIdx,
+            phase: "save",
+            chunkIndex: 0,
+            totalChunks,
+          }),
+        });
+
+        const persistResult = await persistValidatedTasks(
+          db,
+          validatedTasks,
+          existingIds,
+          {
+            onChunkProgress: ({ chunkIndex, totalChunks: tc }) => {
+              reportProgress({
+                phase: "save",
+                message: `บันทึก DB: ${u.name} — ชุด ${chunkIndex}/${tc}`,
+                currentChunkIndex: chunkIndex,
+                totalChunks: tc,
+                percent: computeSyncPercent({
+                  totalUsers: effectiveMembers.length,
+                  userIndex: userIdx,
+                  phase: "save",
+                  chunkIndex: chunkIndex - 1,
+                  totalChunks: tc,
+                }),
+              });
+            },
+          },
+        );
+
+        userInserted = persistResult.inserted;
+        userUpdated = persistResult.updated;
       }
 
-      await db.$transaction(
-        async (tx) => {
-          // 1. Upsert unique spaces first
-          for (const [spaceId, spaceName] of uniqueSpaces) {
-            await tx.mstSpace.upsert({
-              where: { id: spaceId },
-              create: {
-                id: spaceId,
-                name: spaceName,
-                status: "Active",
-              },
-              update: {
-                name: spaceName,
-              },
-            });
-          }
+      reportProgress({
+        phase: "delete",
+        message: `ลบงานที่ไม่มีใน ClickUp: ${u.name}…`,
+        percent: computeSyncPercent({
+          totalUsers: effectiveMembers.length,
+          userIndex: userIdx,
+          phase: "delete",
+        }),
+      });
 
-          // 2. Upsert tasks + assignee rows
-          for (const task of validatedTasks) {
-            const { spaceName: sn, assigneeRows, ...taskData } = task as {
-              spaceName?: string | null;
-              assigneeRows: Array<{ id: string; name: string }>;
-              id: string;
-              taskName: string;
-              assignee?: string;
-              assigneeId?: string;
-              spaceId?: string;
-              startDate?: Date;
-              dueDate?: Date;
-              priority?: string;
-              status?: string;
-              actualPoint: number;
-              estimatePoint: number;
-              timeTrackedMs: number;
-              url?: string | null;
-            };
-            await tx.mstTask.upsert({
-              where: { id: taskData.id },
-              create: taskData,
-              update: taskData,
-            });
-
-            await tx.mstTaskAssignee.deleteMany({
-              where: { taskId: taskData.id },
-            });
-
-            if (assigneeRows.length > 0) {
-              await tx.mstTaskAssignee.createMany({
-                data: assigneeRows.map((r) => ({
-                  id: crypto.randomUUID(),
-                  taskId: taskData.id,
-                  assigneeId: r.id,
-                  assigneeName: r.name,
-                  spaceId: taskData.spaceId ?? null,
-                  spaceName: sn ?? null,
-                })),
-                skipDuplicates: true,
-              });
-            }
-
-            if (existingIds.has(taskData.id)) {
-              userUpdated += 1;
-            } else {
-              userInserted += 1;
-            }
-          }
-        },
-        { timeout: 60000 }, // Increase timeout to 60s to handle large batches
+      const userOrphansDeleted = await deleteOrphanMstTasksForUser(
+        db,
+        u.id,
+        syncedIds,
+        spaceIdsForDelete,
+        dueDateStartMs,
+        dueDateEndMs,
       );
+      deletedTasks += userOrphansDeleted;
+
+      console.log(
+        "[ClickUpSync] orphan delete",
+        JSON.stringify({
+          syncRunId,
+          userId: u.id,
+          userOrphansDeleted,
+          syncedCount: syncedIds.length,
+        }),
+      );
+
+      reportProgress({
+        phase: "delete",
+        message: `ลบงาน orphan ของ ${u.name} แล้ว ${userOrphansDeleted} รายการ`,
+        deletedTasks,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "บันทึก DB ล้มเหลว — ข้อมูลเดิมของ user นี้ยังอยู่";
+      reportProgress({
+        status: "error",
+        phase: "error",
+        message: `${u.name}: ${msg}`,
+      });
+      throw err;
     }
 
     totalInserted += userInserted;
     totalUpdated += userUpdated;
-    totalFinalUpserts += (userInserted + userUpdated);
+    totalFinalUpserts += userInserted + userUpdated;
 
-    console.log(`[ClickUpSync] User ${u.name} sync result: inserted=${userInserted}, updated=${userUpdated}`);
+    reportProgress({
+      tasksSaved: totalFinalUpserts,
+      deletedTasks,
+    });
+
+    console.log(
+      `[ClickUpSync] User ${u.name} sync result: inserted=${userInserted}, updated=${userUpdated}`,
+    );
 
     if (intLogMode === "per-user") {
       await db.mstInt.create({
@@ -1571,6 +1872,15 @@ export async function executeClickupSyncToDb(
       rangeLabel,
     }),
   );
+
+  reportProgress({
+    status: "done",
+    phase: "done",
+    message: `เสร็จสิ้น — บันทึก ${totalFinalUpserts} tasks`,
+    percent: 100,
+    tasksSaved: totalFinalUpserts,
+    deletedTasks,
+  });
 
   return {
     kind: "ok",
