@@ -25,6 +25,48 @@ export const MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL = `
 )
 `.trim();
 
+/**
+ * One LATERAL pass over MST_TASK_ASSIGNEE per task row (vs two correlated subqueries).
+ * Outer query must alias MST_TASK as `t`; read assignees / assigneePeople from alias `ap`.
+ */
+export const MST_TASK_ASSIGNEE_LATERAL_JOIN_SQL = `
+LEFT JOIN LATERAL (
+  WITH per AS (
+    SELECT DISTINCT ON (a."ASSIGNEE_ID")
+      TRIM(COALESCE(a."ASSIGNEE_NAME", '')) AS name_raw,
+      COALESCE(NULLIF(TRIM(a."ASSIGNEE_NAME"), ''), u."name", a."ASSIGNEE_ID") AS disp,
+      u."profilePictureUrl" AS pic,
+      a."ASSIGNEE_ID" AS aid
+    FROM "MST_TASK_ASSIGNEE" a
+    LEFT JOIN "MST_USER" u ON u."id" = a."ASSIGNEE_ID"
+    WHERE a."TASK_ID" = t."id"
+    ORDER BY a."ASSIGNEE_ID"
+  )
+  SELECT
+    COALESCE(
+      NULLIF(
+        (
+          SELECT STRING_AGG(sub.n, ', ' ORDER BY sub.n)
+          FROM (SELECT DISTINCT p.name_raw AS n FROM per p WHERE p.name_raw <> '') sub
+        ),
+        ''
+      ),
+      NULLIF(TRIM(COALESCE(t."assignee", '')), ''),
+      '-'
+    ) AS assignees,
+    COALESCE(
+      (
+        SELECT json_agg(
+          json_build_object('id', p.aid, 'name', p.disp, 'profilePictureUrl', p.pic)
+          ORDER BY p.disp
+        )
+        FROM per p
+      ),
+      '[]'::json
+    ) AS "assigneePeople"
+) ap ON TRUE
+`.trim();
+
 export function parseAssigneePeopleJson(raw: unknown): MstTaskAssigneeChip[] {
   if (raw == null) return [];
   if (Array.isArray(raw)) {

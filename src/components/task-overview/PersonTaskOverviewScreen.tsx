@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -73,7 +74,13 @@ export function PersonTaskOverviewScreen() {
   const canQuery = Boolean(assigneeId);
   const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
     { assigneeId, spaceId, month, year, page, pageSize, statuses: statusesForApi },
-    { enabled: canQuery, staleTime: 30_000, refetchOnWindowFocus: false },
+    {
+      enabled: canQuery,
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      // คงตาราง/summary ชุดก่อนหน้าระหว่างเปลี่ยน filter หรือหน้า — รู้สึกเร็วขึ้นทันที
+      placeholderData: keepPreviousData,
+    },
   );
 
   useEffect(() => {

@@ -35,6 +35,24 @@ function monthRangeYmd(): { from: string; to: string } {
   return { from: formatLocalYmd(first), to: formatLocalYmd(last) };
 }
 
+/** Due from/to (sync) = วันที่ due น้อยสุด / มากสุด จากแถวในตาราง */
+function dueDateSyncRangeFromYmds(ymds: string[]): { from: string; to: string } | null {
+  const msList: number[] = [];
+  for (const ymd of ymds) {
+    const trimmed = ymd.trim();
+    if (!trimmed) continue;
+    const ms = ymdToMs(trimmed);
+    if (ms != null) msList.push(ms);
+  }
+  if (msList.length === 0) return null;
+  const min = Math.min(...msList);
+  const max = Math.max(...msList);
+  return {
+    from: formatLocalYmd(new Date(min)),
+    to: formatLocalYmd(new Date(max)),
+  };
+}
+
 function ymdToMs(ymd: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
   if (!m) return null;
@@ -154,6 +172,25 @@ export function CreateTaskScreen() {
   const [dueFrom, setDueFrom] = useState<string>(initialRange.from);
   const [dueTo, setDueTo] = useState<string>(initialRange.to);
 
+  const rowDueDatesKey = useMemo(
+    () => rows.map((r) => r.dueDateYmd.trim()).join("|"),
+    [rows],
+  );
+
+  useEffect(() => {
+    const fromRows = dueDateSyncRangeFromYmds(rows.map((r) => r.dueDateYmd));
+    if (fromRows) {
+      setDueFrom(fromRows.from);
+      setDueTo(fromRows.to);
+      return;
+    }
+    if (!isEditMode) {
+      const month = monthRangeYmd();
+      setDueFrom(month.from);
+      setDueTo(month.to);
+    }
+  }, [rowDueDatesKey, isEditMode]);
+
   const me = api.userIdentity.getMe.useQuery(undefined, {
     enabled: sessionStatus === "authenticated",
     staleTime: 15_000,
@@ -211,9 +248,6 @@ export function CreateTaskScreen() {
     hydratedSingleEditKeyRef.current = id;
     appliedDefaultAssignee.current = true;
 
-    const syncRange = monthRangeYmd();
-    setDueFrom(syncRange.from);
-    setDueTo(syncRange.to);
     setRows([taskDraftFromEditTask(t)]);
   }, [editTaskIds.length, primaryEditId, taskForEditQ.data]);
 
@@ -268,9 +302,6 @@ export function CreateTaskScreen() {
             "warning",
           );
         }
-        const syncRange = monthRangeYmd();
-        setDueFrom(syncRange.from);
-        setDueTo(syncRange.to);
         setRows(okTasks.map((t) => taskDraftFromEditTask(t)));
         appliedDefaultAssignee.current = true;
       } catch (e: unknown) {

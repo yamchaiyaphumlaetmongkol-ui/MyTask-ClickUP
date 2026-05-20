@@ -1,13 +1,28 @@
 import { z } from "zod";
 
 import {
-  MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL,
+  MST_TASK_ASSIGNEE_LATERAL_JOIN_SQL,
   parseAssigneePeopleJson,
 } from "~/lib/mstTaskAssigneePeople";
 import { mstTaskDueDateRangeFilter } from "~/server/api/lib/mstTaskDueDateWindow";
 import { mstTaskPaginationInputSchema } from "~/server/api/schemas/mstTaskPagination";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 import { MST_TASK_ALL_ROWS_CAP } from "~/types/mstTaskTableRow";
+
+/** Shared filter for overview aggregate + paginated task list (same bind order). */
+const PERSON_TASK_OVERVIEW_WHERE = `
+  WHERE a."ASSIGNEE_ID" = $1
+    AND ($2::text = 'all' OR t."spaceId" = $2::text)
+    AND (
+      $3::timestamptz IS NULL
+      OR (
+        t."dueDate" IS NOT NULL
+        AND t."dueDate" >= $3::timestamptz
+        AND t."dueDate" < $4::timestamptz
+      )
+    )
+    AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
+`;
 
 export const taskDashboardRouter = createTRPCRouter({
   getFilters: publicProcedure.query(async ({ ctx }) => {
@@ -58,75 +73,56 @@ export const taskDashboardRouter = createTRPCRouter({
       const start = dueWin.kind === "range" ? dueWin.start : undefined;
       const end = dueWin.kind === "range" ? dueWin.end : undefined;
 
-      const [agg] = await ctx.db.$queryRawUnsafe<
-        Array<{
-          totalCount: bigint;
-          sumEst: number;
-          sumAct: number;
-        }>
-      >(
-        `
+      const bind = [
+        input.assigneeId,
+        input.spaceId,
+        start ?? null,
+        end ?? null,
+        input.statuses,
+      ] as const;
+
+      // LIMIT ไม่ต้องรอ COUNT — Postgres หยุดเมื่อครบแถวที่ match
+      const limit =
+        input.pageSize === "all" ? MST_TASK_ALL_ROWS_CAP : input.pageSize;
+      const offset =
+        input.pageSize === "all" ? 0 : input.page * (input.pageSize as number);
+
+      type AggRow = {
+        totalCount: bigint;
+        sumEst: number;
+        sumAct: number;
+      };
+
+      type TaskRow = {
+        id: string;
+        taskName: string;
+        assignees: string | null;
+        assigneePeople: unknown;
+        status: string | null;
+        estimatePoint: number;
+        actualPoint: number;
+        startDate: Date | null;
+        dueDate: Date | null;
+        spaceName: string | null;
+        url: string | null;
+      };
+
+      // Aggregate + page query ใน parallel (ลด latency รวม ~50% เมื่อ DB ตอบพร้อมกันได้)
+      const [aggRows, tasks] = await Promise.all([
+        ctx.db.$queryRawUnsafe<AggRow[]>(
+          `
         SELECT
           COUNT(*)::bigint AS "totalCount",
           COALESCE(SUM(t."estimatePoint"), 0)::double precision AS "sumEst",
           COALESCE(SUM(t."actualPoint"), 0)::double precision AS "sumAct"
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
-        WHERE a."ASSIGNEE_ID" = $1
-          AND ($2::text = 'all' OR t."spaceId" = $2::text)
-          AND (
-            $3::timestamptz IS NULL
-            OR (
-              t."dueDate" IS NOT NULL
-              AND t."dueDate" >= $3::timestamptz
-              AND t."dueDate" < $4::timestamptz
-            )
-          )
-          AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
+        ${PERSON_TASK_OVERVIEW_WHERE}
       `,
-        input.assigneeId,
-        input.spaceId,
-        start ?? null,
-        end ?? null,
-        input.statuses,
-      );
-
-      const totalCount = Number(agg?.totalCount ?? 0n);
-      const totalEstimatePoint = Number(agg?.sumEst ?? 0);
-      const totalActualPoint = Number(agg?.sumAct ?? 0);
-
-      const truncatedToMax =
-        input.pageSize === "all" && totalCount > MST_TASK_ALL_ROWS_CAP;
-
-      const limit =
-        input.pageSize === "all"
-          ? Math.min(MST_TASK_ALL_ROWS_CAP, Math.max(totalCount, 0))
-          : input.pageSize;
-
-      const offset =
-        input.pageSize === "all" ? 0 : input.page * (input.pageSize as number);
-
-      const totalPages =
-        input.pageSize === "all"
-          ? 1
-          : Math.max(1, Math.ceil(totalCount / (input.pageSize as number)));
-
-      const tasks = await ctx.db.$queryRawUnsafe<
-        Array<{
-          id: string;
-          taskName: string;
-          assignees: string | null;
-          assigneePeople: unknown;
-          status: string | null;
-          estimatePoint: number;
-          actualPoint: number;
-          startDate: Date | null;
-          dueDate: Date | null;
-          spaceName: string | null;
-          url: string | null;
-        }>
-      >(
-        `
+          ...bind,
+        ),
+        ctx.db.$queryRawUnsafe<TaskRow[]>(
+          `
         SELECT
           t."id",
           t."taskName",
@@ -137,49 +133,35 @@ export const taskDashboardRouter = createTRPCRouter({
           t."dueDate",
           t."url",
           s."name" AS "spaceName",
-          COALESCE(
-            NULLIF(
-              (
-                SELECT STRING_AGG(sub.n, ', ' ORDER BY sub.n)
-                FROM (
-                  SELECT DISTINCT TRIM(COALESCE(a2."ASSIGNEE_NAME", '')) AS n
-                  FROM "MST_TASK_ASSIGNEE" a2
-                  WHERE a2."TASK_ID" = t."id"
-                    AND TRIM(COALESCE(a2."ASSIGNEE_NAME", '')) <> ''
-                ) sub
-              ),
-              ''
-            ),
-            NULLIF(TRIM(COALESCE(t."assignee", '')), ''),
-            '-'
-          ) AS "assignees",
-          ${MST_TASK_ASSIGNEE_PEOPLE_JSON_SQL} AS "assigneePeople"
+          ap.assignees,
+          ap."assigneePeople"
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
-        WHERE a."ASSIGNEE_ID" = $1
-          AND ($2::text = 'all' OR t."spaceId" = $2::text)
-          AND (
-            $3::timestamptz IS NULL
-            OR (
-              t."dueDate" IS NOT NULL
-              AND t."dueDate" >= $3::timestamptz
-              AND t."dueDate" < $4::timestamptz
-            )
-          )
-          AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
+        ${MST_TASK_ASSIGNEE_LATERAL_JOIN_SQL}
+        ${PERSON_TASK_OVERVIEW_WHERE}
         ORDER BY t."dueDate" ASC NULLS LAST, t."id" ASC
         LIMIT $6::int
         OFFSET $7::int
       `,
-        input.assigneeId,
-        input.spaceId,
-        start ?? null,
-        end ?? null,
-        input.statuses,
-        Math.max(0, limit),
-        Math.max(0, offset),
-      );
+          ...bind,
+          Math.max(0, limit),
+          Math.max(0, offset),
+        ),
+      ]);
+
+      const [agg] = aggRows;
+      const totalCount = Number(agg?.totalCount ?? 0n);
+      const totalEstimatePoint = Number(agg?.sumEst ?? 0);
+      const totalActualPoint = Number(agg?.sumAct ?? 0);
+
+      const truncatedToMax =
+        input.pageSize === "all" && totalCount > MST_TASK_ALL_ROWS_CAP;
+
+      const totalPages =
+        input.pageSize === "all"
+          ? 1
+          : Math.max(1, Math.ceil(totalCount / (input.pageSize as number)));
 
       const mapped = tasks.map((t) => ({
         id: t.id,
