@@ -38,8 +38,8 @@ export function TeamPointsDataTable({ report }: TeamPointsDataTableProps) {
             <th className="border-l border-slate-200 px-2 py-2.5 text-right tabular-nums">
               Total
             </th>
-            <th className="px-2 py-2.5 text-right tabular-nums">Avg 1-6</th>
-            <th className="px-2 py-2.5 text-right tabular-nums">Avg 7-12</th>
+            <th className="w-[90px] px-2 py-2.5 text-right tabular-nums">Avg 1-6</th>
+            <th className="w-[90px] px-2 py-2.5 text-right tabular-nums">Avg 7-12</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
