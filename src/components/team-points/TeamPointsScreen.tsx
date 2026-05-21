@@ -49,8 +49,8 @@ export function TeamPointsScreen() {
 
   const filtersQ = useTaskDashboardFiltersQuery();
   const taskStatusOptions = useMemo(
-    () => filtersQ.data?.taskStatuses ?? [],
-    [filtersQ.data?.taskStatuses],
+    () => (filtersQ.data?.taskStatusesGrouped ?? []).flatMap((g) => g.statuses),
+    [filtersQ.data?.taskStatusesGrouped],
   );
   const { statusSel } = useTaskStatusFilter(taskStatusOptions);
 
@@ -279,8 +279,9 @@ export function TeamPointsScreen() {
       {taskStatusOptions.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <TaskStatusFilterBar
-            options={taskStatusOptions}
+            groupedOptions={filtersQ.data?.taskStatusesGrouped ?? []}
             disabled={filtersQ.isLoading}
+            collapsible
           />
         </div>
       )}

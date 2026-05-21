@@ -644,6 +644,73 @@ export const clickupRouter = createTRPCRouter({
       };
     }),
 
+  syncSpaceStatusesToDb: publicProcedure.mutation(async ({ ctx }) => {
+    const spaceR = await fetchClickupSpacesJson();
+    if (!spaceR.ok) {
+      if (spaceR.skipped) throw new Error(`Skipped: ${spaceR.skipped}`);
+      throw new Error(`Clickup API Error ${spaceR.status}: ${spaceR.body}`);
+    }
+
+    const spaces = (spaceR.data as { spaces?: any[] }).spaces;
+    if (!Array.isArray(spaces)) {
+      throw new Error("Invalid response format from ClickUp spaces API");
+    }
+
+    let upsertedCount = 0;
+    
+    // Process each space
+    for (const space of spaces) {
+      const spaceId = space.id != null ? String(space.id) : null;
+      if (!spaceId) continue;
+      
+      const statuses = space.statuses;
+      if (!Array.isArray(statuses)) continue;
+      
+      for (const s of statuses) {
+        if (!s || typeof s !== "object") continue;
+        const name = typeof s.status === "string" ? s.status.trim() : "";
+        if (!name) continue;
+        
+        const color = typeof s.color === "string" ? s.color : null;
+        const rawType = typeof s.type === "string" ? s.type.trim() : "custom";
+        const groupName = rawType.charAt(0).toUpperCase() + rawType.slice(1).toLowerCase();
+        
+        const group = await ctx.db.mstStatusGroup.upsert({
+          where: { name: groupName },
+          create: { name: groupName },
+          update: {}
+        });
+        
+        // Upsert into DB
+        await ctx.db.mstStatus.upsert({
+          where: {
+            spaceId_name: {
+              spaceId: spaceId,
+              name: name
+            }
+          },
+          create: {
+            spaceId: spaceId,
+            name: name,
+            color: color,
+            groupId: group.id
+          },
+          update: {
+            color: color,
+            groupId: group.id
+          }
+        });
+        
+        upsertedCount++;
+      }
+    }
+    
+    return {
+      kind: "ok",
+      syncedStatuses: upsertedCount
+    };
+  }),
+
   getPersonTaskOverview: publicProcedure
     .input(
       z.object({

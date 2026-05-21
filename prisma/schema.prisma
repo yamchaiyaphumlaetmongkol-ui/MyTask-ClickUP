@@ -32,6 +32,35 @@ model MstTeam {
     @@map("MST_TEAM")
 }
 
+model MstStatusGroup {
+    id        String      @id @default(cuid())
+    name      String      @unique
+    createdAt DateTime    @default(now())
+    updatedAt DateTime    @updatedAt
+
+    statuses  MstStatus[]
+
+    @@map("MST_STATUS_GROUP")
+}
+
+model MstStatus {
+    id          String   @id @default(cuid())
+    name        String
+    spaceId     String?
+    groupId     String?
+    description String?
+    color       String?
+    isDefault   Boolean  @default(false)
+
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    group       MstStatusGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+    @@unique([spaceId, name])
+    @@map("MST_STATUS")
+}
+
 model MstUser {
     id       String @id
     name     String

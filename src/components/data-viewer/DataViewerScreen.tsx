@@ -3,12 +3,13 @@
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { MstStatusSetup } from "~/components/data-viewer/MstStatusSetup";
 import { MstTaskDisplayTable } from "~/components/tasks";
 import { AppCard, AvatarThumb, DataTable, type DataTableColumn, SearchableDropdown, useAlert } from "~/components/ui";
 import type { MstTaskPageSize } from "~/types/mstTaskTableRow";
 import { api } from "~/utils/api";
 
-type TableKey = "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt";
+type TableKey = "mstTeam" | "mstUser" | "mstSpace" | "mstTask" | "mstInt" | "mstStatus";
 
 const tableLabels: Record<TableKey, string> = {
   mstTeam: "MST_TEAM",
@@ -16,6 +17,7 @@ const tableLabels: Record<TableKey, string> = {
   mstSpace: "MST_SPACE",
   mstTask: "MST_TASK",
   mstInt: "MST_INT",
+  mstStatus: "MST_STATUS",
 };
 
 /** YYYY-MM-DD ตาม local timezone (ใช้กับ input type="date") */
@@ -380,7 +382,7 @@ export function DataViewerScreen() {
       </header>
 
       <AppCard className="flex flex-wrap items-center gap-2 p-3">
-        {(["mstTeam", "mstUser", "mstSpace", "mstTask", "mstInt"] as TableKey[]).map(
+        {(["mstTeam", "mstUser", "mstSpace", "mstTask", "mstInt", "mstStatus"] as TableKey[]).map(
           (key) => (
             <button
               key={key}
@@ -602,6 +604,8 @@ export function DataViewerScreen() {
               }}
             />
           )
+        ) : activeTable === "mstStatus" ? (
+          <MstStatusSetup />
         ) : (
           <DataTable<Record<string, unknown>>
             columns={tableColumns}

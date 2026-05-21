@@ -24,8 +24,17 @@ const PERSON_TASK_OVERVIEW_WHERE = `
     AND (cardinality($5::text[]) = 0 OR t."status" = ANY($5::text[]))
 `;
 
+const getFiltersInputSchema = z
+  .object({
+    /** `"all"` = ทุก status ใน MST_STATUS; ค่าอื่น = เฉพาะ space นั้น (Task overview) */
+    spaceId: z.string().min(1).default("all"),
+  })
+  .optional();
+
 export const taskDashboardRouter = createTRPCRouter({
-  getFilters: publicProcedure.query(async ({ ctx }) => {
+  getFilters: publicProcedure.input(getFiltersInputSchema).query(async ({ ctx, input }) => {
+    const spaceId = input?.spaceId ?? "all";
+
     const [members, spaces, statusRows] = await Promise.all([
       ctx.db.$queryRaw<Array<{ id: string; name: string; role: string | null; profilePictureUrl: string | null }>>`
         SELECT "id", "name", "role", "profilePictureUrl"
@@ -39,15 +48,32 @@ export const taskDashboardRouter = createTRPCRouter({
         WHERE "status" = 'Active'
         ORDER BY "name" ASC
       `,
-      ctx.db.$queryRaw<Array<{ status: string }>>`
-        SELECT DISTINCT TRIM(COALESCE("status", '')) AS "status"
-        FROM "MST_TASK"
-        WHERE TRIM(COALESCE("status", '')) <> ''
-        ORDER BY "status" ASC
+      ctx.db.$queryRawUnsafe<Array<{ status: string; groupName: string | null }>>(
+        `
+        SELECT DISTINCT s."name" AS "status", g."name" AS "groupName"
+        FROM "MST_STATUS" s
+        LEFT JOIN "MST_STATUS_GROUP" g ON s."groupId" = g."id"
+        WHERE ($1::text = 'all' OR s."spaceId" = $1::text)
+        ORDER BY "groupName" ASC NULLS LAST, "status" ASC
       `,
+        spaceId,
+      ),
     ]);
-    const taskStatuses = statusRows.map((r) => r.status).filter(Boolean);
-    return { members, spaces, taskStatuses };
+
+    const groupedStatuses = statusRows.reduce((acc, row) => {
+      if (!row.status) return acc;
+      const gName = row.groupName || "Ungrouped";
+      if (!acc[gName]) acc[gName] = [];
+      acc[gName].push(row.status);
+      return acc;
+    }, {} as Record<string, string[]>);
+    
+    const taskStatusesGrouped = Object.entries(groupedStatuses).map(([groupName, statuses]) => ({
+      groupName,
+      statuses,
+    }));
+
+    return { members, spaces, taskStatusesGrouped };
   }),
 
   /**

@@ -15,7 +15,7 @@ const inputSchema = z
   .default({});
 
 const clearInputSchema = z.object({
-  target: z.enum(["mstTeam", "mstUser", "mstSpace", "mstTask", "mstInt", "all"]),
+  target: z.enum(["mstTeam", "mstUser", "mstSpace", "mstTask", "mstInt", "mstStatus", "all"]),
 });
 
 const setSeqTeamPointInputSchema = z.object({
@@ -36,7 +36,7 @@ export const dataViewerRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const take = input.take;
 
-      const [teams, users, spaces, tasks, ints] = await Promise.all([
+      const [teams, users, spaces, tasks, ints, statuses, statusGroups] = await Promise.all([
         ctx.db.$queryRaw<Array<Record<string, unknown>>>`
           SELECT * FROM "MST_TEAM"
           ORDER BY "updatedAt" DESC
@@ -70,15 +70,28 @@ export const dataViewerRouter = createTRPCRouter({
           ORDER BY "pulledAt" DESC
           LIMIT ${take}
         `,
+        ctx.db.$queryRaw<Array<Record<string, unknown>>>`
+          SELECT "id", "name", "spaceId", "groupId", "description", "color", "isDefault", "createdAt", "updatedAt"
+          FROM "MST_STATUS"
+          ORDER BY "updatedAt" DESC
+          LIMIT ${take}
+        `,
+        ctx.db.$queryRaw<Array<Record<string, unknown>>>`
+          SELECT * FROM "MST_STATUS_GROUP"
+          ORDER BY "updatedAt" DESC
+          LIMIT ${take}
+        `,
       ]);
 
-      const [teamCount, userCount, spaceCount, taskCount, intCount] =
+      const [teamCount, userCount, spaceCount, taskCount, intCount, statusCount, statusGroupCount] =
         await Promise.all([
           ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_TEAM"`,
           ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_USER"`,
           ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_SPACE"`,
           ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_TASK"`,
           ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_INT"`,
+          ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_STATUS"`,
+          ctx.db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "MST_STATUS_GROUP"`,
         ]);
 
       return {
@@ -89,6 +102,8 @@ export const dataViewerRouter = createTRPCRouter({
           mstSpace: Number(spaceCount[0]?.count ?? 0),
           mstTask: Number(taskCount[0]?.count ?? 0),
           mstInt: Number(intCount[0]?.count ?? 0),
+          mstStatus: Number(statusCount[0]?.count ?? 0),
+          mstStatusGroup: Number(statusGroupCount[0]?.count ?? 0),
         },
         rows: {
           mstTeam: teams,
@@ -96,6 +111,8 @@ export const dataViewerRouter = createTRPCRouter({
           mstSpace: spaces,
           mstTask: tasks,
           mstInt: ints,
+          mstStatus: statuses,
+          mstStatusGroup: statusGroups,
         },
       };
     }),
@@ -306,21 +323,108 @@ export const dataViewerRouter = createTRPCRouter({
           };
         }
 
+        if (input.target === "mstStatus") {
+          const res = await tx.mstStatus.deleteMany({});
+          return { mstStatus: res.count };
+        }
+
         await tx.mstTaskAssignee.deleteMany({});
         const taskRes = await tx.mstTask.deleteMany({});
         const intRes = await tx.mstInt.deleteMany({});
         const userRes = await tx.mstUser.deleteMany({});
         const spaceRes = await tx.mstSpace.deleteMany({});
         const teamRes = await tx.mstTeam.deleteMany({});
+        const statusRes = await tx.mstStatus.deleteMany({});
         return {
           mstTask: taskRes.count,
           mstInt: intRes.count,
           mstUser: userRes.count,
           mstSpace: spaceRes.count,
           mstTeam: teamRes.count,
+          mstStatus: statusRes.count,
         };
       });
 
       return { target: input.target, deleted };
+    }),
+
+  // CRUD for MST_STATUS
+  createMstStatus: publicProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(100),
+        spaceId: z.string().nullable().optional(),
+        groupId: z.string().nullable().optional(),
+        description: z.string().nullable().optional(),
+        color: z.string().nullable().optional(),
+        isDefault: z.boolean().default(false),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const created = await ctx.db.mstStatus.create({
+        data: {
+          name: input.name,
+          spaceId: input.spaceId,
+          groupId: input.groupId,
+          description: input.description,
+          color: input.color,
+          isDefault: input.isDefault,
+        },
+      });
+      return created;
+    }),
+
+  updateMstStatus: publicProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(100),
+        spaceId: z.string().nullable().optional(),
+        groupId: z.string().nullable().optional(),
+        description: z.string().nullable().optional(),
+        color: z.string().nullable().optional(),
+        isDefault: z.boolean().default(false),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const updated = await ctx.db.mstStatus.update({
+        where: { id: input.id },
+        data: {
+          name: input.name,
+          spaceId: input.spaceId,
+          groupId: input.groupId,
+          description: input.description,
+          color: input.color,
+          isDefault: input.isDefault,
+        },
+      });
+      return updated;
+    }),
+
+  deleteMstStatus: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.mstStatus.delete({
+        where: { id: input.id },
+      });
+      return { success: true };
+    }),
+
+  createMstStatusGroup: publicProcedure
+    .input(z.object({ name: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const created = await ctx.db.mstStatusGroup.create({
+        data: { name: input.name },
+      });
+      return created;
+    }),
+
+  deleteMstStatusGroup: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.mstStatusGroup.delete({
+        where: { id: input.id },
+      });
+      return { success: true };
     }),
 });

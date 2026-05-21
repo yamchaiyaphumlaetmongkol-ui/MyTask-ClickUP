@@ -51,12 +51,12 @@ export function PersonTaskOverviewScreen() {
     setAssigneeId(linkedId);
   }, [status, identityQ.data]);
 
-  const filtersQ = useTaskDashboardFiltersQuery();
+  const filtersQ = useTaskDashboardFiltersQuery({ spaceId });
   const members = filtersQ.data?.members ?? [];
   const spaces = filtersQ.data?.spaces ?? [];
   const taskStatusOptions = useMemo(
-    () => filtersQ.data?.taskStatuses ?? [],
-    [filtersQ.data?.taskStatuses],
+    () => (filtersQ.data?.taskStatusesGrouped ?? []).flatMap(g => g.statuses),
+    [filtersQ.data?.taskStatusesGrouped],
   );
   const { statusSel } = useTaskStatusFilter(taskStatusOptions);
 
@@ -203,8 +203,14 @@ export function PersonTaskOverviewScreen() {
       {taskStatusOptions.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <TaskStatusFilterBar
-            options={taskStatusOptions}
-            disabled={filtersQ.isLoading}
+            groupedOptions={filtersQ.data?.taskStatusesGrouped ?? []}
+            disabled={overviewQ.isFetching || filtersQ.isLoading}
+            collapsible
+            spaceLabel={
+              spaceId === "all"
+                ? "All spaces"
+                : (spaces.find((s) => s.id === spaceId)?.name ?? spaceId)
+            }
           />
         </div>
       )}
