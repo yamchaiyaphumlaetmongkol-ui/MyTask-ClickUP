@@ -37,6 +37,7 @@ export function AppNavbar({
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
           <Link
             href="/"
+            prefetch={false}
             className="text-base font-semibold tracking-tight text-neutral-900 hover:text-neutral-700"
           >
             {brand}
@@ -47,6 +48,7 @@ export function AppNavbar({
                 <li key={item.href + item.label}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
                   >
                     {item.label}
