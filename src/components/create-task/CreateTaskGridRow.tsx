@@ -3,7 +3,15 @@
 import { useEffect, useMemo } from "react";
 
 import { AvatarThumb, SearchableDropdown } from "~/components/ui";
+import type { RouterOutputs } from "~/utils/api";
 import { api } from "~/utils/api";
+
+type ListsBundleByListId = RouterOutputs["clickup"]["createTaskGetListsBundle"] extends {
+  kind: "ok";
+  byListId: infer B;
+}
+  ? B
+  : Record<string, never>;
 
 import {
   applyEstimateMdsFromEst,
@@ -41,6 +49,9 @@ export type CreateTaskGridRowProps = {
   removeTaskRow: (rowKey: string) => void;
   rowsLength: number;
   isEditMode: boolean;
+  /** รวม list details + parent tasks ต่อ listId (จาก parent) */
+  listsBundle?: ListsBundleByListId;
+  listsBundleLoading?: boolean;
   saveInProgress: boolean;
   onSave: () => void;
 };
@@ -88,29 +99,60 @@ export function CreateTaskGridRow({
   removeTaskRow,
   rowsLength,
   isEditMode,
+  listsBundle,
+  listsBundleLoading = false,
   saveInProgress,
   onSave,
 }: CreateTaskGridRowProps) {
+  const bundleEntry =
+    row.listId && listsBundle ? listsBundle[row.listId] : undefined;
+  const usePerRowListQueries = Boolean(row.listId) && !bundleEntry;
+
   const foldersQ = api.clickup.createTaskGetFolders.useQuery(
     { spaceId: row.spaceId },
-    { enabled: Boolean(row.spaceId), staleTime: 60_000, refetchOnWindowFocus: false },
+    {
+      enabled: !locationReadOnly && Boolean(row.spaceId),
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
   );
   const listsQ = api.clickup.createTaskGetLists.useQuery(
     { spaceId: row.spaceId, folderId: row.folderId },
     {
-      enabled: Boolean(row.spaceId) && Boolean(row.folderId),
+      enabled: !locationReadOnly && Boolean(row.spaceId) && Boolean(row.folderId),
       staleTime: 60_000,
       refetchOnWindowFocus: false,
     },
   );
   const listDetailsQ = api.clickup.createTaskGetListDetails.useQuery(
     { listId: row.listId },
-    { enabled: Boolean(row.listId), staleTime: 60_000, refetchOnWindowFocus: false },
+    {
+      enabled: usePerRowListQueries,
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
   );
   const parentTasksQ = api.clickup.createTaskGetParentTasks.useQuery(
     { listId: row.listId },
-    { enabled: Boolean(row.listId), staleTime: 60_000, refetchOnWindowFocus: false },
+    {
+      enabled: !locationReadOnly && usePerRowListQueries,
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
   );
+
+  const listDetailsData = bundleEntry?.details ?? listDetailsQ.data;
+  const listDetailsLoading =
+    Boolean(row.listId) &&
+    (listsBundleLoading && !bundleEntry ? true : usePerRowListQueries && listDetailsQ.isLoading);
+
+  const parentTasksData = bundleEntry?.parents ?? parentTasksQ.data;
+  const parentTasksLoading =
+    !locationReadOnly &&
+    Boolean(row.listId) &&
+    (listsBundleLoading && !bundleEntry
+      ? true
+      : usePerRowListQueries && parentTasksQ.isLoading);
 
   const folderItems = useMemo(() => {
     if (!foldersQ.data || foldersQ.data.kind !== "ok") return [];
@@ -140,18 +182,18 @@ export function CreateTaskGridRow({
 
   const parentTaskItems = useMemo(() => {
     const head = { id: "", label: "— สร้างเป็น Task หลัก —", meta: "" };
-    if (!parentTasksQ.data || parentTasksQ.data.kind !== "ok") return [head];
-    const tasks = parentTasksQ.data.tasks.filter(
+    if (!parentTasksData || parentTasksData.kind !== "ok") return [head];
+    const tasks = parentTasksData.tasks.filter(
       (t): t is { id: string; name: string } => Boolean(t?.id && t?.name),
     );
     return [
       head,
       ...tasks.map((t) => ({ id: t.id, label: t.name, meta: t.id })),
     ];
-  }, [parentTasksQ.data]);
+  }, [parentTasksData]);
 
   const statusItems = useMemo(() => {
-    const d = listDetailsQ.data;
+    const d = listDetailsData;
     if (!d || d.kind !== "ok") return [];
     return d.statuses
       .filter((s): s is { status: string; color: string | null } => Boolean(s?.status))
@@ -160,13 +202,13 @@ export function CreateTaskGridRow({
         label: s.status,
         meta: s.color ?? undefined,
       }));
-  }, [listDetailsQ.data]);
+  }, [listDetailsData]);
 
   const customFields: CfRow[] = useMemo(() => {
-    const d = listDetailsQ.data;
+    const d = listDetailsData;
     if (!d || d.kind !== "ok") return [];
     return d.customFields.filter((f) => !f.hideFromGuests);
-  }, [listDetailsQ.data]);
+  }, [listDetailsData]);
 
   const folderLabel = useMemo(() => {
     if (!row.folderId) return "";
@@ -188,17 +230,17 @@ export function CreateTaskGridRow({
 
   useEffect(() => {
     if (locationReadOnly) return;
-    const d = listDetailsQ.data;
+    const d = listDetailsData;
     if (!d || d.kind !== "ok" || d.statuses.length === 0) return;
     if (row.status) return;
     patchRow(row.rowKey, { status: d.statuses[0]!.status });
-  }, [listDetailsQ.data, locationReadOnly, patchRow, row.rowKey, row.status]);
+  }, [listDetailsData, locationReadOnly, patchRow, row.rowKey, row.status]);
 
   const customFieldsStrip = (
     <div className="min-w-[28rem] max-w-none">
       {!row.listId ? (
         <p className="text-[10px] text-slate-400">เลือก List เพื่อดู Custom fields</p>
-      ) : listDetailsQ.isLoading ? (
+      ) : listDetailsLoading ? (
         <p className="text-[10px] text-slate-400">โหลด Custom fields…</p>
       ) : customFields.length === 0 ? (
         <p className="text-[10px] text-slate-400">ไม่มี Custom field</p>
@@ -367,7 +409,7 @@ export function CreateTaskGridRow({
               placeholder="— หลัก —"
               emptyText="ไม่มีใน List"
               minWidthClassName="min-w-[14rem]"
-              disabled={!row.listId || parentTasksQ.isLoading}
+              disabled={!row.listId || parentTasksLoading}
             />
           </td>
         )}
@@ -375,9 +417,9 @@ export function CreateTaskGridRow({
         <td className="min-w-[10rem] px-2 py-3">
           {!row.listId ? (
             <p className="text-[10px] text-slate-400">เลือก List ก่อน</p>
-          ) : listDetailsQ.isLoading ? (
+          ) : listDetailsLoading ? (
             <p className="text-[10px] text-slate-400">โหลด Status…</p>
-          ) : listDetailsQ.data?.kind === "ok" && statusItems.length === 0 ? (
+          ) : listDetailsData?.kind === "ok" && statusItems.length === 0 ? (
             <p className="text-[10px] text-slate-400">ไม่มี Status</p>
           ) : (
             <SearchableDropdown
@@ -388,7 +430,7 @@ export function CreateTaskGridRow({
               placeholder="Status…"
               emptyText="ไม่พบ"
               minWidthClassName="min-w-[9rem]"
-              disabled={!row.listId || listDetailsQ.isLoading}
+              disabled={!row.listId || listDetailsLoading}
             />
           )}
         </td>

@@ -1,4 +1,14 @@
 import {
+  buildCreateTaskListDetails,
+  buildCreateTaskParentTasks,
+} from "~/server/api/lib/clickupCreateTaskList";
+import {
+  loadTaskForEdit,
+  type TaskForEditDto,
+  type TaskForEditResult,
+} from "~/server/api/lib/clickupTaskForEdit";
+import { runWithConcurrency } from "~/server/api/lib/runWithConcurrency";
+import {
   extractTeamName,
   mapClickupTeamPayloadToMembers,
   type ClickupWorkspaceMember,
@@ -910,26 +920,27 @@ export const clickupRouter = createTRPCRouter({
     return { kind: "ok" as const, spaces };
   }),
 
+  /** Assignee dropdown — จาก MST_USER เท่านั้น (ไม่ดึง ClickUp team ทั้ง workspace) */
   createTaskGetAssignees: publicProcedure.query(async ({ ctx }) => {
-    const [teamR, mstUsers] = await Promise.all([
-      fetchClickupTeamJson(),
-      ctx.db.mstUser.findMany({
-        where: { status: "Active" },
-        select: { id: true },
-      }),
-    ]);
-    if (!teamR.ok) {
-      if (teamR.skipped) return { kind: "skipped" as const, message: teamR.skipped };
-      return {
-        kind: "error" as const,
-        status: teamR.status ?? 0,
-        body: teamR.body ?? "",
-      };
-    }
-    const allowed = new Set(mstUsers.map((u) => u.id));
-    const members = mapClickupTeamPayloadToMembers(teamR.data).filter(
-      (m) => m.status === "Active" && allowed.has(m.id),
-    );
+    const users = await ctx.db.mstUser.findMany({
+      where: { status: "Active" },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        company: true,
+        profilePictureUrl: true,
+      },
+      orderBy: { name: "asc" },
+    });
+    const members = users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      role: u.role ?? "Member",
+      team: u.company ?? "",
+      status: "Active" as const,
+      profilePictureUrl: u.profilePictureUrl?.trim() || null,
+    }));
     return { kind: "ok" as const, members };
   }),
 
@@ -1012,188 +1023,85 @@ export const clickupRouter = createTRPCRouter({
 
   createTaskGetListDetails: publicProcedure
     .input(z.object({ listId: z.string().min(1) }))
-    .query(async ({ input }) => {
-      const [listR, fieldsR] = await Promise.all([
-        fetchClickupListDetailsJson(input.listId),
-        fetchClickupListFieldsJson(input.listId),
-      ]);
-      if (!listR.ok) {
-        if (listR.skipped) return { kind: "skipped" as const, message: listR.skipped };
-        return { kind: "error" as const, status: listR.status ?? 0, body: listR.body ?? "" };
-      }
-      if (!fieldsR.ok) {
-        if (fieldsR.skipped) return { kind: "skipped" as const, message: fieldsR.skipped };
-        return { kind: "error" as const, status: fieldsR.status ?? 0, body: fieldsR.body ?? "" };
-      }
-
-      const listData = listR.data && typeof listR.data === "object" ? (listR.data as Record<string, unknown>) : {};
-      const statusesRaw = listData.statuses;
-      const statuses = Array.isArray(statusesRaw)
-        ? statusesRaw
-            .map((s) => {
-              if (!s || typeof s !== "object") return null;
-              const o = s as Record<string, unknown>;
-              const status = typeof o.status === "string" ? o.status : "";
-              const color = typeof o.color === "string" ? o.color : null;
-              if (!status) return null;
-              return { status, color };
-            })
-            .filter((x): x is { status: string; color: string | null } => x != null)
-        : [];
-
-      const fieldsRoot =
-        fieldsR.data && typeof fieldsR.data === "object"
-          ? (fieldsR.data as { fields?: unknown }).fields
-          : undefined;
-      const fromFields = Array.isArray(fieldsRoot) ? fieldsRoot : [];
-      const listCf = listData.custom_fields;
-      const fromList = Array.isArray(listCf) ? listCf : [];
-      const merged = fromFields.length > 0 ? fromFields : fromList;
-
-      const customFields = merged
-        .map((x) =>
-          x && typeof x === "object" ? mapListCustomFieldForUi(x as Record<string, unknown>) : null,
-        )
-        .filter((x): x is NonNullable<typeof x> => x != null);
-
-      return { kind: "ok" as const, statuses, customFields };
-    }),
+    .query(async ({ input }) => buildCreateTaskListDetails(input.listId)),
 
   createTaskGetParentTasks: publicProcedure
     .input(z.object({ listId: z.string().min(1) }))
+    .query(async ({ input }) => buildCreateTaskParentTasks(input.listId)),
+
+  /** โหลด list details + parent tasks ครั้งเดียวต่อ listId (ลด N+1 ต่อแถวในตาราง) */
+  createTaskGetListsBundle: publicProcedure
+    .input(
+      z.object({
+        listIds: z.array(z.string().min(1)).max(20),
+      }),
+    )
     .query(async ({ input }) => {
-      const r = await fetchClickupListTasksJson(input.listId);
-      if (!r.ok) {
-        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
-        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      const uniq = [...new Set(input.listIds.map((id) => id.trim()).filter(Boolean))];
+      if (uniq.length === 0) {
+        return { kind: "ok" as const, byListId: {} as Record<string, never> };
       }
-      const tasksRaw =
-        r.data && typeof r.data === "object"
-          ? (r.data as { tasks?: unknown }).tasks
-          : undefined;
-      const tasks = Array.isArray(tasksRaw)
-        ? tasksRaw
-            .map((t) => {
-              if (!t || typeof t !== "object") return null;
-              const o = t as Record<string, unknown>;
-              const id = o.id != null ? String(o.id) : "";
-              const name = typeof o.name === "string" ? o.name : "";
-              if (!id || !name) return null;
-              return { id, name };
-            })
-            .filter(Boolean)
-        : [];
-      return { kind: "ok" as const, tasks };
+
+      const rows = await runWithConcurrency(uniq, 4, async (listId) => {
+        const [details, parents] = await Promise.all([
+          buildCreateTaskListDetails(listId),
+          buildCreateTaskParentTasks(listId),
+        ]);
+        return { listId, details, parents };
+      });
+
+      const byListId: Record<
+        string,
+        { details: Awaited<ReturnType<typeof buildCreateTaskListDetails>>; parents: Awaited<ReturnType<typeof buildCreateTaskParentTasks>> }
+      > = {};
+      for (const row of rows) {
+        byListId[row.listId] = { details: row.details, parents: row.parents };
+      }
+      return { kind: "ok" as const, byListId };
     }),
 
   getTaskForEdit: publicProcedure
     .input(z.object({ taskId: z.string().min(1).max(64) }))
     .query(async ({ ctx, input }) => {
-      const r = await fetchClickupTaskJson(input.taskId.trim());
-      if (!r.ok) {
-        if (r.skipped) return { kind: "skipped" as const, message: r.skipped };
-        return { kind: "error" as const, status: r.status ?? 0, body: r.body ?? "" };
+      const r = await loadTaskForEdit(ctx.db, input.taskId);
+      if (r.kind === "ok") {
+        return { kind: "ok" as const, task: r.task };
       }
-      const task =
-        r.data && typeof r.data === "object" ? (r.data as Record<string, unknown>) : null;
-      if (!task) {
-        return { kind: "error" as const, status: 0, body: "empty task payload" };
-      }
+      return r;
+    }),
 
-      const spaceObj =
-        task.space && typeof task.space === "object"
-          ? (task.space as Record<string, unknown>)
-          : null;
-      const spaceId = spaceObj?.id != null ? String(spaceObj.id) : "";
-      if (!spaceId) {
-        return { kind: "client_error" as const, message: "Task ไม่มี space id" };
-      }
-
-      const allowed = await ctx.db.mstSpace.findFirst({
-        where: { id: spaceId, status: "Active" },
+  /** Bulk edit — 1 round-trip จาก browser, โหลด ClickUp แบบจำกัด concurrency */
+  getTasksForEdit: publicProcedure
+    .input(
+      z.object({
+        taskIds: z.array(z.string().min(1).max(64)).min(1).max(20),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const ids = [...new Set(input.taskIds.map((id) => id.trim()).filter(Boolean))];
+      const activeRows = await ctx.db.mstSpace.findMany({
+        where: { status: "Active" },
         select: { id: true },
       });
-      if (!allowed) {
-        return {
-          kind: "client_error" as const,
-          message: "Space ของ Task นี้ไม่ได้อยู่ใน scope (Active)",
-        };
-      }
+      const activeSpaceIds = new Set(activeRows.map((s) => s.id));
 
-      const listObj =
-        task.list && typeof task.list === "object"
-          ? (task.list as Record<string, unknown>)
-          : null;
-      const listId = listObj?.id != null ? String(listObj.id) : "";
-      if (!listId) {
-        return { kind: "client_error" as const, message: "Task ไม่มี list id" };
-      }
+      const results = await runWithConcurrency(ids, 4, async (taskId) => {
+        const r = await loadTaskForEdit(ctx.db, taskId, activeSpaceIds);
+        return { taskId, result: r };
+      });
 
-      const folderId = folderIdFromClickupTask(task);
-      const parentTaskId = parentTaskIdFromClickupTask(task);
+      const tasks: TaskForEditDto[] = [];
+      const failures: Array<{ taskId: string; result: Exclude<TaskForEditResult, { kind: "ok" }> }> = [];
 
-      const name = typeof task.name === "string" ? task.name : "";
-      const markdownDescription =
-        typeof task.markdown_description === "string"
-          ? task.markdown_description
-          : typeof task.description === "string"
-            ? task.description
-            : "";
-
-      const status = pickClickupTaskStatus(task) ?? "";
-
-      const assigneeIds = extractClickupAssigneeRows(task).map((a) => a.id);
-
-      const sd = pickStartDate(task);
-      const dd = pickDueDate(task);
-      const startDateYmd = sd ? dateToLocalYmd(sd) : "";
-      const dueDateYmd = dd ? dateToLocalYmd(dd) : "";
-
-      const ptsNative = toNum(task.points);
-      const ptsCf = extractActualPoint(task);
-      const sprintPoints =
-        typeof ptsCf === "number" && Number.isFinite(ptsCf) && ptsCf !== 0
-          ? String(ptsCf)
-          : ptsNative
-            ? String(ptsNative)
-            : "";
-
-      const teMs = toNum(task.time_estimate);
-      const timeEstimateHours =
-        teMs > 0 ? String(Math.round((teMs / 3600000) * 1000) / 1000) : "";
-
-      const cfValues: Record<string, string> = {};
-      const fields = task.custom_fields;
-      if (Array.isArray(fields)) {
-        for (const item of fields) {
-          if (!item || typeof item !== "object") continue;
-          const f = item as Record<string, unknown>;
-          const fid = f.id != null ? String(f.id) : "";
-          if (!fid) continue;
-          const v = customFieldValueString(f);
-          if (v !== "") cfValues[fid] = v;
+      for (const { taskId, result } of results) {
+        if (result.kind === "ok") {
+          tasks.push(result.task);
+        } else {
+          failures.push({ taskId, result });
         }
       }
 
-      return {
-        kind: "ok" as const,
-        task: {
-          taskId: task.id != null ? String(task.id) : input.taskId.trim(),
-          spaceId,
-          folderId,
-          listId,
-          parentTaskId,
-          name,
-          markdownDescription,
-          status,
-          assigneeIds,
-          startDateYmd,
-          dueDateYmd,
-          sprintPoints,
-          timeEstimateHours,
-          cfValues,
-        },
-      };
+      return { kind: "ok" as const, tasks, failures };
     }),
 
   createTask: publicProcedure
