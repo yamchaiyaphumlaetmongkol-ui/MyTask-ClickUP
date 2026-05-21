@@ -1,7 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
 
+import { timeEstimateMsToPoints } from "~/lib/taskPointHours";
 import {
   extractActualPoint,
+  extractEstimatePoint,
   extractClickupAssigneeRows,
   fetchClickupTaskJson,
   pickClickupTaskStatus,
@@ -26,7 +28,7 @@ export type TaskForEditDto = {
   startDateYmd: string;
   dueDateYmd: string;
   sprintPoints: string;
-  timeEstimateHours: string;
+  estimatePoints: string;
   cfValues: Record<string, string>;
 };
 
@@ -120,9 +122,15 @@ export function mapClickupTaskJsonToForEdit(
         ? String(ptsNative)
         : "";
 
+  const mds = extractEstimatePoint(task);
   const teMs = toNum(task.time_estimate);
-  const timeEstimateHours =
-    teMs > 0 ? String(Math.round((teMs / 3600000) * 1000) / 1000) : "";
+  const fromTe = timeEstimateMsToPoints(teMs);
+  const estimatePoints =
+    mds > 0
+      ? String(mds)
+      : fromTe != null
+        ? String(fromTe)
+        : "";
 
   const cfValues: Record<string, string> = {};
   const fields = task.custom_fields;
@@ -158,7 +166,7 @@ export function mapClickupTaskJsonToForEdit(
     startDateYmd: sd ? dateToLocalYmd(sd) : "",
     dueDateYmd: dd ? dateToLocalYmd(dd) : "",
     sprintPoints,
-    timeEstimateHours,
+    estimatePoints,
     cfValues,
   };
 }

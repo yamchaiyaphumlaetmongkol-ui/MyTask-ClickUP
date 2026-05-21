@@ -1,3 +1,5 @@
+import { formatHoursFromPointInput } from "~/lib/taskPointHours";
+
 /** ต้องตรงกับ `CREATE_TASK_FOLDERLESS` ใน `clickup` router */
 export const FOLDERLESS = "__folderless__";
 
@@ -23,7 +25,9 @@ export type TaskDraftRow = {
   startDateYmd: string;
   dueDateYmd: string;
   sprintPoints: string;
-  timeEstimateHours: string;
+  /** ค่า point ที่ผู้ใช้กรอกในคอลัมน์ Est (ส่ง ClickUp เป็น time_estimate = pt × 8 ชม.) */
+  estimatePoints: string;
+  /** ชั่วโมง actual (แก้ไขได้; เติมอัตโนมัติจาก Pts) */
   actualTimeHours: string;
   cfValues: Record<string, string>;
   attachments: File[];
@@ -59,7 +63,7 @@ export function createEmptyTaskRow(): TaskDraftRow {
     startDateYmd: "",
     dueDateYmd: "",
     sprintPoints: "",
-    timeEstimateHours: "",
+    estimatePoints: "",
     actualTimeHours: "",
     cfValues: {},
     attachments: [],
@@ -79,7 +83,7 @@ export function taskDraftFromEditTask(t: {
   startDateYmd: string;
   dueDateYmd: string;
   sprintPoints: string;
-  timeEstimateHours: string;
+  estimatePoints: string;
   cfValues: Record<string, string>;
 }): TaskDraftRow {
   return {
@@ -96,10 +100,24 @@ export function taskDraftFromEditTask(t: {
     startDateYmd: t.startDateYmd,
     dueDateYmd: t.dueDateYmd,
     sprintPoints: t.sprintPoints,
-    timeEstimateHours: t.timeEstimateHours,
-    actualTimeHours: "",
+    estimatePoints: t.estimatePoints,
+    actualTimeHours: formatHoursFromPointInput(t.sprintPoints),
     cfValues: { ...t.cfValues },
     attachments: [],
+  };
+}
+
+/** เติม Est pt + Actual hrs ตาม Pts (ยังแก้แต่ละช่องเองได้ภายหลัง) */
+export function fieldsSyncedFromSprintPoints(
+  sprintPoints: string,
+  cfValues: Record<string, string>,
+  customFields: CfRow[],
+): Pick<TaskDraftRow, "sprintPoints" | "estimatePoints" | "actualTimeHours" | "cfValues"> {
+  return {
+    sprintPoints,
+    estimatePoints: sprintPoints,
+    actualTimeHours: formatHoursFromPointInput(sprintPoints),
+    cfValues: applyEstimateMdsFromEstimatePoints(cfValues, customFields, sprintPoints),
   };
 }
 
@@ -112,23 +130,25 @@ export function findEstimateMdsFieldId(customFields: CfRow[]): string | undefine
   )?.id;
 }
 
-/** คืนค่า Estimate MDs จาก Est (ชม.); `""` เมื่อ Est ว่าง; `null` เมื่อ Est ไม่ใช่ตัวเลข */
-export function computeEstimateMdsFromEstHours(estHours: string): string | null {
-  const trimmed = estHours.trim();
+/** คืนค่า Estimate MDs (= point); `""` เมื่อว่าง; `null` เมื่อไม่ใช่ตัวเลข */
+export function computeEstimateMdsFromEstimatePoints(
+  estimatePoints: string,
+): string | null {
+  const trimmed = estimatePoints.trim();
   if (trimmed === "") return "";
-  const h = Number(trimmed);
-  if (!Number.isFinite(h)) return null;
-  return String(h / 8);
+  const p = Number(trimmed);
+  if (!Number.isFinite(p)) return null;
+  return String(p);
 }
 
-export function applyEstimateMdsFromEst(
+export function applyEstimateMdsFromEstimatePoints(
   cfValues: Record<string, string>,
   customFields: CfRow[],
-  timeEstimateHours: string,
+  estimatePoints: string,
 ): Record<string, string> {
   const fieldId = findEstimateMdsFieldId(customFields);
   if (!fieldId) return cfValues;
-  const mds = computeEstimateMdsFromEstHours(timeEstimateHours);
+  const mds = computeEstimateMdsFromEstimatePoints(estimatePoints);
   if (mds === null) return cfValues;
   return { ...cfValues, [fieldId]: mds };
 }
