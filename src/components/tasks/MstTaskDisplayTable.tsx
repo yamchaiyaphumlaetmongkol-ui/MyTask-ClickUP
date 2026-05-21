@@ -1,12 +1,12 @@
 "use client";
 
+import { useRouter } from "next/router";
 import { useEffect, useRef } from "react";
 
 import type { MstTaskPageSize, MstTaskTableRow } from "~/types/mstTaskTableRow";
 import { MST_TASK_ALL_ROWS_CAP, MST_TASK_PAGE_SIZE_OPTIONS } from "~/types/mstTaskTableRow";
 import { AvatarThumb, usePointDisplay } from "~/components/ui";
 import { formatPointsForDisplay } from "~/lib/pointDisplayFormat";
-import Link from "next/link";
 
 export type MstTaskDisplayTablePagination = {
   page: number;
@@ -52,6 +52,7 @@ export function MstTaskDisplayTable({
   emptyMessage = "ไม่พบ task",
   selection,
 }: MstTaskDisplayTableProps) {
+  const router = useRouter();
   const { fractionDigits } = usePointDisplay();
   const headerSelectRef = useRef<HTMLInputElement>(null);
   const {
@@ -234,12 +235,17 @@ export function MstTaskDisplayTable({
                     )}
                   </td>
                   <td className="px-3 py-2 text-slate-700">
-                    <Link
-                      href={`/create-task?taskId=${encodeURIComponent(t.id)}`}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void router.push(
+                          `/create-task?taskId=${encodeURIComponent(t.id)}`,
+                        )
+                      }
                       className="inline-flex items-center justify-center rounded-md border border-sky-300 bg-white px-2.5 py-1 text-xs font-medium text-sky-700 shadow-sm transition hover:bg-sky-50"
                     >
                       แก้ไข
-                    </Link>
+                    </button>
                   </td>
                   <td className="px-3 py-2 text-slate-700">
                     {t.url ? (
