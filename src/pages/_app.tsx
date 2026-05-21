@@ -23,19 +23,27 @@ const AppNavbar = dynamic(
   { ssr: false },
 );
 
+const AppFooter = dynamic(
+  () => import("~/components/layout/AppFooter").then((m) => m.AppFooter),
+  { ssr: false },
+);
+
 const MyApp: AppType<{ session: Session | null }> = ({
   Component,
   pageProps: { session, ...pageProps },
 }) => {
   return (
     <SessionProvider session={session}>
-      <div className={geist.className}>
+      <div className={`${geist.className} flex min-h-screen flex-col`}>
         <AlertProvider>
           <PointDisplayProvider>
             <TopRightQueryLoadingIndicator />
             <IdentityOnboardingGate>
               <AppNavbar />
-              <Component {...pageProps} />
+              <main className="flex-1">
+                <Component {...pageProps} />
+              </main>
+              <AppFooter />
             </IdentityOnboardingGate>
           </PointDisplayProvider>
         </AlertProvider>
