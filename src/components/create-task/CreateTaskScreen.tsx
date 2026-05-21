@@ -8,6 +8,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppCard, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
+import {
+  hoursToMs,
+  parseHoursInput,
+  parsePointInput,
+  pointsToTimeEstimateMs,
+} from "~/lib/taskPointHours";
+
 import { CreateTaskGridRow } from "./CreateTaskGridRow";
 import {
   buildCustomFieldUpdatesForRow,
@@ -19,39 +26,6 @@ import {
 
 const MAX_EDIT_TASK_IDS = 20;
 const MAX_GRID_ROWS = 20;
-const MAX_SYNC_SPACES = 10;
-
-function formatLocalYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function monthRangeYmd(): { from: string; to: string } {
-  const now = new Date();
-  const first = new Date(now.getFullYear(), now.getMonth(), 1);
-  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return { from: formatLocalYmd(first), to: formatLocalYmd(last) };
-}
-
-/** Due from/to (sync) = วันที่ due น้อยสุด / มากสุด จากแถวในตาราง */
-function dueDateSyncRangeFromYmds(ymds: string[]): { from: string; to: string } | null {
-  const msList: number[] = [];
-  for (const ymd of ymds) {
-    const trimmed = ymd.trim();
-    if (!trimmed) continue;
-    const ms = ymdToMs(trimmed);
-    if (ms != null) msList.push(ms);
-  }
-  if (msList.length === 0) return null;
-  const min = Math.min(...msList);
-  const max = Math.max(...msList);
-  return {
-    from: formatLocalYmd(new Date(min)),
-    to: formatLocalYmd(new Date(max)),
-  };
-}
 
 function ymdToMs(ymd: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
@@ -113,15 +87,6 @@ function parseEditTaskIds(router: {
         ? (rawId[0] ?? "").trim()
         : "";
   return single ? [single] : [];
-}
-
-function syncUserIdFromRows(rows: TaskDraftRow[]): string {
-  const singles = rows.map((r) =>
-    r.assigneeIds.length === 1 ? r.assigneeIds[0]! : null,
-  );
-  const first = singles[0];
-  if (first && singles.every((s) => s === first)) return first;
-  return "all";
 }
 
 async function fetchCfRowsByListId(
@@ -194,29 +159,6 @@ export function CreateTaskScreen() {
     {},
   );
 
-  const initialRange = useMemo(() => monthRangeYmd(), []);
-  const [dueFrom, setDueFrom] = useState<string>(initialRange.from);
-  const [dueTo, setDueTo] = useState<string>(initialRange.to);
-
-  const rowDueDatesKey = useMemo(
-    () => rows.map((r) => r.dueDateYmd.trim()).join("|"),
-    [rows],
-  );
-
-  useEffect(() => {
-    const fromRows = dueDateSyncRangeFromYmds(rows.map((r) => r.dueDateYmd));
-    if (fromRows) {
-      setDueFrom(fromRows.from);
-      setDueTo(fromRows.to);
-      return;
-    }
-    if (!isEditMode) {
-      const month = monthRangeYmd();
-      setDueFrom(month.from);
-      setDueTo(month.to);
-    }
-  }, [rowDueDatesKey, isEditMode]);
-
   const me = api.userIdentity.getMe.useQuery(undefined, {
     enabled: sessionStatus === "authenticated",
     staleTime: 15_000,
@@ -254,10 +196,7 @@ export function CreateTaskScreen() {
     if (prev && !editIdsKey) {
       hydratedSingleEditKeyRef.current = "";
       appliedDefaultAssignee.current = false;
-      const range = monthRangeYmd();
       setRows([createEmptyTaskRow()]);
-      setDueFrom(range.from);
-      setDueTo(range.to);
     }
   }, [editIdsKey]);
 
@@ -419,7 +358,6 @@ export function CreateTaskScreen() {
   const createMutation = api.clickup.createTask.useMutation();
   const updateMutation = api.clickup.updateTask.useMutation();
   const waitReflectMutation = api.clickup.waitTaskReflectsUpdate.useMutation();
-  const syncMutation = api.clickup.syncToDb.useMutation();
   const syncTasksByIdsMutation = api.clickup.syncTasksByIdsToDb.useMutation();
   const saveInFlightRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -526,51 +464,6 @@ export function CreateTaskScreen() {
     return attPayload;
   };
 
-  const runSyncForSpaces = async (
-    spaceIdsFromRows: string[],
-    rowsForSync: TaskDraftRow[],
-  ) => {
-    const fromMs = ymdToMs(dueFrom);
-    const toMs = ymdToMs(dueTo);
-    const from = fromMs ? dueFrom : "";
-    const to = toMs ? dueTo : "";
-    const syncUserId = syncUserIdFromRows(rowsForSync);
-    const unique = [...new Set(spaceIdsFromRows.filter(Boolean))];
-    const capped = unique.slice(0, MAX_SYNC_SPACES);
-    if (unique.length > MAX_SYNC_SPACES) {
-      showAlert(
-        `มี Space มากกว่า ${MAX_SYNC_SPACES} จะ Sync เฉพาะ ${capped.length} Space แรก`,
-        "warning",
-      );
-    }
-    const parts: string[] = [];
-    let hadHardError = false;
-    for (const sid of capped) {
-      const syncRes = await syncMutation.mutateAsync({
-        userId: syncUserId,
-        spaceId: sid,
-        dateFrom: from,
-        dateTo: to,
-        maxPagesPerUser: 10,
-      });
-      if (syncRes.kind === "ok") {
-        parts.push(
-          `${spaceLabel(sid).slice(0, 24)}: tasks ${syncRes.synced.tasks}, logs ${syncRes.synced.logs}`,
-        );
-      } else if (syncRes.kind === "skipped") {
-        parts.push(`${spaceLabel(sid).slice(0, 24)}: ข้าม — ${syncRes.message}`);
-      } else {
-        hadHardError = true;
-        parts.push(
-          `${spaceLabel(sid).slice(0, 24)}: ผิดพลาด [${syncRes.status}] ${syncRes.body}`,
-        );
-      }
-    }
-    if (parts.length > 0) {
-      showAlert(parts.join(" | "), hadHardError ? "warning" : "success");
-    }
-  };
-
   const onCreateAll = async (rowSnapshot: TaskDraftRow[]) => {
     for (let i = 0; i < rowSnapshot.length; i++) {
       const row = rowSnapshot[i]!;
@@ -609,35 +502,35 @@ export function CreateTaskScreen() {
 
       let pts: number | undefined;
       if (row.sprintPoints.trim() !== "") {
-        const n = Number(row.sprintPoints);
-        if (!Number.isFinite(n)) {
+        const actPt = parsePointInput(row.sprintPoints);
+        if (actPt == null) {
           failCount++;
           failLines.push(`แถว ${i + 1}: Sprint Pts ต้องเป็นตัวเลข`);
           continue;
         }
-        pts = n;
-      }
-
-      let timeEstimateMs: number | undefined;
-      if (row.timeEstimateHours.trim() !== "") {
-        const h = Number(row.timeEstimateHours);
-        if (!Number.isFinite(h) || h < 0) {
-          failCount++;
-          failLines.push(`แถว ${i + 1}: Est. (hrs) ต้องเป็นตัวเลข`);
-          continue;
-        }
-        timeEstimateMs = Math.round(h * 3600000);
+        pts = actPt;
       }
 
       let actualTimeMs: number | undefined;
       if (row.actualTimeHours.trim() !== "") {
-        const h = Number(row.actualTimeHours);
-        if (!Number.isFinite(h) || h < 0) {
+        const h = parseHoursInput(row.actualTimeHours);
+        if (h == null) {
           failCount++;
           failLines.push(`แถว ${i + 1}: Actual (hrs) ต้องเป็นตัวเลข`);
           continue;
         }
-        actualTimeMs = Math.round(h * 3600000);
+        actualTimeMs = hoursToMs(h);
+      }
+
+      let timeEstimateMs: number | undefined;
+      if (row.estimatePoints.trim() !== "") {
+        const estPt = parsePointInput(row.estimatePoints);
+        if (estPt == null) {
+          failCount++;
+          failLines.push(`แถว ${i + 1}: Est pt ต้องเป็นตัวเลข`);
+          continue;
+        }
+        timeEstimateMs = pointsToTimeEstimateMs(estPt);
       }
 
       const cfs = cfByList.get(row.listId) ?? [];
@@ -770,15 +663,15 @@ export function CreateTaskScreen() {
       }
 
       let timeEstimateMsPayload: number | null | undefined;
-      if (row.timeEstimateHours.trim() === "") {
+      if (row.estimatePoints.trim() === "") {
         timeEstimateMsPayload = null;
       } else {
-        const h = Number(row.timeEstimateHours);
-        if (!Number.isFinite(h) || h < 0) {
-          outcomes.push({ ok: false, i, failLine: `แถว ${i + 1}: Est. (hrs) ต้องเป็นตัวเลข` });
+        const estPt = parsePointInput(row.estimatePoints);
+        if (estPt == null) {
+          outcomes.push({ ok: false, i, failLine: `แถว ${i + 1}: Est pt ต้องเป็นตัวเลข` });
           return;
         }
-        timeEstimateMsPayload = Math.round(h * 3600000);
+        timeEstimateMsPayload = pointsToTimeEstimateMs(estPt);
       }
 
       const cfs = cfByList.get(row.listId) ?? [];
@@ -991,7 +884,6 @@ export function CreateTaskScreen() {
     createMutation.isPending ||
     updateMutation.isPending ||
     waitReflectMutation.isPending ||
-    syncMutation.isPending ||
     (isMultiEdit && bulkHydrating) ||
     singleEditNotReady;
 
@@ -1043,7 +935,7 @@ export function CreateTaskScreen() {
         </div>
 
         {/* ความสูงแนวตั้งของกล่องตาราง: min-h + pb ด้านล่าง — ช่วยให้เมนู dropdown มีพื้นที่ลงไป (absolute ใน overflow-x ยังอาจถูกตัดถ้าเมนูยาวมาก) */}
-        <div className="min-h-[min(560px,58vh)] overflow-x-auto rounded-xl border border-slate-200 pb-52 shadow-sm">
+        <div className="min-h-[min(256px,58vh)] overflow-x-auto rounded-xl border border-slate-200 pb-52 shadow-sm">
           <table className="min-w-[3000px] w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -1059,7 +951,7 @@ export function CreateTaskScreen() {
                 <th className="min-w-[9rem] px-2 py-3">Start</th>
                 <th className="min-w-[9rem] px-2 py-3">Due</th>
                 <th className="min-w-[4.5rem] px-2 py-3">Pts</th>
-                <th className="min-w-[5rem] px-2 py-3">Est hrs</th>
+                <th className="min-w-[5rem] px-2 py-3">Est pt</th>
                 <th className="min-w-[7rem] px-2 py-3">Actual hrs</th>
                 <th className="min-w-[7rem] px-2 py-3">แนบ</th>
                 <th className="min-w-[28rem] px-2 py-3 border-l border-slate-200 bg-slate-50/80">
@@ -1099,47 +991,7 @@ export function CreateTaskScreen() {
           </table>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-          <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-500">
-              หลัง Save จะอัปเดต MST เฉพาะงานที่แก้ (ไม่ sync ทั้ง Space) — ใช้ปุ่มด้านขวาถ้าต้องการ sync กว้าง
-            </p>
-            <button
-              type="button"
-              disabled={syncMutation.isPending || rows.length === 0}
-              onClick={() => {
-                const spaceIds = [...new Set(rows.map((r) => r.spaceId).filter(Boolean))];
-                void runSyncForSpaces(spaceIds, rows);
-              }}
-              className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              {syncMutation.isPending ? "กำลัง Sync Space…" : "Sync ทั้ง Space (ช้า)"}
-            </button>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Due from (sync)
-            </label>
-            <input
-              type="date"
-              value={dueFrom}
-              onChange={(e) => setDueFrom(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold uppercase text-slate-500">
-              Due to (sync)
-            </label>
-            <input
-              type="date"
-              value={dueTo}
-              onChange={(e) => setDueTo(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-        </div>
-
+        <div className="border-t border-slate-100 pt-4">
         <button
           type="button"
           onClick={() => void onSave()}
@@ -1159,9 +1011,7 @@ export function CreateTaskScreen() {
               ? "กำลังบันทึก…"
               : waitReflectMutation.isPending
                 ? "กำลังยืนยัน ClickUp…"
-                : syncMutation.isPending
-                  ? "กำลัง Sync…"
-                  : isEditMode
+                : isEditMode
                     ? isMultiEdit
                       ? `บันทึกการแก้ไข (${rows.length})`
                       : "บันทึกการแก้ไข"
@@ -1169,6 +1019,7 @@ export function CreateTaskScreen() {
                       ? "➕ เพิ่ม Sub Task"
                       : "➕ เพิ่ม Task"}
         </button>
+        </div>
       </AppCard>
     </div>
   );

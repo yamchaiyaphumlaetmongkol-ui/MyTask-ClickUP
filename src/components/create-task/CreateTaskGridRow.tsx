@@ -14,7 +14,8 @@ type ListsBundleByListId = RouterOutputs["clickup"]["createTaskGetListsBundle"] 
   : Record<string, never>;
 
 import {
-  applyEstimateMdsFromEst,
+  applyEstimateMdsFromEstimatePoints,
+  fieldsSyncedFromSprintPoints,
   FOLDERLESS,
   type CfRow,
   type TaskDraftRow,
@@ -549,7 +550,14 @@ export function CreateTaskGridRow({
             min={0}
             value={row.sprintPoints}
             onChange={(e) =>
-              patchRow(row.rowKey, { sprintPoints: e.target.value })
+              patchRow(
+                row.rowKey,
+                fieldsSyncedFromSprintPoints(
+                  e.target.value,
+                  row.cfValues,
+                  customFields,
+                ),
+              )
             }
             placeholder="0"
             className="w-full rounded-lg border border-slate-200 bg-white px-1 py-1 text-xs text-slate-900"
@@ -559,41 +567,37 @@ export function CreateTaskGridRow({
           <input
             type="number"
             min={0}
-            step={0.5}
-            value={row.timeEstimateHours}
+            step={0.125}
+            value={row.estimatePoints}
             onChange={(e) => {
-              const timeEstimateHours = e.target.value;
+              const estimatePoints = e.target.value;
               patchRow(row.rowKey, {
-                timeEstimateHours,
-                cfValues: applyEstimateMdsFromEst(
+                estimatePoints,
+                cfValues: applyEstimateMdsFromEstimatePoints(
                   row.cfValues,
                   customFields,
-                  timeEstimateHours,
+                  estimatePoints,
                 ),
               });
             }}
-            placeholder="0.5"
+            placeholder="pt"
+            title="กรอก point — บันทึกเป็น time estimate (×8 ชม.) ที่ ClickUp"
             className="w-full rounded-lg border border-slate-200 bg-white px-1 py-1 text-xs text-slate-900"
           />
         </td>
         <td className="px-2 py-3">
-          {isEditMode ? (
-            <p className="rounded border border-slate-200 bg-slate-50 px-1 py-1 text-[10px] leading-snug text-slate-600">
-              แก้ไขไม่รองรับ Actual จากหน้านี้
-            </p>
-          ) : (
-            <input
-              type="number"
-              min={0}
-              step={0.5}
-              value={row.actualTimeHours}
-              onChange={(e) =>
-                patchRow(row.rowKey, { actualTimeHours: e.target.value })
-              }
-              placeholder="0.5"
-              className="w-full rounded-lg border border-slate-200 bg-white px-1 py-1 text-xs text-slate-900"
-            />
-          )}
+          <input
+            type="number"
+            min={0}
+            step={0.5}
+            value={row.actualTimeHours}
+            onChange={(e) =>
+              patchRow(row.rowKey, { actualTimeHours: e.target.value })
+            }
+            placeholder="ชม."
+            title="ชั่วโมง actual — เติมจาก Pts × 8 แต่แก้เองได้"
+            className="w-full rounded-lg border border-slate-200 bg-white px-1 py-1 text-xs text-slate-900"
+          />
         </td>
         <td className="px-2 py-3">
           <button
