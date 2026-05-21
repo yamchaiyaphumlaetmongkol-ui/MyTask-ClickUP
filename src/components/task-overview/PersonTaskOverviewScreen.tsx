@@ -73,10 +73,19 @@ export function PersonTaskOverviewScreen() {
 
   const canQuery = Boolean(assigneeId);
   const overviewQ = api.taskDashboard.getPersonTaskOverview.useQuery(
-    { assigneeId, spaceId, month, year, page, pageSize, statuses: statusesForApi },
+    {
+      assigneeId,
+      spaceId,
+      month,
+      year,
+      page,
+      pageSize,
+      statuses: statusesForApi,
+      lightweight: true,
+    },
     {
       enabled: canQuery,
-      staleTime: 30_000,
+      staleTime: 60_000,
       refetchOnWindowFocus: false,
       // คงตาราง/summary ชุดก่อนหน้าระหว่างเปลี่ยน filter หรือหน้า — รู้สึกเร็วขึ้นทันที
       placeholderData: keepPreviousData,

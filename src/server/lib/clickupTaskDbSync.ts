@@ -11,6 +11,7 @@ import {
   initSyncProgress,
   setSyncProgress,
 } from "~/server/lib/clickupSyncProgress";
+import { runWithConcurrency } from "~/server/api/lib/runWithConcurrency";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
@@ -240,6 +241,102 @@ export async function persistValidatedTasks(
   }
 
   return { inserted, updated };
+}
+
+/** แปลง JSON งานเดียวจาก ClickUp → รูปแบบบันทึก MST (ไม่กรอง assignee/due range) */
+export function clickupTaskRecordToValidated(
+  task: Record<string, unknown>,
+): ValidatedClickupTask | null {
+  const id = task.id != null ? String(task.id) : "";
+  if (!id) return null;
+
+  const spaceObj =
+    task.space && typeof task.space === "object"
+      ? (task.space as Record<string, unknown>)
+      : null;
+  const spaceId = spaceObj?.id != null ? String(spaceObj.id) : null;
+  const spaceName =
+    spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : null;
+  const taskName =
+    typeof task.name === "string" && task.name.trim() ? task.name.trim() : "Untitled";
+  const assigneeRows = extractClickupAssigneeRows(task);
+  const primary = assigneeRows[0];
+
+  return {
+    id,
+    taskName,
+    assignee: primary?.name,
+    assigneeId: primary?.id,
+    spaceId: spaceId ?? undefined,
+    spaceName,
+    startDate: pickStartDate(task) ?? undefined,
+    dueDate: pickDueDate(task) ?? undefined,
+    priority: pickPriority(task) ?? undefined,
+    status: pickClickupTaskStatus(task) ?? undefined,
+    actualPoint: extractActualPoint(task),
+    estimatePoint: extractEstimatePoint(task),
+    timeTrackedMs: Math.trunc(toNum(task.time_spent)),
+    url: typeof task.url === "string" ? task.url : null,
+    assigneeRows,
+  };
+}
+
+export type SyncClickupTasksByIdsResult =
+  | { kind: "ok"; synced: number; failedTaskIds: string[] }
+  | { kind: "skipped"; message: string };
+
+/** ดึงเฉพาะ task id ที่ระบุจาก ClickUp แล้ว upsert MST — เร็วกว่า sync ทั้ง space */
+export async function syncClickupTasksByIdsToDb(
+  db: PrismaClient,
+  taskIds: readonly string[],
+): Promise<SyncClickupTasksByIdsResult> {
+  const token = env.CLICKUP_API_TOKEN;
+  if (!token?.trim()) {
+    return { kind: "skipped", message: "ตั้งค่า CLICKUP_API_TOKEN ใน .env ก่อน" };
+  }
+
+  const ids = [...new Set(taskIds.map((id) => id.trim()).filter(Boolean))].slice(0, 20);
+  if (ids.length === 0) {
+    return { kind: "ok", synced: 0, failedTaskIds: [] };
+  }
+
+  const validated: ValidatedClickupTask[] = [];
+  const failedTaskIds: string[] = [];
+
+  await runWithConcurrency(ids, 4, async (taskId) => {
+    const r = await fetchClickupTaskJson(taskId);
+    if (!r.ok) {
+      failedTaskIds.push(taskId);
+      return;
+    }
+    const root =
+      r.data && typeof r.data === "object"
+        ? (r.data as Record<string, unknown>)
+        : null;
+    if (!root) {
+      failedTaskIds.push(taskId);
+      return;
+    }
+    const row = clickupTaskRecordToValidated(root);
+    if (!row) {
+      failedTaskIds.push(taskId);
+      return;
+    }
+    validated.push(row);
+  });
+
+  if (validated.length === 0) {
+    return { kind: "ok", synced: 0, failedTaskIds };
+  }
+
+  const existing = await db.mstTask.findMany({
+    where: { id: { in: validated.map((t) => t.id) } },
+    select: { id: true },
+  });
+  const existingIds = new Set(existing.map((e) => e.id));
+  await persistValidatedTasks(db, validated, existingIds);
+
+  return { kind: "ok", synced: validated.length, failedTaskIds };
 }
 
 function clickupTasksResponseIsLastPage(data: unknown): boolean {

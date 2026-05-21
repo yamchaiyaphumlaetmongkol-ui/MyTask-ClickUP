@@ -91,10 +91,13 @@ export const taskDashboardRouter = createTRPCRouter({
         year: z.union([z.literal("all"), z.number().int().min(2000).max(2100)]),
         /** ว่าง = ไม่กรอง status (รวมทุกสถานะรวม null/ว่าง) */
         statuses: z.array(z.string().max(200)).max(100).default([]),
+        /** true = ไม่ดึง avatar assignee แบบ LATERAL (Overview เร็วขึ้น) */
+        lightweight: z.boolean().optional().default(false),
       })
         .merge(mstTaskPaginationInputSchema),
     )
     .query(async ({ ctx, input }) => {
+      const lightweight = input.lightweight === true;
       const dueWin = mstTaskDueDateRangeFilter(input.year, input.month);
       const start = dueWin.kind === "range" ? dueWin.start : undefined;
       const end = dueWin.kind === "range" ? dueWin.end : undefined;
@@ -134,6 +137,14 @@ export const taskDashboardRouter = createTRPCRouter({
       };
 
       // Aggregate + page query ใน parallel (ลด latency รวม ~50% เมื่อ DB ตอบพร้อมกันได้)
+      const assigneeSelect = lightweight
+        ? `COALESCE(NULLIF(TRIM(COALESCE(t."assignee", '')), ''), '-') AS "assignees"`
+        : `ap.assignees`;
+      const assigneePeopleSelect = lightweight
+        ? `'[]'::json AS "assigneePeople"`
+        : `ap."assigneePeople"`;
+      const assigneeJoin = lightweight ? "" : MST_TASK_ASSIGNEE_LATERAL_JOIN_SQL;
+
       const [aggRows, tasks] = await Promise.all([
         ctx.db.$queryRawUnsafe<AggRow[]>(
           `
@@ -159,12 +170,12 @@ export const taskDashboardRouter = createTRPCRouter({
           t."dueDate",
           t."url",
           s."name" AS "spaceName",
-          ap.assignees,
-          ap."assigneePeople"
+          ${assigneeSelect},
+          ${assigneePeopleSelect}
         FROM "MST_TASK" t
         INNER JOIN "MST_TASK_ASSIGNEE" a ON a."TASK_ID" = t."id"
         LEFT JOIN "MST_SPACE" s ON s."id" = t."spaceId"
-        ${MST_TASK_ASSIGNEE_LATERAL_JOIN_SQL}
+        ${assigneeJoin}
         ${PERSON_TASK_OVERVIEW_WHERE}
         ORDER BY t."dueDate" ASC NULLS LAST, t."id" ASC
         LIMIT $6::int
@@ -195,7 +206,9 @@ export const taskDashboardRouter = createTRPCRouter({
         spaceName: t.spaceName ?? "-",
         status: t.status ?? "-",
         assignees: t.assignees ?? "-",
-        assigneePeople: parseAssigneePeopleJson(t.assigneePeople),
+        assigneePeople: lightweight
+          ? []
+          : parseAssigneePeopleJson(t.assigneePeople),
         estimatePoint: t.estimatePoint,
         actualPoint: t.actualPoint,
         startDate: t.startDate ? t.startDate.toISOString() : null,

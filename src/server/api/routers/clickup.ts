@@ -26,6 +26,7 @@ import {
   clickupPostTaskTime,
   createClickupTaskJson,
   executeClickupSyncToDb,
+  syncClickupTasksByIdsToDb,
   extractActualPoint,
   extractClickupAssigneeRows,
   extractEstimatePoint,
@@ -1438,6 +1439,11 @@ export const clickupRouter = createTRPCRouter({
         detail: w.detail,
       };
     }),
+
+  /** อัปเดต MST จาก ClickUp เฉพาะ task id ที่ระบุ (หลัง Save — เร็วกว่า sync ทั้ง space) */
+  syncTasksByIdsToDb: publicProcedure
+    .input(z.object({ taskIds: z.array(z.string().min(1)).min(1).max(20) }))
+    .mutation(async ({ ctx, input }) => syncClickupTasksByIdsToDb(ctx.db, input.taskIds)),
 
   /** Sync: users + spaces + tasks → MST_* tables, log → MST_INT */
   syncToDb: publicProcedure

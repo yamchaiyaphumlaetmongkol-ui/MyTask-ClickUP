@@ -420,12 +420,41 @@ export function CreateTaskScreen() {
   const updateMutation = api.clickup.updateTask.useMutation();
   const waitReflectMutation = api.clickup.waitTaskReflectsUpdate.useMutation();
   const syncMutation = api.clickup.syncToDb.useMutation();
+  const syncTasksByIdsMutation = api.clickup.syncTasksByIdsToDb.useMutation();
   const saveInFlightRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const goToOverviewAndRefresh = async () => {
-    await utils.taskDashboard.getPersonTaskOverview.invalidate();
+  /** กลับ Overview ทันที — ไม่รอ ClickUp / sync ทั้ง space */
+  const goToOverviewAndRefresh = () => {
     void router.push("/");
+    void utils.taskDashboard.getPersonTaskOverview.invalidate();
+  };
+
+  /** อัปเดต MST เฉพาะงานที่เพิ่ง save (background) ให้ Overview สะท้อนค่าใหม่ */
+  const pushTasksToDbInBackground = (taskIds: string[]) => {
+    const ids = [...new Set(taskIds.filter(Boolean))];
+    if (ids.length === 0) return;
+    void syncTasksByIdsMutation
+      .mutateAsync({ taskIds: ids })
+      .then((res) => {
+        if (res.kind === "skipped") {
+          showAlert(res.message, "warning");
+          return;
+        }
+        if (res.failedTaskIds.length > 0) {
+          showAlert(
+            `อัปเดต DB ${res.synced} งาน, ไม่สำเร็จ ${res.failedTaskIds.length} งาน`,
+            "warning",
+          );
+        }
+        void utils.taskDashboard.getPersonTaskOverview.invalidate();
+      })
+      .catch(() => {
+        showAlert(
+          "อัปเดต MST จาก ClickUp ไม่สำเร็จ — ข้อมูล Overview อาจยังไม่ตรงจนกว่าจะ Sync",
+          "warning",
+        );
+      });
   };
 
   const toggleAssigneeRow = (rowKey: string, memberId: string) => {
@@ -571,7 +600,7 @@ export function CreateTaskScreen() {
     let okCount = 0;
     let failCount = 0;
     const failLines: string[] = [];
-    const successfulSpaceIds = new Set<string>();
+    const savedTaskIds: string[] = [];
 
     for (let i = 0; i < rowSnapshot.length; i++) {
       const row = rowSnapshot[i]!;
@@ -649,7 +678,7 @@ export function CreateTaskScreen() {
         }
 
         okCount++;
-        successfulSpaceIds.add(row.spaceId);
+        savedTaskIds.push(created.task.id);
         if (created.warnings.length > 0) {
           failLines.push(
             `แถว ${i + 1}: คำเตือน ${created.warnings.slice(0, 2).join(" | ")}`,
@@ -663,9 +692,6 @@ export function CreateTaskScreen() {
       }
     }
 
-    if (okCount > 0) {
-      await runSyncForSpaces([...successfulSpaceIds], rowSnapshot);
-    }
     if (failCount === 0 && okCount > 0) {
       showAlert(`สร้าง Task สำเร็จ ${okCount} รายการ`, "success");
     } else if (okCount > 0 && failCount > 0) {
@@ -681,7 +707,8 @@ export function CreateTaskScreen() {
     }
 
     if (okCount > 0) {
-      await goToOverviewAndRefresh();
+      pushTasksToDbInBackground(savedTaskIds);
+      goToOverviewAndRefresh();
     }
   };
 
@@ -867,22 +894,19 @@ export function CreateTaskScreen() {
     let okCount = 0;
     let failCount = 0;
     const failLines: string[] = [];
-    const successfulSpaceIds = new Set<string>();
+    const savedTaskIds: string[] = [];
 
     for (const o of outcomes) {
       if ("abort" in o) continue;
       if (o.ok) {
         okCount++;
-        successfulSpaceIds.add(o.spaceId);
+        const row = rowSnapshot[o.i];
+        if (row?.editTaskId) savedTaskIds.push(row.editTaskId);
         failLines.push(...o.failLines);
       } else {
         failCount++;
         failLines.push(o.failLine);
       }
-    }
-
-    if (okCount > 0) {
-      await runSyncForSpaces([...successfulSpaceIds], rowSnapshot);
     }
 
     if (failCount === 0 && okCount > 0) {
@@ -900,7 +924,8 @@ export function CreateTaskScreen() {
     }
 
     if (okCount > 0) {
-      await goToOverviewAndRefresh();
+      pushTasksToDbInBackground(savedTaskIds);
+      goToOverviewAndRefresh();
     }
   };
 
@@ -982,9 +1007,9 @@ export function CreateTaskScreen() {
         <p className="text-sm text-slate-600">
           {isEditMode
             ? isMultiEdit
-              ? `แก้ไข ${editTaskIds.length} งานใน ClickUp แล้ว Sync เข้า DB`
-              : "แก้ไข Task ใน ClickUp"
-            : "สร้าง Task ใน ClickUp"}
+              ? `โหลด ${editTaskIds.length} งานจาก ClickUp · Save → Overview (DB)`
+              : "โหลดจาก ClickUp · Save → Overview (DB)"
+            : "สร้างใน ClickUp · Overview อ่านจาก DB"}
         </p>
       </header>
 
@@ -1075,6 +1100,22 @@ export function CreateTaskScreen() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+          <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-500">
+              หลัง Save จะอัปเดต MST เฉพาะงานที่แก้ (ไม่ sync ทั้ง Space) — ใช้ปุ่มด้านขวาถ้าต้องการ sync กว้าง
+            </p>
+            <button
+              type="button"
+              disabled={syncMutation.isPending || rows.length === 0}
+              onClick={() => {
+                const spaceIds = [...new Set(rows.map((r) => r.spaceId).filter(Boolean))];
+                void runSyncForSpaces(spaceIds, rows);
+              }}
+              className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              {syncMutation.isPending ? "กำลัง Sync Space…" : "Sync ทั้ง Space (ช้า)"}
+            </button>
+          </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold uppercase text-slate-500">
               Due from (sync)
