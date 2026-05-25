@@ -16,6 +16,35 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 const CLICKUP_API = "https://api.clickup.com/api/v2";
 
+/** แปลง body จาก ClickUp — ถ้าเป็น HTML คืนข้อความที่อ่านง่าย (ไม่ throw) */
+export function parseClickupJsonText(
+  text: string,
+  status: number,
+): { ok: true; data: unknown } | { ok: false; status: number; body: string } {
+  const head = text.trimStart().slice(0, 48).toUpperCase();
+  if (
+    head.startsWith("<!DOCTYPE") ||
+    head.startsWith("<HTML") ||
+    head.startsWith("<")
+  ) {
+    return {
+      ok: false,
+      status,
+      body:
+        "ClickUp API ตอบเป็น HTML แทน JSON — ตรวจ CLICKUP_API_TOKEN / CLICKUP_TEAM_ID ใน env ของ server (Netlify) และว่า server ออกเน็ตถึง api.clickup.com ได้",
+    };
+  }
+  try {
+    return { ok: true, data: JSON.parse(text) as unknown };
+  } catch {
+    return {
+      ok: false,
+      status,
+      body: text.length > 800 ? `${text.slice(0, 800)}…` : text,
+    };
+  }
+}
+
 /** ดึงงานย้อนหลัง N วันเมื่อไม่ระบุ dateFrom / dateTo — อิง due date (ClickUp API + ลบใน DB) */
 export const CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS = 190;
 
@@ -755,11 +784,9 @@ export async function fetchClickupTeamJson(): Promise<
   if (!res.ok) {
     return { ok: false, status: res.status, body: text };
   }
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupSpacesJson(): Promise<
@@ -792,11 +819,9 @@ export async function fetchClickupSpacesJson(): Promise<
   if (!res.ok) {
     return { ok: false, status: res.status, body: text };
   }
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupSpaceFoldersJson(spaceId: string): Promise<
@@ -823,11 +848,9 @@ export async function fetchClickupSpaceFoldersJson(spaceId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupFolderListsJson(folderId: string): Promise<
@@ -854,11 +877,9 @@ export async function fetchClickupFolderListsJson(folderId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupSpaceListsJson(spaceId: string): Promise<
@@ -885,11 +906,9 @@ export async function fetchClickupSpaceListsJson(spaceId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupListDetailsJson(listId: string): Promise<
@@ -913,11 +932,9 @@ export async function fetchClickupListDetailsJson(listId: string): Promise<
   });
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupListFieldsJson(listId: string): Promise<
@@ -944,11 +961,9 @@ export async function fetchClickupListFieldsJson(listId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupListTasksJson(listId: string): Promise<
@@ -975,11 +990,9 @@ export async function fetchClickupListTasksJson(listId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function createClickupTaskJson(opts: {
@@ -1052,11 +1065,9 @@ export async function createClickupTaskJson(opts: {
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupTaskJson(taskId: string): Promise<
@@ -1087,11 +1098,9 @@ export async function fetchClickupTaskJson(taskId: string): Promise<
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export type UpdateClickupTaskJsonOpts = {
@@ -1191,11 +1200,9 @@ export async function updateClickupTaskJson(
   });
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function clickupPostTaskCustomFieldValue(opts: {
@@ -1252,11 +1259,9 @@ export async function clickupPostTaskTime(opts: {
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function clickupPostTaskAttachment(opts: {
@@ -1289,11 +1294,9 @@ export async function clickupPostTaskAttachment(opts: {
   );
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export async function fetchClickupTeamTasksJson(opts: {
@@ -1363,11 +1366,9 @@ export async function fetchClickupTeamTasksJson(opts: {
 
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status, body: text };
-  try {
-    return { ok: true, data: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: res.status, body: text };
-  }
+  const parsed = parseClickupJsonText(text, res.status);
+  if (!parsed.ok) return parsed;
+  return parsed;
 }
 
 export function toNum(v: unknown): number {

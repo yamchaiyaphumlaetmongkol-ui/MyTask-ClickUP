@@ -4,5 +4,12 @@
 [build]
   command = "npm run build"
 
+# Load Task / syncToDb เรียก ClickUp + DB นาน — ต้อง timeout พอ (ค่าเริ่มต้น Netlify มัก 10–26s)
+[functions]
+  node_bundler = "esbuild"
+
+[functions."*"]
+  timeout = 60
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

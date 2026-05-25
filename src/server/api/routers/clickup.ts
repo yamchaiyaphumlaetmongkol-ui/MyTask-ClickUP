@@ -1464,15 +1464,21 @@ export const clickupRouter = createTRPCRouter({
           progressRunId: input.syncRunId,
         });
       } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "โหลด Task ล้มเหลว";
         if (input.syncRunId) {
           setSyncProgress(input.syncRunId, {
             status: "error",
             phase: "error",
-            message:
-              err instanceof Error ? err.message : "โหลด Task ล้มเหลว",
+            message,
           });
         }
-        throw err;
+        // คืน JSON ผ่าน tRPC แทน 500 HTML (เช่น Prisma timeout) — ลด "Unexpected token '<'"
+        return {
+          kind: "error",
+          status: 500,
+          body: message,
+        };
       }
     }),
 

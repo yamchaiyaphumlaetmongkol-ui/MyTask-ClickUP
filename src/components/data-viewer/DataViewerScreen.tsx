@@ -179,7 +179,12 @@ export function DataViewerScreen() {
       }
     },
     onError: (err) => {
-      showAlert(`โหลด Task ล้มเหลว: ${err.message}`, "error");
+      const msg = err.message ?? "";
+      const hint =
+        /Unexpected token\s*['"]<['"]|is not valid JSON/i.test(msg)
+          ? "เซิร์ฟเวอร์ตอบเป็นหน้า HTML แทน JSON — ตรวจ Netlify env (DATABASE_URL, CLICKUP_API_TOKEN, CLICKUP_TEAM_ID), Function logs, และ timeout (sync นานเกิน limit)"
+          : msg;
+      showAlert(`โหลด Task ล้มเหลว: ${hint}`, "error");
     },
     onSettled: () => {
       window.setTimeout(() => setActiveSyncRunId(null), 2500);
@@ -515,7 +520,7 @@ export function DataViewerScreen() {
               className="rounded-md border border-sky-700 bg-white px-4 py-1.5 text-sm font-medium text-sky-800 hover:bg-sky-50 disabled:opacity-50"
               title="ทุก user/space ที่ Active — due ย้อนหลัง 190 วัน (ไม่ใช้ช่วงวันที่ด้านบน)"
             >
-              {syncMutation.isPending ? "Loading..." : "Load Task (มาตรฐาน 190 วัน)"}
+              {syncMutation.isPending ? "Loading..." : "Load Task 190 วัน)"}
             </button>
             <button
               type="button"
