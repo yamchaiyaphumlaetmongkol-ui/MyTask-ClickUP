@@ -1455,25 +1455,35 @@ export const clickupRouter = createTRPCRouter({
         spaceId: z.string().default("all"),
         maxPagesPerUser: z.number().int().min(1).max(100).default(30),
         syncRunId: z.string().uuid().optional(),
+        /** เมื่อ client แบ่ง sync ทีละ user — index ใน batch (0-based) */
+        batchUserIndex: z.number().int().min(0).optional(),
+        batchTotalUsers: z.number().int().min(1).optional(),
       }),
     )
     .mutation(async ({ ctx, input }): Promise<ClickupSyncToDbPayload> => {
+      const syncRunId = input.syncRunId;
       try {
         return await executeClickupSyncToDb(ctx.db, input, {
           intLogMode: "per-user",
-          progressRunId: input.syncRunId,
+          progressRunId: syncRunId,
+          batchUserIndex: input.batchUserIndex,
+          batchTotalUsers: input.batchTotalUsers,
         });
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "โหลด Task ล้มเหลว";
-        if (input.syncRunId) {
-          setSyncProgress(input.syncRunId, {
+        if (syncRunId) {
+          setSyncProgress(syncRunId, {
             status: "error",
             phase: "error",
             message,
+            finalResult: {
+              kind: "error",
+              status: 500,
+              body: message,
+            },
           });
         }
-        // คืน JSON ผ่าน tRPC แทน 500 HTML (เช่น Prisma timeout) — ลด "Unexpected token '<'"
         return {
           kind: "error",
           status: 500,

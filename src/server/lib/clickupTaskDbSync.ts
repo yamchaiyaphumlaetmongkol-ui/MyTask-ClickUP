@@ -755,6 +755,9 @@ export type ExecuteClickupSyncToDbOptions = {
   intLogMode?: ClickupSyncIntLogMode;
   /** Client-provided id for in-memory progress polling */
   progressRunId?: string;
+  /** client แบ่ง sync หลาย request (ลด Netlify timeout ~30s) */
+  batchUserIndex?: number;
+  batchTotalUsers?: number;
 };
 
 export async function fetchClickupTeamJson(): Promise<
@@ -1642,12 +1645,22 @@ export async function executeClickupSyncToDb(
     userId: string;
     spaceId: string;
     maxPagesPerUser: number;
+    batchUserIndex?: number;
+    batchTotalUsers?: number;
   },
   execOpts?: ExecuteClickupSyncToDbOptions,
 ): Promise<ClickupSyncToDbPayload> {
   const syncRunId = execOpts?.progressRunId ?? crypto.randomUUID();
   const progressRunId = execOpts?.progressRunId;
   const intLogMode = execOpts?.intLogMode ?? "per-user";
+  const batchUserIndex = input.batchUserIndex ?? execOpts?.batchUserIndex;
+  const batchTotalUsers = input.batchTotalUsers ?? execOpts?.batchTotalUsers;
+  const isBatched =
+    batchTotalUsers != null &&
+    batchUserIndex != null &&
+    batchTotalUsers > 0;
+  const isLastBatch =
+    !isBatched || batchUserIndex >= batchTotalUsers - 1;
 
   const reportProgress = (
     partial: Parameters<typeof setSyncProgress>[1],
@@ -1655,6 +1668,15 @@ export async function executeClickupSyncToDb(
     if (!progressRunId) return;
     setSyncProgress(progressRunId, partial);
   };
+
+  const progressForUser = (userIndex: number, phase: Parameters<typeof computeSyncPercent>[0]["phase"], chunk?: { chunkIndex: number; totalChunks: number }) =>
+    computeSyncPercent({
+      totalUsers: batchTotalUsers ?? userIndex + 1,
+      userIndex: (batchUserIndex ?? 0) + userIndex,
+      phase,
+      chunkIndex: chunk?.chunkIndex,
+      totalChunks: chunk?.totalChunks,
+    });
 
   const [teamR, spaceR] = await Promise.all([
     fetchClickupTeamJson(),
@@ -1754,8 +1776,9 @@ export async function executeClickupSyncToDb(
     };
   }
 
-  if (progressRunId) {
-    initSyncProgress(progressRunId, effectiveMembers.length);
+  const progressTotalUsers = batchTotalUsers ?? effectiveMembers.length;
+  if (progressRunId && (!isBatched || batchUserIndex === 0)) {
+    initSyncProgress(progressRunId, progressTotalUsers);
   }
 
   for (const u of effectiveMembers) {
@@ -1879,11 +1902,7 @@ export async function executeClickupSyncToDb(
       currentUserIndex: userIdx + 1,
       totalUsers: effectiveMembers.length,
       currentUserName: u.name,
-      percent: computeSyncPercent({
-        totalUsers: effectiveMembers.length,
-        userIndex: userIdx,
-        phase: "fetch",
-      }),
+      percent: progressForUser(userIdx, "fetch"),
     });
 
     // 1. Fetch tasks from ClickUp (ทุกหน้าจน last_page)
@@ -1982,10 +2001,7 @@ export async function executeClickupSyncToDb(
           message: `บันทึก DB: ${u.name} — 0/${totalChunks} ชุด (ใหม่ ${toInsert.length}, อัปเดต ${toUpdate.length})`,
           currentChunkIndex: 0,
           totalChunks,
-          percent: computeSyncPercent({
-            totalUsers: effectiveMembers.length,
-            userIndex: userIdx,
-            phase: "save",
+          percent: progressForUser(userIdx, "save", {
             chunkIndex: 0,
             totalChunks,
           }),
@@ -2002,10 +2018,7 @@ export async function executeClickupSyncToDb(
                 message: `บันทึก DB: ${u.name} — ชุด ${chunkIndex}/${tc}`,
                 currentChunkIndex: chunkIndex,
                 totalChunks: tc,
-                percent: computeSyncPercent({
-                  totalUsers: effectiveMembers.length,
-                  userIndex: userIdx,
-                  phase: "save",
+                percent: progressForUser(userIdx, "save", {
                   chunkIndex: chunkIndex - 1,
                   totalChunks: tc,
                 }),
@@ -2026,11 +2039,7 @@ export async function executeClickupSyncToDb(
       reportProgress({
         phase: "delete",
         message: `ลบงานที่ไม่มีใน ClickUp: ${u.name} (${orphanIds.length} รายการ)…`,
-        percent: computeSyncPercent({
-          totalUsers: effectiveMembers.length,
-          userIndex: userIdx,
-          phase: "delete",
-        }),
+        percent: progressForUser(userIdx, "delete"),
       });
 
       const userOrphansDeleted = await deleteMstTasksByIds(db, orphanIds);
@@ -2139,16 +2148,7 @@ export async function executeClickupSyncToDb(
     }),
   );
 
-  reportProgress({
-    status: "done",
-    phase: "done",
-    message: `เสร็จสิ้น — บันทึก ${totalFinalUpserts} tasks`,
-    percent: 100,
-    tasksSaved: totalFinalUpserts,
-    deletedTasks,
-  });
-
-  return {
+  const okPayload: ClickupSyncToDbPayload = {
     kind: "ok",
     teamName,
     filters: { dateFrom: input.dateFrom, dateTo: input.dateTo },
@@ -2161,4 +2161,33 @@ export async function executeClickupSyncToDb(
     deletedTasks,
     stats,
   };
+
+  if (progressRunId) {
+    if (isLastBatch) {
+      reportProgress({
+        status: "done",
+        phase: "done",
+        message: `เสร็จสิ้น — บันทึก ${totalFinalUpserts} tasks`,
+        percent: 100,
+        tasksSaved: totalFinalUpserts,
+        deletedTasks,
+        finalResult: okPayload,
+      });
+    } else {
+      reportProgress({
+        status: "running",
+        phase: "fetch",
+        message: `sync user ${(batchUserIndex ?? 0) + 1}/${batchTotalUsers} เสร็จ — รอ user ถัดไป…`,
+        percent: progressForUser(
+          effectiveMembers.length - 1,
+          "save",
+          { chunkIndex: 0, totalChunks: 1 },
+        ),
+        tasksSaved: totalFinalUpserts,
+        deletedTasks,
+      });
+    }
+  }
+
+  return okPayload;
 }

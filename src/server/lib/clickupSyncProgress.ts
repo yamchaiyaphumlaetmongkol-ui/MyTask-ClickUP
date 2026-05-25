@@ -8,6 +8,8 @@ export type ClickupSyncProgressPhase =
 
 export type ClickupSyncProgressStatus = "running" | "done" | "error";
 
+import type { ClickupSyncToDbPayload } from "~/server/lib/clickupTaskDbSync";
+
 export type ClickupSyncProgressState = {
   syncRunId: string;
   status: ClickupSyncProgressStatus;
@@ -23,6 +25,8 @@ export type ClickupSyncProgressState = {
   deletedTasks: number;
   startedAt: number;
   updatedAt: number;
+  /** ผลลัพธ์สุดท้ายหลัง sync จบ (ใช้เมื่อ poll แทนรอ mutation นาน) */
+  finalResult?: ClickupSyncToDbPayload;
 };
 
 const TTL_MS = 10 * 60 * 1000;

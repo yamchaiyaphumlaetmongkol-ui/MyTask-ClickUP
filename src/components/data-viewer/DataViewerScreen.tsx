@@ -164,32 +164,10 @@ export function DataViewerScreen() {
     },
   );
 
-  const syncMutation = api.clickup.syncToDb.useMutation({
-    onSuccess: async (result) => {
-      await Promise.all([
-        utils.dataViewer.getSnapshot.invalidate(),
-        utils.dataViewer.getMstTasksPage.invalidate(),
-      ]);
-      if (result.kind === "ok") {
-        showAlert(`โหลด Task สำเร็จ: พบ ${result.synced.tasks} tasks`, "success");
-      } else if (result.kind === "skipped") {
-        showAlert(`ข้าม: ${result.message}`, "warning");
-      } else {
-        showAlert(`เกิดข้อผิดพลาด [${result.status}]: ${result.body}`, "error");
-      }
-    },
-    onError: (err) => {
-      const msg = err.message ?? "";
-      const hint =
-        /Unexpected token\s*['"]<['"]|is not valid JSON/i.test(msg)
-          ? "เซิร์ฟเวอร์ตอบเป็นหน้า HTML แทน JSON — ตรวจ Netlify env (DATABASE_URL, CLICKUP_API_TOKEN, CLICKUP_TEAM_ID), Function logs, และ timeout (sync นานเกิน limit)"
-          : msg;
-      showAlert(`โหลด Task ล้มเหลว: ${hint}`, "error");
-    },
-    onSettled: () => {
-      window.setTimeout(() => setActiveSyncRunId(null), 2500);
-    },
-  });
+  const users = useMemo(() => data?.rows.mstUser ?? [], [data]);
+  const spaces = useMemo(() => data?.rows.mstSpace ?? [], [data]);
+
+  const syncMutation = api.clickup.syncToDb.useMutation();
 
   const startSync = useCallback(
     (input: {
@@ -200,23 +178,89 @@ export function DataViewerScreen() {
     }) => {
       const syncRunId = crypto.randomUUID();
       setActiveSyncRunId(syncRunId);
-      syncMutation.mutate({ ...input, syncRunId });
+
+      const activeUserIds =
+        input.userId === "all"
+          ? users
+              .filter(
+                (u) =>
+                  String((u as { status?: string }).status ?? "")
+                    .toLowerCase() === "active",
+              )
+              .map((u) => String((u as { id: string }).id))
+          : [input.userId];
+
+      if (activeUserIds.length === 0) {
+        showAlert("ไม่มี MST_USER สถานะ Active สำหรับ sync", "warning");
+        setActiveSyncRunId(null);
+        return;
+      }
+
+      void (async () => {
+        let totalTasks = 0;
+        try {
+          for (let i = 0; i < activeUserIds.length; i += 1) {
+            const result = await syncMutation.mutateAsync({
+              ...input,
+              userId: activeUserIds[i]!,
+              syncRunId,
+              batchUserIndex: i,
+              batchTotalUsers: activeUserIds.length,
+            });
+            if (result.kind === "skipped") {
+              showAlert(`ข้าม: ${result.message}`, "warning");
+              return;
+            }
+            if (result.kind === "error") {
+              showAlert(
+                `โหลด Task ล้มเหลว [${result.status}]: ${result.body}`,
+                "error",
+              );
+              return;
+            }
+            if (result.kind === "ok") {
+              totalTasks += result.synced.tasks;
+            }
+          }
+          await Promise.all([
+            utils.dataViewer.getSnapshot.invalidate(),
+            utils.dataViewer.getMstTasksPage.invalidate(),
+          ]);
+          showAlert(
+            `โหลด Task สำเร็จ: พบ ${totalTasks} tasks (${activeUserIds.length} users)`,
+            "success",
+          );
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "โหลด Task ล้มเหลว";
+          const hint =
+            /Unexpected token\s*['"]<['"]|is not valid JSON/i.test(msg)
+              ? "request เกินเวลา ~30s — ลองเลือก user เดียว / ช่วงวันสั้นลง"
+              : msg;
+          showAlert(`โหลด Task ล้มเหลว: ${hint}`, "error");
+        } finally {
+          window.setTimeout(() => setActiveSyncRunId(null), 2500);
+        }
+      })();
     },
-    [syncMutation],
+    [
+      syncMutation,
+      users,
+      showAlert,
+      utils.dataViewer.getMstTasksPage,
+      utils.dataViewer.getSnapshot,
+    ],
   );
 
   const syncProgress = syncProgressQ.data;
   const showSyncProgress =
-    syncMutation.isPending ||
-    (syncProgress != null &&
-      (syncProgress.status === "running" || syncProgress.status === "done"));
+    Boolean(activeSyncRunId) &&
+    (syncMutation.isPending ||
+      (syncProgress != null &&
+        (syncProgress.status === "running" || syncProgress.status === "done")));
   const syncProgressMessage =
     syncProgress?.message ??
     (syncMutation.isPending ? "กำลัง sync จาก ClickUp…" : "");
   const syncProgressPercent = syncProgress?.percent ?? 0;
-
-  const users = useMemo(() => data?.rows.mstUser ?? [], [data]);
-  const spaces = useMemo(() => data?.rows.mstSpace ?? [], [data]);
 
   const rows = useMemo(
     () => (data?.rows[activeTable] ?? []) as Record<string, unknown>[],
