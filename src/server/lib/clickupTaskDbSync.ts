@@ -345,22 +345,18 @@ function clickupTasksResponseIsLastPage(data: unknown): boolean {
   return typeof lastPage === "boolean" ? lastPage : false;
 }
 
-/** เงื่อนไขลบงานใน DB ที่ไม่อยู่ในชุด sync ล่าสุดของ user นี้ */
-export function buildOrphanDeleteWhereForUser(
+/** งานใน MST ที่อยู่ในช่วง sync ของ user (assignee + space + due date) */
+export function buildMstTaskSyncScopeWhereForUser(
   userId: string,
-  syncedTaskIds: string[],
-  spaceIdsForDelete: string[],
+  spaceIds: string[],
   dueDateStartMs?: number,
   dueDateEndMs?: number,
 ): Prisma.MstTaskWhereInput {
   const where: Prisma.MstTaskWhereInput = {
     assignees: { some: { assigneeId: userId } },
   };
-  if (syncedTaskIds.length > 0) {
-    where.id = { notIn: syncedTaskIds };
-  }
-  if (spaceIdsForDelete.length > 0) {
-    where.spaceId = { in: spaceIdsForDelete };
+  if (spaceIds.length > 0) {
+    where.spaceId = { in: spaceIds };
   }
   if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
     where.dueDate = {};
@@ -372,6 +368,234 @@ export function buildOrphanDeleteWhereForUser(
     }
   }
   return where;
+}
+
+/** เงื่อนไขลบงานใน DB ที่ไม่อยู่ในชุด sync ล่าสุดของ user นี้ */
+export function buildOrphanDeleteWhereForUser(
+  userId: string,
+  syncedTaskIds: string[],
+  spaceIdsForDelete: string[],
+  dueDateStartMs?: number,
+  dueDateEndMs?: number,
+): Prisma.MstTaskWhereInput {
+  const where = buildMstTaskSyncScopeWhereForUser(
+    userId,
+    spaceIdsForDelete,
+    dueDateStartMs,
+    dueDateEndMs,
+  );
+  if (syncedTaskIds.length > 0) {
+    where.id = { notIn: syncedTaskIds };
+  }
+  return where;
+}
+
+/** fingerprint สำหรับเทียบว่าข้อมูล task เปลี่ยนหรือไม่ — ข้าม upsert ถ้าเหมือนเดิม */
+export function validatedTaskFingerprint(task: ValidatedClickupTask): string {
+  const assigneeKey = task.assigneeRows
+    .map((r) => `${r.id}:${r.name}`)
+    .sort()
+    .join("|");
+  return JSON.stringify({
+    taskName: task.taskName,
+    assigneeId: task.assigneeId ?? null,
+    spaceId: task.spaceId ?? null,
+    startDate: task.startDate?.getTime() ?? null,
+    dueDate: task.dueDate?.getTime() ?? null,
+    priority: task.priority ?? null,
+    status: task.status ?? null,
+    actualPoint: task.actualPoint,
+    estimatePoint: task.estimatePoint,
+    timeTrackedMs: task.timeTrackedMs,
+    url: task.url ?? null,
+    assignees: assigneeKey,
+  });
+}
+
+export type TaskSyncPartition = {
+  toInsert: ValidatedClickupTask[];
+  toUpdate: ValidatedClickupTask[];
+  unchangedCount: number;
+};
+
+/** เทียบ API กับ MST ในช่วง — insert เฉพาะใหม่, update เฉพาะที่เปลี่ยน */
+export function partitionTasksForSync(
+  apiTasks: ValidatedClickupTask[],
+  dbFingerprints: Map<string, string>,
+): TaskSyncPartition {
+  const toInsert: ValidatedClickupTask[] = [];
+  const toUpdate: ValidatedClickupTask[] = [];
+  let unchangedCount = 0;
+
+  for (const task of apiTasks) {
+    const fp = validatedTaskFingerprint(task);
+    const prev = dbFingerprints.get(task.id);
+    if (prev === undefined) {
+      toInsert.push(task);
+    } else if (prev === fp) {
+      unchangedCount += 1;
+    } else {
+      toUpdate.push(task);
+    }
+  }
+
+  return { toInsert, toUpdate, unchangedCount };
+}
+
+/** โหลด task id + fingerprint ใน MST ตามช่วง sync ของ user */
+export async function loadMstTaskFingerprintsInSyncScope(
+  db: PrismaClient,
+  userId: string,
+  spaceIds: string[],
+  dueDateStartMs?: number,
+  dueDateEndMs?: number,
+): Promise<Map<string, string>> {
+  if (spaceIds.length === 0) return new Map();
+
+  const rows = await db.mstTask.findMany({
+    where: buildMstTaskSyncScopeWhereForUser(
+      userId,
+      spaceIds,
+      dueDateStartMs,
+      dueDateEndMs,
+    ),
+    select: {
+      id: true,
+      taskName: true,
+      assigneeId: true,
+      spaceId: true,
+      startDate: true,
+      dueDate: true,
+      priority: true,
+      status: true,
+      actualPoint: true,
+      estimatePoint: true,
+      timeTrackedMs: true,
+      url: true,
+      assignees: { select: { assigneeId: true, assigneeName: true } },
+    },
+  });
+
+  const out = new Map<string, string>();
+  for (const row of rows) {
+    const assigneeRows = row.assignees.map((a) => ({
+      id: a.assigneeId,
+      name: a.assigneeName ?? a.assigneeId,
+    }));
+    out.set(
+      row.id,
+      validatedTaskFingerprint({
+        id: row.id,
+        taskName: row.taskName,
+        assigneeId: row.assigneeId ?? undefined,
+        spaceId: row.spaceId ?? undefined,
+        startDate: row.startDate ?? undefined,
+        dueDate: row.dueDate ?? undefined,
+        priority: row.priority ?? undefined,
+        status: row.status ?? undefined,
+        actualPoint: row.actualPoint,
+        estimatePoint: row.estimatePoint,
+        timeTrackedMs: row.timeTrackedMs,
+        url: row.url,
+        assigneeRows,
+      }),
+    );
+  }
+  return out;
+}
+
+const MST_TASK_DELETE_ID_CHUNK = 500;
+
+/** ลบ task ตาม id (chunk) — ใช้หลังเทียบ DB กับ API แล้ว */
+export async function deleteMstTasksByIds(
+  db: PrismaClient,
+  taskIds: string[],
+): Promise<number> {
+  if (taskIds.length === 0) return 0;
+  let total = 0;
+  for (const chunk of chunkArray(taskIds, MST_TASK_DELETE_ID_CHUNK)) {
+    const del = await db.mstTask.deleteMany({
+      where: { id: { in: chunk } },
+    });
+    total += del.count;
+  }
+  return total;
+}
+
+export type ValidateClickupRowsForUserResult = {
+  validatedTasks: ValidatedClickupTask[];
+  duplicateCount: number;
+  dueDateFiltered: number;
+  spaceFiltered: number;
+  assigneeMismatchFiltered: number;
+};
+
+/** dedupe + กรอง assignee / due / space แล้วแปลงเป็น ValidatedClickupTask */
+export function validateClickupRowsForUser(opts: {
+  rows: Record<string, unknown>[];
+  userId: string;
+  scopedSpaceIds: Set<string>;
+  dueDateStartMs?: number;
+  dueDateEndMs?: number;
+}): ValidateClickupRowsForUserResult {
+  const unique = new Map<string, Record<string, unknown>>();
+  for (const t of opts.rows) {
+    const id = t.id != null ? String(t.id) : "";
+    if (id) unique.set(id, t);
+  }
+  const duplicateCount = Math.max(0, opts.rows.length - unique.size);
+
+  const validatedTasks: ValidatedClickupTask[] = [];
+  let dueDateFiltered = 0;
+  let spaceFiltered = 0;
+  let assigneeMismatchFiltered = 0;
+
+  for (const t of unique.values()) {
+    if (!taskPayloadHasAssignee(t, opts.userId)) {
+      assigneeMismatchFiltered += 1;
+      continue;
+    }
+
+    const taskDueMs = pickDueDate(t)?.getTime();
+    if (opts.dueDateStartMs !== undefined || opts.dueDateEndMs !== undefined) {
+      if (taskDueMs == null) {
+        dueDateFiltered += 1;
+        continue;
+      }
+      if (
+        (opts.dueDateStartMs !== undefined && taskDueMs < opts.dueDateStartMs) ||
+        (opts.dueDateEndMs !== undefined && taskDueMs > opts.dueDateEndMs)
+      ) {
+        dueDateFiltered += 1;
+        continue;
+      }
+    }
+
+    const spaceObj =
+      t.space && typeof t.space === "object"
+        ? (t.space as Record<string, unknown>)
+        : null;
+    const spaceId =
+      spaceObj && spaceObj.id != null ? String(spaceObj.id) : null;
+    if (
+      opts.scopedSpaceIds.size > 0 &&
+      (!spaceId || !opts.scopedSpaceIds.has(spaceId))
+    ) {
+      spaceFiltered += 1;
+      continue;
+    }
+
+    const row = clickupTaskRecordToValidated(t);
+    if (row) validatedTasks.push(row);
+  }
+
+  return {
+    validatedTasks,
+    duplicateCount,
+    dueDateFiltered,
+    spaceFiltered,
+    assigneeMismatchFiltered,
+  };
 }
 
 export async function deleteOrphanMstTasksForUser(
@@ -1640,6 +1864,7 @@ export async function executeClickupSyncToDb(
   let totalAssigneeMismatchFiltered = 0;
   let totalInserted = 0;
   let totalUpdated = 0;
+  let totalSkipped = 0;
   let totalFinalUpserts = 0;
   let totalLogRows = 0;
 
@@ -1698,119 +1923,62 @@ export async function executeClickupSyncToDb(
     const clickupTaskCount = allRows.length;
     totalRawFromApi += clickupTaskCount;
 
-    // 2. Deduplicate
-    const unique = new Map<string, Record<string, unknown>>();
-    for (const t of allRows) {
-      const id = t.id != null ? String(t.id) : "";
-      if (id) unique.set(id, t);
-    }
-    const duplicateCount = Math.max(0, allRows.length - unique.size);
+    // 2–3. โหลด MST ในช่วงก่อน แล้ว validate ข้อมูลจาก ClickUp
+    const dbFingerprints = await loadMstTaskFingerprintsInSyncScope(
+      db,
+      u.id,
+      spaceIdsForDelete,
+      dueDateStartMs,
+      dueDateEndMs,
+    );
+
+    const validation = validateClickupRowsForUser({
+      rows: allRows,
+      userId: u.id,
+      scopedSpaceIds,
+      dueDateStartMs,
+      dueDateEndMs,
+    });
+    const validatedTasks = validation.validatedTasks;
+    const duplicateCount = validation.duplicateCount;
+    const userDueDateFiltered = validation.dueDateFiltered;
+    const userSpaceFiltered = validation.spaceFiltered;
+    const userAssigneeMismatch = validation.assigneeMismatchFiltered;
+
     totalDedupeDropped += duplicateCount;
-
-    // 3. Validate and Standardize
-    const validatedTasks: ValidatedClickupTask[] = [];
-    let userDueDateFiltered = 0;
-    let userSpaceFiltered = 0;
-    let userAssigneeMismatch = 0;
-
-    for (const t of unique.values()) {
-      const id = t.id != null ? String(t.id) : "";
-      if (!id) continue;
-
-      // Validate assignee
-      if (!taskPayloadHasAssignee(t, u.id)) {
-        userAssigneeMismatch += 1;
-        continue;
-      }
-
-      // Validate due date range: exclude tasks with no due date; drop when due falls outside range
-      const taskDueMs = pickDueDate(t)?.getTime();
-      if (dueDateStartMs !== undefined || dueDateEndMs !== undefined) {
-        if (taskDueMs == null) {
-          userDueDateFiltered += 1;
-          continue;
-        }
-        if (
-          (dueDateStartMs !== undefined && taskDueMs < dueDateStartMs) ||
-          (dueDateEndMs !== undefined && taskDueMs > dueDateEndMs)
-        ) {
-          userDueDateFiltered += 1;
-          continue;
-        }
-      }
-
-      // Validate space
-      const spaceObj = t.space && typeof t.space === "object" ? (t.space as Record<string, unknown>) : null;
-      const spaceId = spaceObj && spaceObj.id != null ? String(spaceObj.id) : null;
-      if (scopedSpaceIds.size > 0 && (!spaceId || !scopedSpaceIds.has(spaceId))) {
-        userSpaceFiltered += 1;
-        continue;
-      }
-
-      // Prepare task data
-      const taskName = typeof t.name === "string" && t.name.trim() ? t.name : "Untitled";
-      const spaceName = spaceObj && typeof spaceObj.name === "string" ? spaceObj.name : null;
-      const status = pickClickupTaskStatus(t);
-      const estimatePoint = extractEstimatePoint(t);
-      const actualPoint = extractActualPoint(t);
-      const timeTrackedMs = toNum(t.time_spent);
-      const url = typeof t.url === "string" ? t.url : null;
-
-      const assigneeRows = extractClickupAssigneeRows(t);
-      const primary = assigneeRows[0];
-
-      validatedTasks.push({
-        id,
-        taskName,
-        assignee: primary?.name,
-        assigneeId: primary?.id,
-        spaceId: spaceId ?? undefined,
-        spaceName, // used for space upsert
-        startDate: pickStartDate(t) ?? undefined,
-        dueDate: pickDueDate(t) ?? undefined,
-        priority: pickPriority(t) ?? undefined,
-        status: status ?? undefined,
-        actualPoint,
-        estimatePoint,
-        timeTrackedMs: Math.trunc(timeTrackedMs),
-        url,
-        assigneeRows,
-      });
-    }
-
-    const validatedCount = validatedTasks.length;
     totalDueDateFiltered += userDueDateFiltered;
     totalSpaceFiltered += userSpaceFiltered;
     totalAssigneeMismatchFiltered += userAssigneeMismatch;
 
-    console.log(`[ClickUpSync] User: ${u.name} | clickupTaskCount: ${clickupTaskCount} | validated: ${validatedCount} | duplicates: ${duplicateCount}`);
+    const validatedCount = validatedTasks.length;
+    const apiIdSet = new Set(validatedTasks.map((t) => t.id));
+    const { toInsert, toUpdate, unchangedCount } = partitionTasksForSync(
+      validatedTasks,
+      dbFingerprints,
+    );
+    const tasksToPersist = [...toInsert, ...toUpdate];
 
-    // Verify count
-    if (validatedCount + userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch !== unique.size) {
-       console.warn(`[ClickUpSync] Count Mismatch for user ${u.name}: validated(${validatedCount}) + filtered(${userDueDateFiltered + userSpaceFiltered + userAssigneeMismatch}) != unique(${unique.size})`);
-    }
+    console.log(
+      `[ClickUpSync] User: ${u.name} | api=${clickupTaskCount} | validated=${validatedCount} | insert=${toInsert.length} | update=${toUpdate.length} | unchanged=${unchangedCount} | dbScope=${dbFingerprints.size}`,
+    );
 
-    // 4. Save to DB (chunked transactions) แล้วลบ orphan เฉพาะเมื่อบันทึกสำเร็จ
+    // 4. บันทึกเฉพาะ insert/update แล้วลบเฉพาะที่หายจาก API
     let userInserted = 0;
     let userUpdated = 0;
-    const syncedIds = validatedTasks.map((t) => t.id);
+    let userSkipped = unchangedCount;
 
     try {
-      if (validatedTasks.length > 0) {
-        const existingTasks = await db.mstTask.findMany({
-          where: { id: { in: syncedIds } },
-          select: { id: true },
-        });
-        const existingIds = new Set(existingTasks.map((et) => et.id));
+      if (tasksToPersist.length > 0) {
+        const existingIds = new Set(dbFingerprints.keys());
 
         const totalChunks = Math.max(
           1,
-          Math.ceil(validatedTasks.length / CLICKUP_SYNC_DB_CHUNK_SIZE),
+          Math.ceil(tasksToPersist.length / CLICKUP_SYNC_DB_CHUNK_SIZE),
         );
 
         reportProgress({
           phase: "save",
-          message: `บันทึก DB: ${u.name} — 0/${totalChunks} ชุด`,
+          message: `บันทึก DB: ${u.name} — 0/${totalChunks} ชุด (ใหม่ ${toInsert.length}, อัปเดต ${toUpdate.length})`,
           currentChunkIndex: 0,
           totalChunks,
           percent: computeSyncPercent({
@@ -1824,7 +1992,7 @@ export async function executeClickupSyncToDb(
 
         const persistResult = await persistValidatedTasks(
           db,
-          validatedTasks,
+          tasksToPersist,
           existingIds,
           {
             onChunkProgress: ({ chunkIndex, totalChunks: tc }) => {
@@ -1849,9 +2017,14 @@ export async function executeClickupSyncToDb(
         userUpdated = persistResult.updated;
       }
 
+      const orphanIds: string[] = [];
+      for (const dbId of dbFingerprints.keys()) {
+        if (!apiIdSet.has(dbId)) orphanIds.push(dbId);
+      }
+
       reportProgress({
         phase: "delete",
-        message: `ลบงานที่ไม่มีใน ClickUp: ${u.name}…`,
+        message: `ลบงานที่ไม่มีใน ClickUp: ${u.name} (${orphanIds.length} รายการ)…`,
         percent: computeSyncPercent({
           totalUsers: effectiveMembers.length,
           userIndex: userIdx,
@@ -1859,14 +2032,7 @@ export async function executeClickupSyncToDb(
         }),
       });
 
-      const userOrphansDeleted = await deleteOrphanMstTasksForUser(
-        db,
-        u.id,
-        syncedIds,
-        spaceIdsForDelete,
-        dueDateStartMs,
-        dueDateEndMs,
-      );
+      const userOrphansDeleted = await deleteMstTasksByIds(db, orphanIds);
       deletedTasks += userOrphansDeleted;
 
       console.log(
@@ -1875,7 +2041,8 @@ export async function executeClickupSyncToDb(
           syncRunId,
           userId: u.id,
           userOrphansDeleted,
-          syncedCount: syncedIds.length,
+          apiValidatedCount: validatedCount,
+          orphanCandidateCount: orphanIds.length,
         }),
       );
 
@@ -1899,6 +2066,7 @@ export async function executeClickupSyncToDb(
 
     totalInserted += userInserted;
     totalUpdated += userUpdated;
+    totalSkipped += userSkipped;
     totalFinalUpserts += userInserted + userUpdated;
 
     reportProgress({
@@ -1918,7 +2086,7 @@ export async function executeClickupSyncToDb(
           month: null,
           year: null,
           recordCount: userInserted + userUpdated,
-          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} dueDateF=${userDueDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated}`,
+          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} dueDateF=${userDueDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated} skipped=${userSkipped}`,
         },
       });
       totalLogRows += 1;
@@ -1929,7 +2097,7 @@ export async function executeClickupSyncToDb(
     await db.mstInt.create({
       data: {
         recordCount: totalFinalUpserts,
-        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} dueDateF=${totalDueDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
+        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} dueDateF=${totalDueDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} skipped=${totalSkipped} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
       },
     });
     totalLogRows = 1;
@@ -1956,7 +2124,7 @@ export async function executeClickupSyncToDb(
     validatedCount: totalFinalUpserts,
     insertedCount: totalInserted,
     updatedCount: totalUpdated,
-    skippedCount: 0,
+    skippedCount: totalSkipped,
   };
 
   console.log(
