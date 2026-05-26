@@ -210,7 +210,8 @@ export function TeamPointsScreen() {
   }, [data?.teamOptions]);
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
+    <div className="mx-auto w-[80%] max-w-none space-y-3 px-1 py-3">
+      {/* ปรับระยะขอบ: w-[99%] | px-1 | py-3 | space-y-3 (Availability ใช้ 98% / py-4 / space-y-4) */}
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Team points
