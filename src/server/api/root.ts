@@ -5,6 +5,7 @@ import { taskDashboardRouter } from "~/server/api/routers/taskDashboard";
 import { teamManagementRouter } from "~/server/api/routers/teamManagement";
 import { teamPointsRouter } from "~/server/api/routers/teamPoints";
 import { userIdentityRouter } from "~/server/api/routers/userIdentity";
+import { availabilityRouter } from "~/server/api/routers/availability";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   dataViewer: dataViewerRouter,
   teamManagement: teamManagementRouter,
   userIdentity: userIdentityRouter,
+  availability: availabilityRouter,
 });
 
 // export type definition of API

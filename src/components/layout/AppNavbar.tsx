@@ -12,6 +12,7 @@ export type NavbarLink = {
 
 const defaultLinks: NavbarLink[] = [
   { label: "Overview", href: "/" },
+  { label: "Availability", href: "/availability" },
   { label: "Create task", href: "/create-task" },
   { label: "Team points", href: "/team-points" },
   { label: "Team setup", href: "/team-setup" },
@@ -42,8 +43,8 @@ export function AppNavbar({
           >
             {brand}
           </Link>
-          <nav className="hidden flex-1 justify-center sm:flex">
-            <ul className="flex items-center gap-1">
+          <nav className="flex flex-1 justify-start sm:justify-center overflow-x-auto px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <ul className="flex items-center gap-1 w-max">
               {links.map((item) => (
                 <li key={item.href + item.label}>
                   <Link
