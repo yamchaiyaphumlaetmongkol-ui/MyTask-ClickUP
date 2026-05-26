@@ -52,7 +52,7 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
     const names = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
     for (let i = 1; i <= daysInMonth; i++) {
       const dayOfWeek = new Date(year, month - 1, i).getDay();
-      map[i] = names[dayOfWeek];
+      map[i] = names[dayOfWeek] ?? "";
     }
     return map;
   }, [year, month, daysInMonth]);
