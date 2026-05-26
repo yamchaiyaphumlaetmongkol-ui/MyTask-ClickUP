@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  const count = await prisma.mST_USER.count({
+  const count = await prisma.mstUser.count({
     where: { status: 'Active' },
   });
   console.log(`Total Active Users: ${count}`);
