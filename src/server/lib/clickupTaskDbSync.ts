@@ -759,7 +759,30 @@ export type ExecuteClickupSyncToDbOptions = {
   /** client แบ่ง sync หลาย request (ลด Netlify timeout ~30s) */
   batchUserIndex?: number;
   batchTotalUsers?: number;
+  /** บันทึก MST_INT.note ให้ระบุว่ามาจาก nightly cron (02:00 ไทย) */
+  cronNightly?: boolean;
 };
+
+/** ข้อความสั้นๆ ใน Data Viewer → MST_INT */
+function formatMstIntSyncNote(opts: {
+  cronNightly: boolean;
+  fromClickUp: number;
+  inserted: number;
+  updated: number;
+  skipped?: number;
+}): string {
+  const head = opts.cronNightly ? "โหลดอัตโนมัติ 02:00 น." : "โหลดงาน (กด Load Task)";
+  const parts = [
+    head,
+    `จาก ClickUp ${opts.fromClickUp} งาน`,
+    `ใหม่ ${opts.inserted}`,
+    `อัปเดต ${opts.updated}`,
+  ];
+  if (opts.skipped != null && opts.skipped > 0) {
+    parts.push(`ข้าม ${opts.skipped}`);
+  }
+  return parts.join(" · ");
+}
 
 export async function fetchClickupTeamJson(): Promise<
   | { ok: true; data: unknown }
@@ -1650,6 +1673,7 @@ export async function executeClickupSyncToDb(
   const syncRunId = execOpts?.progressRunId ?? crypto.randomUUID();
   const progressRunId = execOpts?.progressRunId;
   const intLogMode = execOpts?.intLogMode ?? "per-user";
+  const cronNightly = execOpts?.cronNightly === true;
   const batchUserIndex = input.batchUserIndex ?? execOpts?.batchUserIndex;
   const batchTotalUsers = input.batchTotalUsers ?? execOpts?.batchTotalUsers;
   const isBatched =
@@ -2093,7 +2117,13 @@ export async function executeClickupSyncToDb(
           month: null,
           year: null,
           recordCount: userInserted + userUpdated,
-          note: `syncToDb (${rangeLabel}) api=${clickupTaskCount} dedupe=${duplicateCount} dueDateF=${userDueDateFiltered} spaceF=${userSpaceFiltered} assigneeF=${userAssigneeMismatch} inserted=${userInserted} updated=${userUpdated} skipped=${userSkipped}`,
+          note: formatMstIntSyncNote({
+            cronNightly,
+            fromClickUp: clickupTaskCount,
+            inserted: userInserted,
+            updated: userUpdated,
+            skipped: userSkipped,
+          }),
         },
       });
       totalLogRows += 1;
@@ -2104,7 +2134,9 @@ export async function executeClickupSyncToDb(
     await db.mstInt.create({
       data: {
         recordCount: totalFinalUpserts,
-        note: `cron sync ${syncRunId} | rawApi=${totalRawFromApi} dedupe=${totalDedupeDropped} dueDateF=${totalDueDateFiltered} spaceF=${totalSpaceFiltered} assigneeF=${totalAssigneeMismatchFiltered} inserted=${totalInserted} updated=${totalUpdated} skipped=${totalSkipped} | users=${effectiveMembers.length} spaces=${scopedSpaceIds.size} | ${rangeLabel}`,
+        note: cronNightly
+          ? `โหลดอัตโนมัติ 02:00 น. · รวม ${effectiveMembers.length} คน · ใหม่ ${totalInserted} · อัปเดต ${totalUpdated}`
+          : `โหลดงาน · รวม ${effectiveMembers.length} คน · ใหม่ ${totalInserted} · อัปเดต ${totalUpdated}`,
       },
     });
     totalLogRows = 1;

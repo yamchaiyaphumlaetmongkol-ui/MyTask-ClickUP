@@ -54,15 +54,19 @@ export default async function handler(
       return res.status(400).json({ message: "userId required for sync" });
     }
 
-    const result = await executeClickupSyncToDb(db, {
-      dateFrom: "",
-      dateTo: "",
-      userId,
-      spaceId: "all",
-      maxPagesPerUser: 30,
-      batchUserIndex: body.batchUserIndex,
-      batchTotalUsers: body.batchTotalUsers,
-    });
+    const result = await executeClickupSyncToDb(
+      db,
+      {
+        dateFrom: "",
+        dateTo: "",
+        userId,
+        spaceId: "all",
+        maxPagesPerUser: 30,
+        batchUserIndex: body.batchUserIndex,
+        batchTotalUsers: body.batchTotalUsers,
+      },
+      { cronNightly: true },
+    );
 
     return res.status(200).json({ success: true, userId, result });
   } catch (error) {
