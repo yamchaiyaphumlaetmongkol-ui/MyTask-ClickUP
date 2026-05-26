@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 
+import { bkkYmdFromUtcMs } from "~/lib/clickupCalendarDate";
 import { timeEstimateMsToPoints } from "~/lib/taskPointHours";
 import {
   extractActualPoint,
@@ -38,13 +39,6 @@ export type TaskForEditResult =
   | { kind: "error"; status: number; body: string }
   | { kind: "client_error"; message: string };
 
-function dateToLocalYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
 function folderIdFromClickupTask(task: Record<string, unknown>): string {
   const f = task.folder;
   if (f === false || f == null) return CREATE_TASK_FOLDERLESS;
@@ -80,7 +74,7 @@ function customFieldValueString(field: Record<string, unknown>): string {
   if (ft === "date") {
     const ms = toNum(val);
     if (!ms) return "";
-    return dateToLocalYmd(new Date(ms));
+    return bkkYmdFromUtcMs(ms);
   }
   if (ft === "number") {
     const n = toNum(val);
@@ -163,8 +157,8 @@ export function mapClickupTaskJsonToForEdit(
           : "",
     status: pickClickupTaskStatus(task) ?? "",
     assigneeIds: extractClickupAssigneeRows(task).map((a) => a.id),
-    startDateYmd: sd ? dateToLocalYmd(sd) : "",
-    dueDateYmd: dd ? dateToLocalYmd(dd) : "",
+    startDateYmd: sd ? bkkYmdFromUtcMs(sd.getTime()) : "",
+    dueDateYmd: dd ? bkkYmdFromUtcMs(dd.getTime()) : "",
     sprintPoints,
     estimatePoints,
     cfValues,

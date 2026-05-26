@@ -1,3 +1,4 @@
+import { bkkUtcMsFromYmd } from "~/lib/clickupCalendarDate";
 import { formatHoursFromPointInput } from "~/lib/taskPointHours";
 
 /** ต้องตรงกับ `CREATE_TASK_FOLDERLESS` ใน `clickup` router */
@@ -35,18 +36,6 @@ export type TaskDraftRow = {
 
 export function newRowKey(): string {
   return crypto.randomUUID();
-}
-
-function ymdToMs(ymd: string): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  if (!Number.isFinite(y) || !Number.isFinite(mo) || !Number.isFinite(d)) return null;
-  const dt = new Date(y, mo - 1, d, 0, 0, 0, 0);
-  const t = dt.getTime();
-  return Number.isFinite(t) ? t : null;
 }
 
 export function createEmptyTaskRow(): TaskDraftRow {
@@ -166,7 +155,7 @@ export function buildCustomFieldUpdatesForRow(
       if (!Number.isFinite(n)) continue;
       customFieldUpdates.push({ fieldId: f.id, value: n });
     } else if (f.type === "date") {
-      const ms = ymdToMs(raw);
+      const ms = bkkUtcMsFromYmd(raw);
       if (ms != null) customFieldUpdates.push({ fieldId: f.id, value: ms });
     } else if (f.type === "drop_down") {
       const n = Number(raw);

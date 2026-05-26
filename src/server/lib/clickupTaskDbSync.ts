@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 
+import { bkkYmdFromUtcMs } from "~/lib/clickupCalendarDate";
 import {
   extractTeamName,
   mapClickupTeamPayloadToMembers,
@@ -1500,11 +1501,7 @@ function delay(ms: number): Promise<void> {
 }
 
 function localYmdFromMs(ms: number): string {
-  const d = new Date(ms);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return bkkYmdFromUtcMs(ms);
 }
 
 /** สถานะที่เพิ่งบันทึกไป ClickUp — ใช้ poll GET จนกว่าจะสอดคล้องก่อน sync DB */

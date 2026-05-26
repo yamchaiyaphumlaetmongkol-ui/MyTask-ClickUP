@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppCard, useAlert } from "~/components/ui";
 import { api } from "~/utils/api";
 
+import { bkkUtcMsFromYmd } from "~/lib/clickupCalendarDate";
 import {
   hoursToMs,
   parseHoursInput,
@@ -26,18 +27,6 @@ import {
 
 const MAX_EDIT_TASK_IDS = 20;
 const MAX_GRID_ROWS = 20;
-
-function ymdToMs(ymd: string): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  if (!Number.isFinite(y) || !Number.isFinite(mo) || !Number.isFinite(d)) return null;
-  const dt = new Date(y, mo - 1, d, 0, 0, 0, 0);
-  const t = dt.getTime();
-  return Number.isFinite(t) ? t : null;
-}
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -181,7 +170,7 @@ export function CreateTaskScreen() {
     {
       enabled: editTaskIds.length === 1 && Boolean(primaryEditId),
       staleTime: 0,
-      gcTime: 5 * 60_000,
+      gcTime: 0,
       refetchOnMount: "always",
       refetchOnWindowFocus: false,
     },
@@ -201,20 +190,35 @@ export function CreateTaskScreen() {
   }, [editIdsKey]);
 
   useEffect(() => {
+    if (editTaskIds.length !== 1 || !primaryEditId) return;
+    hydratedSingleEditKeyRef.current = "";
+    appliedDefaultAssignee.current = false;
+    setRows([createEmptyTaskRow()]);
+  }, [editIdsKey, editTaskIds.length, primaryEditId]);
+
+  useEffect(() => {
     if (editTaskIds.length !== 1) {
       hydratedSingleEditKeyRef.current = "";
       return;
     }
     const id = primaryEditId;
+    if (!id || taskForEditQ.isFetching) return;
     const d = taskForEditQ.data;
     if (!d || d.kind !== "ok") return;
-    if (hydratedSingleEditKeyRef.current === id) return;
+    const hydrationKey = `${id}:${taskForEditQ.dataUpdatedAt}`;
+    if (hydratedSingleEditKeyRef.current === hydrationKey) return;
     const t = d.task;
-    hydratedSingleEditKeyRef.current = id;
+    hydratedSingleEditKeyRef.current = hydrationKey;
     appliedDefaultAssignee.current = true;
 
     setRows([taskDraftFromEditTask(t)]);
-  }, [editTaskIds.length, primaryEditId, taskForEditQ.data]);
+  }, [
+    editTaskIds.length,
+    primaryEditId,
+    taskForEditQ.data,
+    taskForEditQ.dataUpdatedAt,
+    taskForEditQ.isFetching,
+  ]);
 
   useEffect(() => {
     if (editTaskIds.length <= 1) {
@@ -497,8 +501,8 @@ export function CreateTaskScreen() {
 
     for (let i = 0; i < rowSnapshot.length; i++) {
       const row = rowSnapshot[i]!;
-      const startMs = row.startDateYmd ? ymdToMs(row.startDateYmd) : null;
-      const dueMs = row.dueDateYmd ? ymdToMs(row.dueDateYmd) : null;
+      const startMs = row.startDateYmd ? bkkUtcMsFromYmd(row.startDateYmd) : null;
+      const dueMs = row.dueDateYmd ? bkkUtcMsFromYmd(row.dueDateYmd) : null;
 
       let pts: number | undefined;
       if (row.sprintPoints.trim() !== "") {
@@ -641,14 +645,14 @@ export function CreateTaskScreen() {
         row.startDateYmd.trim() === ""
           ? null
           : (() => {
-              const ms = ymdToMs(row.startDateYmd);
+              const ms = bkkUtcMsFromYmd(row.startDateYmd);
               return ms != null ? ms : undefined;
             })();
       const dueDateMsPayload =
         row.dueDateYmd.trim() === ""
           ? null
           : (() => {
-              const ms = ymdToMs(row.dueDateYmd);
+              const ms = bkkUtcMsFromYmd(row.dueDateYmd);
               return ms != null ? ms : undefined;
             })();
 
@@ -847,13 +851,14 @@ export function CreateTaskScreen() {
   const editHydrating =
     (editTaskIds.length === 1 &&
       Boolean(primaryEditId) &&
-      taskForEditQ.isLoading) ||
+      (taskForEditQ.isLoading || taskForEditQ.isFetching)) ||
     (isMultiEdit && bulkHydrating);
   const editTaskForEditData = taskForEditQ.data;
   const editLoadFailed =
     editTaskIds.length === 1 &&
     Boolean(primaryEditId) &&
     !taskForEditQ.isLoading &&
+    !taskForEditQ.isFetching &&
     editTaskForEditData != null &&
     editTaskForEditData.kind !== "ok";
   const editLoadFailedMessage =
@@ -869,6 +874,7 @@ export function CreateTaskScreen() {
     editTaskIds.length === 1 &&
     Boolean(primaryEditId) &&
     (taskForEditQ.isLoading ||
+      taskForEditQ.isFetching ||
       editLoadFailed ||
       !editTaskForEditData ||
       editTaskForEditData.kind !== "ok");
