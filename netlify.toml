@@ -11,5 +11,9 @@
 [functions."*"]
   timeout = 60
 
+# Background orchestrator — วน sync ทีละ user (สูงสุด ~15 นาที)
+[functions."nightly-sync-background"]
+  timeout = 900
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
