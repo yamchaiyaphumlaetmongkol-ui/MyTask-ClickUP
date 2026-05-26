@@ -888,7 +888,7 @@ export function CreateTaskScreen() {
     singleEditNotReady;
 
   return (
-    <div className="mx-auto w-full max-w-[95vw] space-y-6 px-4 py-10 xl:max-w-7xl">
+    <div className="mx-auto w-[98%] max-w-none space-y-6 py-8">
       <Head>
         <title>{isEditMode ? "Update task" : "Create task"}</title>
       </Head>

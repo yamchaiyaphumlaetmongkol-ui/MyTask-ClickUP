@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import type { MstUser, MstTask } from "@prisma/client";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { AvatarThumb } from "~/components/ui";
@@ -37,6 +37,25 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
 
   const daysInMonth = new Date(year, month, 0).getDate();
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+  const isWeekendByDay = useMemo(() => {
+    const map: Record<number, boolean> = {};
+    for (let i = 1; i <= daysInMonth; i++) {
+      const dayOfWeek = new Date(year, month - 1, i).getDay();
+      map[i] = dayOfWeek === 0 || dayOfWeek === 6;
+    }
+    return map;
+  }, [year, month, daysInMonth]);
+
+  const dayNameByDay = useMemo(() => {
+    const map: Record<number, string> = {};
+    const names = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+    for (let i = 1; i <= daysInMonth; i++) {
+      const dayOfWeek = new Date(year, month - 1, i).getDay();
+      map[i] = names[dayOfWeek];
+    }
+    return map;
+  }, [year, month, daysInMonth]);
 
   // Helper to get local date
   const getLocalDate = (d: Date | null) => {
@@ -133,8 +152,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
   });
 
   return (
-    <div className="bg-white  rounded-xl shadow-sm border border-neutral-200  overflow-hidden">
-      <div className="overflow-auto max-h-[calc(100vh-200px)]">
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden h-full flex flex-col">
+      <div className="overflow-auto flex-1 min-h-0">
         <table className="w-full text-sm text-left border-collapse">
           <thead>
             <tr className="bg-neutral-50">
@@ -145,11 +164,12 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                 <th
                   key={day}
                   onClick={() => toggleDay(day)}
-                  className={`px-2 py-3 font-medium text-center w-[100px] min-w-[100px] border-r border-b border-neutral-200 last:border-r-0 sticky top-0 z-30 cursor-pointer select-none transition-colors shadow-[inset_0_-1px_0_#e5e5e5] ${
-                    highlightedDays[day] ? "bg-blue-100 text-blue-700 font-bold" : "bg-neutral-50 text-neutral-500 hover:bg-neutral-100"
+                  className={`px-2 py-2 font-medium text-center w-[100px] min-w-[100px] border-r border-b border-neutral-200 last:border-r-0 sticky top-0 z-30 cursor-pointer select-none transition-colors shadow-[inset_0_-1px_0_#e5e5e5] ${
+                    highlightedDays[day] ? "bg-blue-100 text-blue-700 font-bold" : isWeekendByDay[day] ? "bg-red-50 text-red-600 hover:bg-red-100" : "bg-neutral-50 text-neutral-500 hover:bg-neutral-100"
                   }`}
                 >
-                  {day}
+                  <div className="text-[10px] leading-tight opacity-70 mb-0.5">{dayNameByDay[day]}</div>
+                  <div className="leading-none">{day}</div>
                 </th>
               ))}
               <th className="px-4 py-3 font-semibold text-neutral-900  text-center min-w-[80px] border-l border-b border-neutral-200  bg-neutral-50  sticky right-[80px] top-0 z-40 shadow-[inset_0_-1px_0_#e5e5e5]">
@@ -246,7 +266,7 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                                   key={`empty-${day}`}
                                   onClick={() => toggleCell(cellKey)}
                                   className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${
-                                    isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : "hover:bg-neutral-50"
+                                    isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
                                   }`}
                                 ></td>
                               );
@@ -284,7 +304,7 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                                 key={`empty-${day}`}
                                 onClick={() => toggleCell(cellKey)}
                                 className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${
-                                  isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : "hover:bg-neutral-50"
+                                  isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
                                 }`}
                               ></td>
                             );

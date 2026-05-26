@@ -52,10 +52,10 @@ export default function AvailabilityPage() {
         <meta name="description" content="View team member availability and tasks" />
       </Head>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50/30 pb-20">
-        <div className="mx-auto w-[98%] max-w-none py-8 space-y-6">
+      <div className="h-[calc(100vh-56px)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30 flex flex-col">
+        <div className="mx-auto w-[98%] max-w-none py-4 space-y-4 flex-1 flex flex-col min-h-0">
           
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
             <PageHeader
               title="Team Availability"
               description="ตารางแสดงงานและความพร้อมของสมาชิกในแต่ละวัน"
@@ -104,7 +104,7 @@ export default function AvailabilityPage() {
             </div>
           </div>
 
-          <div className="relative min-h-[400px]">
+          <div className="relative flex-1 min-h-0 flex flex-col">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center bg-white/50  backdrop-blur-sm z-20 rounded-xl">
                 <div className="flex flex-col items-center gap-3">
@@ -115,7 +115,7 @@ export default function AvailabilityPage() {
             ) : null}
 
             {availabilityData && (
-              <div className="animate-in fade-in duration-300">
+              <div className="animate-in fade-in duration-300 h-full flex flex-col min-h-0">
                 <AvailabilityGrid
                   year={selectedYear}
                   month={selectedMonth}

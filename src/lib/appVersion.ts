@@ -1,2 +1,2 @@
 /** เวอร์ชันแอปที่แสดงใน footer */
-export const APP_VERSION = "2.00";
+export const APP_VERSION = "2.01";

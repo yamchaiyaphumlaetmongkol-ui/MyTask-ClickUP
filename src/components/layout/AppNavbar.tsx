@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/router";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 
@@ -32,10 +33,12 @@ export function AppNavbar({
   brand = "Mytask",
   links = defaultLinks,
 }: AppNavbarProps) {
+  const router = useRouter();
+
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
           <Link
             href="/"
             prefetch={false}
@@ -45,17 +48,24 @@ export function AppNavbar({
           </Link>
           <nav className="flex flex-1 justify-start sm:justify-center overflow-x-auto px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <ul className="flex items-center gap-1 w-max">
-              {links.map((item) => (
-                <li key={item.href + item.label}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              {links.map((item) => {
+                const isActive = router.pathname === item.href;
+                return (
+                  <li key={item.href + item.label}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
+                        isActive
+                          ? "bg-blue-50 text-blue-700 font-semibold"
+                          : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
           <NavbarAuth />
