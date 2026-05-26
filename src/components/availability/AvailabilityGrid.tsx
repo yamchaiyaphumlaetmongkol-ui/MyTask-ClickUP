@@ -164,9 +164,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                 <th
                   key={day}
                   onClick={() => toggleDay(day)}
-                  className={`px-2 py-2 font-medium text-center w-[100px] min-w-[100px] border-r border-b border-neutral-200 last:border-r-0 sticky top-0 z-30 cursor-pointer select-none transition-colors shadow-[inset_0_-1px_0_#e5e5e5] ${
-                    highlightedDays[day] ? "bg-blue-100 text-blue-700 font-bold" : isWeekendByDay[day] ? "bg-red-50 text-red-600 hover:bg-red-100" : "bg-neutral-50 text-neutral-500 hover:bg-neutral-100"
-                  }`}
+                  className={`px-2 py-2 font-medium text-center w-[100px] min-w-[100px] border-r border-b border-neutral-200 last:border-r-0 sticky top-0 z-30 cursor-pointer select-none transition-colors shadow-[inset_0_-1px_0_#e5e5e5] ${highlightedDays[day] ? "bg-blue-100 text-blue-700 font-bold" : isWeekendByDay[day] ? "bg-red-50 text-red-600 hover:bg-red-100" : "bg-neutral-50 text-neutral-500 hover:bg-neutral-100"
+                    }`}
                 >
                   <div className="text-[10px] leading-tight opacity-70 mb-0.5">{dayNameByDay[day]}</div>
                   <div className="leading-none">{day}</div>
@@ -197,8 +196,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                       <tr
                         key={`${row.user.id}-lane-${laneIndex}`}
                         className={`hover:bg-neutral-50/50 transition-colors ${isRowBoundary
-                            ? "border-b-2 border-neutral-300"
-                            : "border-b border-neutral-100"
+                          ? "border-b-2 border-neutral-300"
+                          : "border-b border-neutral-100"
                           }`}
                       >
                         {/* User Info Column (Only show user name on the first lane) */}
@@ -206,9 +205,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                           <td
                             rowSpan={rowSpanCount}
                             onClick={() => toggleUser(row.user.id)}
-                            className={`px-4 py-3 border-r border-neutral-200 sticky left-0 z-20 align-top cursor-pointer select-none transition-colors ${
-                              highlightedUsers[row.user.id] ? "bg-blue-50" : "bg-white hover:bg-neutral-50/50"
-                            }`}
+                            className={`px-4 py-3 border-r border-neutral-200 sticky left-0 z-20 align-top cursor-pointer select-none transition-colors ${highlightedUsers[row.user.id] ? "bg-blue-50" : "bg-white hover:bg-neutral-50/50"
+                              }`}
                           >
                             <div className="flex items-center gap-3">
                               <AvatarThumb
@@ -265,9 +263,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                                 <td
                                   key={`empty-${day}`}
                                   onClick={() => toggleCell(cellKey)}
-                                  className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${
-                                    isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
-                                  }`}
+                                  className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
+                                    }`}
                                 ></td>
                               );
                               currentDay++;
@@ -303,9 +300,8 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
                               <td
                                 key={`empty-${day}`}
                                 onClick={() => toggleCell(cellKey)}
-                                className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${
-                                  isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
-                                }`}
+                                className={`border-r border-neutral-200 p-0 relative cursor-pointer transition-colors ${isHighlighted ? "bg-blue-100/60 hover:bg-blue-200/60" : isWeekendByDay[day] ? "bg-red-50/50 hover:bg-red-100/50" : "hover:bg-neutral-50"
+                                  }`}
                               ></td>
                             );
                             currentDay++;

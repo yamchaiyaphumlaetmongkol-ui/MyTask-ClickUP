@@ -9,7 +9,7 @@ export default function CreateTaskPage() {
         <title>Create task</title>
         <meta name="description" content="Create ClickUp task then sync to MST tables" />
       </Head>
-      <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50/30">
+      <main className="h-[calc(100vh-56px)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30 flex flex-col">
         <CreateTaskScreen />
       </main>
     </>

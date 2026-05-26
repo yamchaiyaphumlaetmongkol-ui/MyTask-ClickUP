@@ -888,11 +888,11 @@ export function CreateTaskScreen() {
     singleEditNotReady;
 
   return (
-    <div className="mx-auto w-[98%] max-w-none space-y-6 py-8">
+    <div className="mx-auto w-[98%] max-w-none py-4 space-y-4 flex-1 flex flex-col min-h-0">
       <Head>
         <title>{isEditMode ? "Update task" : "Create task"}</title>
       </Head>
-      <header className="space-y-1">
+      <header className="space-y-1 shrink-0">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {isEditMode ? "Update Task" : "Create Task"}
         </h1>
@@ -912,14 +912,14 @@ export function CreateTaskScreen() {
       ) : null}
 
       {editLoadFailed ? (
-        <AppCard className="border-rose-200 bg-rose-50/60 p-4">
+        <AppCard className="border-rose-200 bg-rose-50/60 p-4 shrink-0">
           <p className="text-sm font-medium text-rose-800">โหลดงานสำหรับแก้ไขไม่สำเร็จ</p>
           <p className="mt-1 text-xs text-rose-700">{editLoadFailedMessage}</p>
         </AppCard>
       ) : null}
 
-      <AppCard className="space-y-6 p-6 md:p-8 md:pb-12">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <AppCard className="flex-1 min-h-0 flex flex-col p-4 md:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             {isSubTask ? "งาน (มีบางแถวเป็น Sub Task)" : "งาน (หลายแถว)"}
           </p>
@@ -935,10 +935,10 @@ export function CreateTaskScreen() {
         </div>
 
         {/* ความสูงแนวตั้งของกล่องตาราง: min-h + pb ด้านล่าง — ช่วยให้เมนู dropdown มีพื้นที่ลงไป (absolute ใน overflow-x ยังอาจถูกตัดถ้าเมนูยาวมาก) */}
-        <div className="min-h-[min(256px,58vh)] overflow-x-auto rounded-xl border border-slate-200 pb-52 shadow-sm">
+        <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-200 shadow-sm relative">
           <table className="min-w-[3000px] w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="sticky top-0 z-30 bg-slate-50 shadow-[inset_0_-1px_0_#e2e8f0]">
+              <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <th className="w-10 px-2 py-3">#</th>
                 <th className="min-w-[13rem] px-2 py-3">Space</th>
                 <th className="min-w-[13rem] px-2 py-3">Folder</th>
@@ -991,7 +991,7 @@ export function CreateTaskScreen() {
           </table>
         </div>
 
-        <div className="border-t border-slate-100 pt-4">
+        <div className="border-t border-slate-100 pt-4 shrink-0">
         <button
           type="button"
           onClick={() => void onSave()}
