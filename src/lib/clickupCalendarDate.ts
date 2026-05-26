@@ -33,3 +33,36 @@ export function bkkUtcMsFromYmd(ymd: string): number | null {
   if (!parsed) return null;
   return Date.UTC(parsed.y, parsed.m - 1, parsed.d, 0, 0, 0, 0) - BANGKOK_OFFSET_MS;
 }
+
+/** สิ้นวัน 23:59:59.999 ตามปฏิทิน Bangkok → UTC epoch ms */
+export function bkkEndOfCalendarDayUtcMs(y: number, month1: number, day: number): number {
+  return Date.UTC(y, month1 - 1, day, 23, 59, 59, 999) - BANGKOK_OFFSET_MS;
+}
+
+/** จำนวนวันในเดือนปฏิทิน (ไม่ขึ้นกับ TZ ของ host) */
+export function calendarDaysInMonth(year: number, month1: number): number {
+  return new Date(Date.UTC(year, month1, 0)).getUTCDate();
+}
+
+/** UTC epoch ms → ส่วนประกอบปฏิทิน Bangkok */
+export function bkkCalendarPartsFromUtcMs(ms: number): { y: number; m: number; d: number } {
+  const parsed = parseCalendarYmd(bkkYmdFromUtcMs(ms));
+  if (!parsed) {
+    throw new Error("invalid epoch ms for calendar parts");
+  }
+  return parsed;
+}
+
+export function bkkMonthRangeUtcMs(
+  year: number,
+  month1: number,
+): { startMs: number; endMs: number; daysInMonth: number } {
+  const daysInMonth = calendarDaysInMonth(year, month1);
+  const ymd = `${year}-${String(month1).padStart(2, "0")}-01`;
+  const startMs = bkkUtcMsFromYmd(ymd);
+  if (startMs == null) {
+    throw new Error(`invalid month range: ${year}-${month1}`);
+  }
+  const endMs = bkkEndOfCalendarDayUtcMs(year, month1, daysInMonth);
+  return { startMs, endMs, daysInMonth };
+}

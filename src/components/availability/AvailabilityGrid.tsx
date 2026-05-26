@@ -2,6 +2,10 @@ import React, { useState, useMemo } from "react";
 import type { MstUser, MstTask } from "@prisma/client";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { AvatarThumb } from "~/components/ui";
+import {
+  bkkCalendarPartsFromUtcMs,
+  bkkMonthRangeUtcMs,
+} from "~/lib/clickupCalendarDate";
 
 type TaskWithSpace = MstTask & { space: { name: string } | null };
 
@@ -35,7 +39,10 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
   const toggleUser = (userId: string) => setHighlightedUsers(p => ({ ...p, [userId]: !p[userId] }));
   const toggleCell = (key: string) => setHighlightedCells(p => ({ ...p, [key]: !p[key] }));
 
-  const daysInMonth = new Date(year, month, 0).getDate();
+  const { startMs: startOfMonth, endMs: endOfMonth, daysInMonth } = useMemo(
+    () => bkkMonthRangeUtcMs(year, month),
+    [year, month],
+  );
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
   const isWeekendByDay = useMemo(() => {
@@ -57,15 +64,6 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
     return map;
   }, [year, month, daysInMonth]);
 
-  // Helper to get local date
-  const getLocalDate = (d: Date | null) => {
-    if (!d) return null;
-    return new Date(d);
-  };
-
-  const startOfMonth = new Date(year, month - 1, 1, 0, 0, 0).getTime();
-  const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999).getTime();
-
   // Pre-process user tasks
   const userRows = users.map((user) => {
     // 1. Get tasks for this user
@@ -80,10 +78,10 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
     let totalAct = 0;
 
     userTasks.forEach((task) => {
-      let sd = getLocalDate(task.startDate)?.getTime() ?? getLocalDate(task.dueDate)?.getTime();
-      let ed = getLocalDate(task.dueDate)?.getTime() ?? sd;
+      let sd = task.startDate?.getTime() ?? task.dueDate?.getTime();
+      let ed = task.dueDate?.getTime() ?? sd;
 
-      if (!sd || !ed) return;
+      if (sd == null || ed == null) return;
 
       // Ensure sd <= ed
       if (sd > ed) {
@@ -95,12 +93,10 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
       // If strictly outside the month, skip
       if (ed < startOfMonth || sd > endOfMonth) return;
 
-      const taskStartObj = new Date(sd);
-      const taskEndObj = new Date(ed);
-
-      // Bound by month start/end
-      const startDay = taskStartObj.getTime() < startOfMonth ? 1 : taskStartObj.getDate();
-      const endDay = taskEndObj.getTime() > endOfMonth ? daysInMonth : taskEndObj.getDate();
+      const startDay =
+        sd < startOfMonth ? 1 : bkkCalendarPartsFromUtcMs(sd).d;
+      const endDay =
+        ed > endOfMonth ? daysInMonth : bkkCalendarPartsFromUtcMs(ed).d;
 
       totalEst += task.estimatePoint;
       totalAct += task.actualPoint;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bkkMonthRangeUtcMs } from "~/lib/clickupCalendarDate";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 
 export const availabilityRouter = createTRPCRouter({
@@ -26,10 +27,10 @@ export const availabilityRouter = createTRPCRouter({
         return { users: [], tasks: [] };
       }
 
-      // Calculate start and end of the month in local timezone (Asia/Bangkok assumed from previous code)
-      // Month is 1-12. Date uses 0-11 for months.
-      const startOfMonth = new Date(input.year, input.month - 1, 1, 0, 0, 0);
-      const endOfMonth = new Date(input.year, input.month, 0, 23, 59, 59, 999); // last day of month
+      // ขอบเขตเดือนตามปฏิทิน Bangkok — ไม่ใช้ TZ ของ server (deploy มักเป็น UTC)
+      const { startMs, endMs } = bkkMonthRangeUtcMs(input.year, input.month);
+      const startOfMonth = new Date(startMs);
+      const endOfMonth = new Date(endMs);
 
       // 2. Fetch Tasks overlapping the month for these users
       const tasks = await ctx.db.mstTask.findMany({
