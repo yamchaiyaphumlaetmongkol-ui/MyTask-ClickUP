@@ -52,10 +52,9 @@ export default function AvailabilityPage() {
         <meta name="description" content="ตารางแสดงงานของสมาชิกในแต่ละวัน" />
       </Head>
 
-      <div className="h-[calc(100vh-56px)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30 flex flex-col">
-        <div className="mx-auto w-[80%] max-w-none space-y-3 px-1 py-3">
-          
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+      <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30">
+        <div className="mx-auto flex min-h-0 w-[80%] max-w-none flex-1 flex-col gap-4 px-1 py-4">
+          <div className="flex shrink-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <PageHeader
               title="ตารางแสดงงาน"
                 description="ตารางแสดงงานของสมาชิกในแต่ละวัน"
@@ -104,9 +103,9 @@ export default function AvailabilityPage() {
             </div>
           </div>
 
-          <div className="relative flex-1 min-h-0 flex flex-col">
+          <div className="relative flex min-h-0 flex-1 flex-col">
             {isLoading ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/50  backdrop-blur-sm z-20 rounded-xl">
+              <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/50 backdrop-blur-sm">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
                   <span className="text-sm font-medium text-neutral-500 ">กำลังโหลดข้อมูล...</span>

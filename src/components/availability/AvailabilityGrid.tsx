@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { MstUser, MstTask } from "@prisma/client";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { AvatarThumb } from "~/components/ui";
@@ -25,7 +26,12 @@ interface ProcessedTask {
 
 export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGridProps) {
   const [selectedTask, setSelectedTask] = useState<TaskWithSpace | null>(null);
+  const [mounted, setMounted] = useState(false);
   const [expandedUsers, setExpandedUsers] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleExpandUser = (userId: string) => {
     setExpandedUsers((prev) => ({ ...prev, [userId]: !prev[userId] }));
@@ -148,9 +154,9 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
   });
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden h-full flex flex-col">
-      <div className="overflow-auto flex-1 min-h-0">
-        <table className="w-full text-sm text-left border-collapse">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+        <table className="w-max min-w-full border-collapse text-left text-sm">
           <thead>
             <tr className="bg-neutral-50">
               <th className="px-4 py-3 font-semibold text-neutral-900  min-w-[200px] border-r border-b border-neutral-200  sticky left-0 top-0 z-40 bg-neutral-50 shadow-[inset_0_-1px_0_#e5e5e5]">
@@ -343,9 +349,15 @@ export function AvailabilityGrid({ year, month, users, tasks }: AvailabilityGrid
         </table>
       </div>
 
-      {selectedTask && (
-        <TaskDetailModal task={selectedTask} onClose={() => setSelectedTask(null)} />
-      )}
+      {mounted && selectedTask
+        ? createPortal(
+            <TaskDetailModal
+              task={selectedTask}
+              onClose={() => setSelectedTask(null)}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
