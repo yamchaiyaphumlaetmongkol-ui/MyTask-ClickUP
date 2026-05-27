@@ -65,7 +65,7 @@ export default async function handler(
         batchUserIndex: body.batchUserIndex,
         batchTotalUsers: body.batchTotalUsers,
       },
-      { cronNightly: true },
+      { cronNightly: true, intLogMode: "per-user" },
     );
 
     return res.status(200).json({ success: true, userId, result });

@@ -53,6 +53,28 @@ export function bkkCalendarPartsFromUtcMs(ms: number): { y: number; m: number; d
   return parsed;
 }
 
+/** ช่วง due date สำหรับ sync ย้อนหลัง N วันปฏิทิน Bangkok ถึงวันนี้ (สิ้นวัน) */
+export function bkkRollingDueDateRangeUtcMs(
+  lookbackCalendarDays: number,
+  nowMs = Date.now(),
+): { startMs: number; endMs: number } {
+  const today = bkkCalendarPartsFromUtcMs(nowMs);
+  const endMs = bkkEndOfCalendarDayUtcMs(today.y, today.m, today.d);
+  const anchor = new Date(Date.UTC(today.y, today.m - 1, today.d));
+  anchor.setUTCDate(anchor.getUTCDate() - (lookbackCalendarDays - 1));
+  const startMs =
+    Date.UTC(
+      anchor.getUTCFullYear(),
+      anchor.getUTCMonth(),
+      anchor.getUTCDate(),
+      0,
+      0,
+      0,
+      0,
+    ) - BANGKOK_OFFSET_MS;
+  return { startMs, endMs };
+}
+
 export function bkkMonthRangeUtcMs(
   year: number,
   month1: number,

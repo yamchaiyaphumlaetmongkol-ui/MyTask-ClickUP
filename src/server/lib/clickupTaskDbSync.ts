@@ -1,6 +1,9 @@
 import { Buffer } from "node:buffer";
 
-import { bkkYmdFromUtcMs } from "~/lib/clickupCalendarDate";
+import {
+  bkkRollingDueDateRangeUtcMs,
+  bkkYmdFromUtcMs,
+} from "~/lib/clickupCalendarDate";
 import {
   extractTeamName,
   mapClickupTeamPayloadToMembers,
@@ -769,19 +772,29 @@ function formatMstIntSyncNote(opts: {
   fromClickUp: number;
   inserted: number;
   updated: number;
-  skipped?: number;
+  unchanged: number;
+  filteredOut: number;
 }): string {
   const head = opts.cronNightly ? "โหลดอัตโนมัติ 02:00 น." : "โหลดงาน (กด Load Task)";
-  const parts = [
-    head,
-    `จาก ClickUp ${opts.fromClickUp} งาน`,
-    `ใหม่ ${opts.inserted}`,
-    `อัปเดต ${opts.updated}`,
-  ];
-  if (opts.skipped != null && opts.skipped > 0) {
-    parts.push(`ข้าม ${opts.skipped}`);
+  const saved = opts.inserted + opts.updated;
+
+  if (saved > 0) {
+    return `${head} · บันทึก ${saved} งาน (ใหม่ ${opts.inserted} · แก้ ${opts.updated}) · ClickUp ${opts.fromClickUp} งาน`;
   }
-  return parts.join(" · ");
+
+  if (opts.fromClickUp === 0) {
+    return `${head} · ไม่พบงานใน ClickUp ช่วงที่เลือก`;
+  }
+
+  if (opts.unchanged > 0) {
+    return `${head} · สำเร็จ — ข้อมูลตรง ClickUp แล้ว ${opts.unchanged} งาน (ไม่ต้องแก้ DB)`;
+  }
+
+  if (opts.filteredOut > 0) {
+    return `${head} · ClickUp ${opts.fromClickUp} งาน · ไม่เข้าเงื่อนไข ${opts.filteredOut} งาน`;
+  }
+
+  return `${head} · เสร็จแล้ว · ClickUp ${opts.fromClickUp} งาน`;
 }
 
 export async function fetchClickupTeamJson(): Promise<
@@ -1849,11 +1862,9 @@ export async function executeClickupSyncToDb(
   let dueDateEndMs: number | undefined;
 
   if (!hasCustomDateRange) {
-    const endMs = Date.now();
-    const startMs =
-      endMs - CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
-    dueDateStartMs = startMs;
-    dueDateEndMs = endMs;
+    const range = bkkRollingDueDateRangeUtcMs(CLICKUP_SYNC_DEFAULT_LOOKBACK_DAYS);
+    dueDateStartMs = range.startMs;
+    dueDateEndMs = range.endMs;
   } else {
     if (input.dateFrom && input.dateFrom.trim() !== "") {
       const ymd = parseCalendarYmd(input.dateFrom);
@@ -2122,7 +2133,11 @@ export async function executeClickupSyncToDb(
             fromClickUp: clickupTaskCount,
             inserted: userInserted,
             updated: userUpdated,
-            skipped: userSkipped,
+            unchanged: userSkipped,
+            filteredOut: Math.max(
+              0,
+              clickupTaskCount - validatedCount,
+            ),
           }),
         },
       });
