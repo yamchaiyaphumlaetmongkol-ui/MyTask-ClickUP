@@ -949,8 +949,8 @@ export function CreateTaskScreen() {
                 <th className="min-w-[13rem] px-2 py-3">Space</th>
                 <th className="min-w-[13rem] px-2 py-3">Folder</th>
                 <th className="min-w-[13rem] px-2 py-3">List</th>
-                <th className="min-w-[16rem] px-2 py-3">Parent</th>
-                <th className="min-w-[10rem] px-2 py-3">Status</th>
+                <th className="min-w-[30rem] px-2 py-3">Parent</th>
+                <th className="min-w-[15rem] px-2 py-3">Status</th>
                 <th className="min-w-[11rem] px-2 py-3">ชื่อ *</th>
                 <th className="min-w-[12rem] px-2 py-3">รายละเอียด</th>
                 <th className="min-w-[12rem] px-2 py-3">มอบหมาย</th>

@@ -53,7 +53,7 @@ export default function AvailabilityPage() {
       </Head>
 
       <div className="h-[calc(100vh-56px)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30 flex flex-col">
-        <div className="mx-auto w-[98%] max-w-none py-4 space-y-4 flex-1 flex flex-col min-h-0">
+        <div className="mx-auto w-[80%] max-w-none space-y-3 px-1 py-3">
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
             <PageHeader
