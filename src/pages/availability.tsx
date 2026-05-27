@@ -53,7 +53,7 @@ export default function AvailabilityPage() {
       </Head>
 
       <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30">
-        <div className="mx-auto flex min-h-0 w-[80%] max-w-none flex-1 flex-col gap-4 px-1 py-4">
+        <div className="mx-auto flex min-h-0 w-[80%] max-w-none flex-1 flex-col gap-3 px-1 py-3">
           <div className="flex shrink-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <PageHeader
               title="ตารางแสดงงาน"
