@@ -12,12 +12,12 @@ export default function ProfilePage() {
   return (
     <>
       <Head>
-        <title>Profile</title>
+        <title>ข้อมูลส่วนตัว</title>
       </Head>
       <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50/30 px-4 py-10">
         <div className="mx-auto max-w-xl space-y-6">
           <header className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">ข้อมูลส่วนตัว</h1>
             <p className="text-sm text-slate-600">
               จัดการบัญชี
             </p>

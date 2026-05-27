@@ -21,7 +21,7 @@ type ProfilePictureProps = {
  */
 export function ProfilePicture({
   src,
-  alt = "Profile",
+  alt = "รูปโปรไฟล์",
   size = 40,
   className = "",
 }: ProfilePictureProps) {

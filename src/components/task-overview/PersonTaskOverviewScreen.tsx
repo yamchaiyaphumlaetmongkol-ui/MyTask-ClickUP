@@ -146,7 +146,7 @@ export function PersonTaskOverviewScreen() {
       {/* ปรับระยะขอบ: w-[99%] | px-1 | py-3 | space-y-3 (Availability ใช้ 98% / py-4 / space-y-4) */}
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Task overview
+          ภาพรวมงาน
         </h1>
         <p className="text-sm text-slate-600">
           รายงานงานรายคนตามเดือน/ปี
@@ -166,7 +166,7 @@ export function PersonTaskOverviewScreen() {
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div className="w-full">
           <SearchableDropdown
-            label="Person"
+            label="ผู้ใช้"
             items={members.map((m) => ({
               id: m.id,
               label: m.name,
@@ -181,6 +181,7 @@ export function PersonTaskOverviewScreen() {
 
         <div className="w-full">
           <MonthDropdown
+            label="เดือน"
             value={String(month)}
             onChange={(m) => setMonth(m === "all" ? "all" : Number(m))}
             format="name_number"
@@ -189,6 +190,7 @@ export function PersonTaskOverviewScreen() {
 
         <div className="w-full">
           <YearDropdown
+            label="ปี"
             value={String(year)}
             onChange={(y) => setYear(y === "all" ? "all" : Number(y))}
             includeAll={true}
@@ -197,7 +199,7 @@ export function PersonTaskOverviewScreen() {
 
         <div className="w-full">
           <SearchableDropdown
-            label="Space (Project)"
+            label="Space"
             items={[{ id: "all", label: "All" }, ...spaces.map((s) => ({ id: s.id, label: s.name }))]}
             valueId={spaceId}
             onChange={setSpaceId}
@@ -227,7 +229,7 @@ export function PersonTaskOverviewScreen() {
 
       {!canQuery && (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-          เลือก Person เพื่อดูรายงาน
+          เลือก ผู้ใช้ เพื่อดูรายงาน
         </p>
       )}
 
@@ -243,15 +245,15 @@ export function PersonTaskOverviewScreen() {
       {canQuery && overviewQ.data && (
         <div className="grid gap-3 sm:grid-cols-3">
           <SummaryCard
-            title="SUM Point Estimate"
+            title="คะแนน Estimate"
             value={formatPointsForDisplay(overviewQ.data.summary.totalEstimatePoint, fractionDigits)}
           />
           <SummaryCard
-            title="Point Actual"
+            title="คะแนน Actual"
             value={formatPointsForDisplay(overviewQ.data.summary.totalActualPoint, fractionDigits)}
           />
           <SummaryCard
-            title="Task Count"
+            title="จำนวนงาน"
             value={String(overviewQ.data.summary.taskCount)}
           />
         </div>
@@ -266,7 +268,7 @@ export function PersonTaskOverviewScreen() {
               onClick={() => void goBulkEdit()}
               className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              แก้ไขที่เลือก
+              แก้ไข
               {selectedTaskIds.size > 0 ? ` (${selectedTaskIds.size})` : ""}
             </button>
           </div>

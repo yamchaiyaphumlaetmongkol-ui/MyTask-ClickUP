@@ -896,18 +896,18 @@ export function CreateTaskScreen() {
   return (
     <div className="mx-auto w-[98%] max-w-none py-4 space-y-4 flex-1 flex flex-col min-h-0">
       <Head>
-        <title>{isEditMode ? "Update task" : "Create task"}</title>
+        <title>{isEditMode ? "แก้ไขงาน" : "สร้างงาน"}</title>
       </Head>
       <header className="space-y-1 shrink-0">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {isEditMode ? "Update Task" : "Create Task"}
+          {isEditMode ? "แก้ไขงาน" : "สร้างงาน"}
         </h1>
         <p className="text-sm text-slate-600">
           {isEditMode
             ? isMultiEdit
-              ? `โหลด ${editTaskIds.length} งานจาก ClickUp · Save → Overview (DB)`
-              : "โหลดจาก ClickUp · Save → Overview (DB)"
-            : "สร้างใน ClickUp · Overview อ่านจาก DB"}
+              ? `โหลด ${editTaskIds.length} งานจาก ClickUp ·  Save → ภาพรวม (DB)`
+              : "โหลดจาก ClickUp · Save → ภาพรวม (DB)"
+            : "สร้างใน ClickUp · ภาพรวม อ่านจาก DB"}
         </p>
       </header>
 

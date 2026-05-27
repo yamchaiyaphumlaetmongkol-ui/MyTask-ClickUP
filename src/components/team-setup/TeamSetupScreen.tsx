@@ -364,34 +364,34 @@ export function TeamSetupScreen() {
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8">
       <PageHeader
-        title="Team Setup"
-        description="ตั้งค่าทีมแบบ 3 ขั้นตอน: สร้างทีม เพิ่มผู้ใช้ และเอาผู้ใช้ออกจากทีม"
+        title="ตั้งค่าทีม"
+        description="ตั้งค่าทีมแบบ 3 ขั้นตอน: 1. สร้างทีม 2. เพิ่มผู้ใช้ 3. เอาผู้ใช้ออกจากทีม"
       />
 
       <AppCard className="flex items-center gap-2 p-3">
-        <StepButton label="1) Create Team" active={step === 1} onClick={() => setStep(1)} />
-        <StepButton label="2) Add Users" active={step === 2} onClick={() => setStep(2)} />
-        <StepButton label="3) Remove Users" active={step === 3} onClick={() => setStep(3)} />
+        <StepButton label="1) สร้างทีม" active={step === 1} onClick={() => setStep(1)} />
+        <StepButton label="2) เพิ่มผู้ใช้" active={step === 2} onClick={() => setStep(2)} />
+        <StepButton label="3) ลบผู้ใช้" active={step === 3} onClick={() => setStep(3)} />
       </AppCard>
 
       {step === 1 ? (
         <AppCard className="space-y-4 p-5">
-          <h2 className="text-base font-semibold text-slate-900">Create Team</h2>
+          <h2 className="text-base font-semibold text-slate-900">สร้างทีม</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">Team name</span>
+              <span className="text-sm font-medium text-slate-700">ชื่อทีม</span>
               <Input
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
-                placeholder="เช่น Core Platform"
+                placeholder="เช่น ทีมพี่ภัค"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">Owner name (optional)</span>
+              <span className="text-sm font-medium text-slate-700">ชื่อผู้จัดการทีม</span>
               <Input
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                placeholder="เช่น Somchai"
+                placeholder="เช่น พี่ภัค"
               />
             </label>
           </div>
@@ -401,19 +401,19 @@ export function TeamSetupScreen() {
               onClick={onSubmitCreateTeam}
               disabled={createTeam.isPending}
             >
-              {createTeam.isPending ? "Creating..." : "Create Team"}
+              {createTeam.isPending ? "กำลังสร้าง..." : "สร้างทีม"}
             </Button>
           </div>
         </AppCard>
       ) : step === 2 ? (
         <AppCard className="space-y-4 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Add Users To Team</h2>
+            <h2 className="text-base font-semibold text-slate-900">เพิ่มผู้ใช้เข้าทีม</h2>
             <div className="flex items-center gap-2">
               <SearchableDropdown
-                label="Team"
+                label="ทีม"
                 items={[
-                  { id: "", label: " Select Team " },
+                  { id: "", label: " เลือกทีม " },
                   ...teams.map((team) => ({
                     id: String(team.id),
                     label: `${team.teamName} (${team._count.users} users)`,
@@ -427,12 +427,12 @@ export function TeamSetupScreen() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">Search User</span>
+              <span className="text-sm font-medium text-slate-700">ค้นหาผู้ใช้</span>
               <Input
                 type="search"
                 value={addQuery}
                 onChange={(e) => setAddQuery(e.target.value)}
-                placeholder="ค้นหาชื่อ/role/id..."
+                placeholder="ค้นหาชื่อ/สถานะ/id..."
               />
             </label>
           </div>
@@ -440,14 +440,14 @@ export function TeamSetupScreen() {
             columns={userColumnsForAdd}
             rows={filteredAddUsers}
             rowKey={(u) => u.id}
-            emptyMessage="ไม่พบ user"
+            emptyMessage="ไม่พบผู้ใช้"
             minWidthClassName="min-w-[700px]"
           />
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">
               Team: <span className="font-semibold text-slate-900">{selectedTeam?.teamName ?? "-"}</span>{" "}
-              · Selected users:{" "}
+              · Selected ผู้ใช้:{" "}
               <span className="font-semibold text-slate-900">{selectedAddUserIds.size}</span>
             </p>
             <Button
@@ -460,22 +460,22 @@ export function TeamSetupScreen() {
                 removeUsers.isPending
               }
             >
-              {assignUsers.isPending ? "Assigning..." : "Add Users To Team"}
+              {assignUsers.isPending ? "กำลังเพิ่ม..." : "เพิ่มผู้ใช้เข้าทีม"}
             </Button>
           </div>
         </AppCard>
       ) : (
         <AppCard className="space-y-4 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Remove Users From Team</h2>
+            <h2 className="text-base font-semibold text-slate-900">ลบผู้ใช้ออกจากทีม</h2>
             <div className="flex items-center gap-2">
               <SearchableDropdown
-                label="Team"
+                label="ทีม"
                 items={[
-                  { id: "", label: " Select Team " },
+                  { id: "", label: " เลือกทีม " },
                   ...teams.map((team) => ({
                     id: String(team.id),
-                    label: `${team.teamName} (${team._count.users} users)`,
+                    label: `${team.teamName} (${team._count.users} ผู้ใช้)`,
                   })),
                 ]}
                 valueId={selectedTeamId ? String(selectedTeamId) : ""}
@@ -487,12 +487,12 @@ export function TeamSetupScreen() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">Search User</span>
+              <span className="text-sm font-medium text-slate-700">ค้นหาผู้ใช้</span>
               <Input
                 type="search"
                 value={removeQuery}
                 onChange={(e) => setRemoveQuery(e.target.value)}
-                placeholder="ค้นหาชื่อ/role/id..."
+                placeholder="ค้นหาชื่อ/สถานะ/id..."
               />
             </label>
           </div>
@@ -501,14 +501,14 @@ export function TeamSetupScreen() {
             columns={userColumnsForRemove}
             rows={filteredRemoveUsers}
             rowKey={(u) => u.id}
-            emptyMessage="ไม่พบ user ในทีมนี้"
+            emptyMessage="ไม่พบผู้ใช้ในทีมนี้"
             minWidthClassName="min-w-[700px]"
           />
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">
-              Team: <span className="font-semibold text-slate-900">{selectedTeam?.teamName ?? "-"}</span>{" "}
-              · Selected users:{" "}
+              ทีม: <span className="font-semibold text-slate-900">{selectedTeam?.teamName ?? "-"}</span>{" "}
+              · Selected ผู้ใช้:{" "}
               <span className="font-semibold text-slate-900">{selectedRemoveUserIds.size}</span>
             </p>
             <Button
@@ -522,7 +522,7 @@ export function TeamSetupScreen() {
                 removeUsers.isPending
               }
             >
-              {removeUsers.isPending ? "Removing..." : "Remove Users From Team"}
+              {removeUsers.isPending ? "กำลังลบ..." : "ลบผู้ใช้ออกจากทีม"}
             </Button>
           </div>
         </AppCard>

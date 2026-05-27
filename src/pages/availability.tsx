@@ -48,8 +48,8 @@ export default function AvailabilityPage() {
   return (
     <>
       <Head>
-        <title>Availability - Sig Job Report</title>
-        <meta name="description" content="View team member availability and tasks" />
+        <title>ตารางแสดงงาน</title>
+        <meta name="description" content="ตารางแสดงงานของสมาชิกในแต่ละวัน" />
       </Head>
 
       <div className="h-[calc(100vh-56px)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/30 flex flex-col">
@@ -57,8 +57,8 @@ export default function AvailabilityPage() {
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
             <PageHeader
-              title="Team Availability"
-              description="ตารางแสดงงานและความพร้อมของสมาชิกในแต่ละวัน"
+              title="ตารางแสดงงาน"
+                description="ตารางแสดงงานของสมาชิกในแต่ละวัน"
             />
 
             <div className="flex flex-wrap items-center gap-3 bg-white  p-2 rounded-xl border border-neutral-200  shadow-sm">
@@ -94,7 +94,7 @@ export default function AvailabilityPage() {
                 }}
                 className="bg-neutral-50  border-neutral-200  text-neutral-900  text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 min-w-[150px]"
               >
-                <option value="all">All Teams</option>
+                <option value="all">ทั้งหมด</option>
                 {teamsData?.map((t) => (
                   <option key={t.id} value={t.id.toString()}>
                     {t.teamName}
@@ -109,7 +109,7 @@ export default function AvailabilityPage() {
               <div className="absolute inset-0 flex items-center justify-center bg-white/50  backdrop-blur-sm z-20 rounded-xl">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-sm font-medium text-neutral-500 ">Loading availability...</span>
+                  <span className="text-sm font-medium text-neutral-500 ">กำลังโหลดข้อมูล...</span>
                 </div>
               </div>
             ) : null}

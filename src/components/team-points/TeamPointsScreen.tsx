@@ -214,7 +214,7 @@ export function TeamPointsScreen() {
       {/* ปรับระยะขอบ: w-[99%] | px-1 | py-3 | space-y-3 (Availability ใช้ 98% / py-4 / space-y-4) */}
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Team points
+          คะแนนทีม
         </h1>
         <p className="text-sm text-slate-600">
           คะแนนรายทีม 1–12 เดือน พร้อมผลรวมและค่าเฉลี่ย
@@ -234,7 +234,7 @@ export function TeamPointsScreen() {
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="w-full sm:w-[250px]">
           <SearchableDropdown
-            label="Team"
+            label="ทีม"
             items={teamOptions.map((o) => ({ id: o.value, label: o.label }))}
             valueId={team}
             onChange={setTeam}
@@ -243,6 +243,7 @@ export function TeamPointsScreen() {
         </div>
         <div className="w-full sm:w-[150px]">
           <YearDropdown
+            label="ปี"
             value={String(year)}
             onChange={(y) => setYear(Number(y))}
           />
@@ -290,15 +291,15 @@ export function TeamPointsScreen() {
       {summary && (
         <div className="grid gap-3 sm:grid-cols-3">
           <SummaryCard
-            title="Total Point (1–12)"
+            title="คะแนนรวม (1–12 เดือน)"
             value={formatDecimal(summary.totalPoint1To12, fractionDigits)}
           />
           <SummaryCard
-            title="Average 1–6"
+            title="ค่าเฉลี่ย 1–6 เดือน"
             value={formatDecimal(summary.average1To6, fractionDigits)}
           />
           <SummaryCard
-            title="Average 7–12"
+            title="ค่าเฉลี่ย 7–12 เดือน"
             value={formatDecimal(summary.average7To12, fractionDigits)}
           />
         </div>
