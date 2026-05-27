@@ -762,7 +762,7 @@ export type ExecuteClickupSyncToDbOptions = {
   /** client แบ่ง sync หลาย request (ลด Netlify timeout ~30s) */
   batchUserIndex?: number;
   batchTotalUsers?: number;
-  /** บันทึก MST_INT.note ให้ระบุว่ามาจาก nightly cron (02:00 ไทย) */
+  /** บันทึก MST_INT.note ให้ระบุว่ามาจาก cron อัตโนมัติ (เที่ยงวัน + เที่ยงคืน ไทย) */
   cronNightly?: boolean;
 };
 
@@ -775,7 +775,7 @@ function formatMstIntSyncNote(opts: {
   unchanged: number;
   filteredOut: number;
 }): string {
-  const head = opts.cronNightly ? "โหลดอัตโนมัติ 02:00 น." : "โหลดงาน (กด Load Task)";
+  const head = opts.cronNightly ? "โหลดอัตโนมัติ" : "โหลดงาน (กด Load Task)";
   const saved = opts.inserted + opts.updated;
 
   if (saved > 0) {
@@ -2150,7 +2150,7 @@ export async function executeClickupSyncToDb(
       data: {
         recordCount: totalFinalUpserts,
         note: cronNightly
-          ? `โหลดอัตโนมัติ 02:00 น. · รวม ${effectiveMembers.length} คน · ใหม่ ${totalInserted} · อัปเดต ${totalUpdated}`
+          ? `โหลดอัตโนมัติ · รวม ${effectiveMembers.length} คน · ใหม่ ${totalInserted} · อัปเดต ${totalUpdated}`
           : `โหลดงาน · รวม ${effectiveMembers.length} คน · ใหม่ ${totalInserted} · อัปเดต ${totalUpdated}`,
       },
     });

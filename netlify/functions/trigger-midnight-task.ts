@@ -1,9 +1,9 @@
 import { schedule } from "@netlify/functions";
 
-// 19:00 UTC = 02:00 น. เวลาไทย (UTC+7)
-const CRON_02AM_BANGKOK_UTC = "0 19 * * *";
+// เวลาไทย (UTC+7): 05:00 UTC = เที่ยงวัน 12:00 น. | 17:00 UTC = เที่ยงคืน 00:00 น.
+const CRON_NOON_AND_MIDNIGHT_BANGKOK_UTC = "0 5,17 * * *";
 
-export const handler = schedule(CRON_02AM_BANGKOK_UTC, async () => {
+export const handler = schedule(CRON_NOON_AND_MIDNIGHT_BANGKOK_UTC, async () => {
   const siteUrl = process.env.URL || process.env.NEXT_PUBLIC_SITE_URL;
   const secret = process.env.CRON_SECRET;
 
@@ -36,7 +36,7 @@ export const handler = schedule(CRON_02AM_BANGKOK_UTC, async () => {
     }
 
     console.log(
-      "Nightly sync started (background)",
+      "Scheduled sync started (background)",
       response.status === 202 ? "202 Accepted" : `status ${response.status}`,
     );
   } catch (error) {
