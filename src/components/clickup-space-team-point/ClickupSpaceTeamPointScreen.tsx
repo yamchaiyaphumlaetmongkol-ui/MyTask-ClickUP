@@ -124,11 +124,8 @@ export function ClickupSpaceTeamPointScreen() {
     <div className="mx-auto w-[80%] max-w-none space-y-3 px-1 py-3">
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          คะแนนรวมตาม Space
+        รายงานการใช้งาน Resource อิงตาม Customer
         </h1>
-        <p className="text-sm text-slate-600">
-          สรุป Actual Point ตาม Space และทีมของผู้รับผิดชอบ แยกรายเดือน (ตาม due date)
-        </p>
       </header>
 
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-end">

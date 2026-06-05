@@ -23,7 +23,7 @@ const defaultNavGroups: NavbarGroup[] = [
     items: [
       { label: "ภาพรวม", href: "/" },
       { label: "คะแนนทีม", href: "/team-points" },
-      { label: "คะแนนรวมตาม Space", href: "/clickup-space-team-points" },
+      { label: "รายงานการใช้งาน Resource อิงตาม Customer", href: "/clickup-space-team-points" },
       { label: "ตารางแสดงงาน", href: "/availability" },
     ],
   },
