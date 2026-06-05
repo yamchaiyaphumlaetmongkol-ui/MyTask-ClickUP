@@ -2,6 +2,10 @@ export { AppCard } from "./AppCard";
 export { DataTable, type DataTableColumn } from "./DataTable";
 export { StatusPill } from "./StatusPill";
 export { SearchableDropdown } from "./SearchableDropdown";
+export {
+  CheckboxMultiSelectDropdown,
+  type CheckboxMultiSelectItem,
+} from "./CheckboxMultiSelectDropdown";
 export { AvatarThumb } from "./AvatarThumb";
 export { YearDropdown, MonthDropdown } from "./DateDropdowns";
 export {

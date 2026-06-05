@@ -3,6 +3,7 @@ import { dataViewerRouter } from "~/server/api/routers/dataViewer";
 import { postRouter } from "~/server/api/routers/post";
 import { taskDashboardRouter } from "~/server/api/routers/taskDashboard";
 import { teamManagementRouter } from "~/server/api/routers/teamManagement";
+import { spaceTeamPointsRouter } from "~/server/api/routers/spaceTeamPoints";
 import { teamPointsRouter } from "~/server/api/routers/teamPoints";
 import { userIdentityRouter } from "~/server/api/routers/userIdentity";
 import { availabilityRouter } from "~/server/api/routers/availability";
@@ -17,6 +18,7 @@ export const appRouter = createTRPCRouter({
   post: postRouter,
   taskDashboard: taskDashboardRouter,
   teamPoints: teamPointsRouter,
+  spaceTeamPoints: spaceTeamPointsRouter,
   clickup: clickupRouter,
   dataViewer: dataViewerRouter,
   teamManagement: teamManagementRouter,
